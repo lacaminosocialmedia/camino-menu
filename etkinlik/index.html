@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ortak.css?v=3">
 <style>
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--safe-t)) 20px 10px;background:rgba(10,10,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top img{height:34px}
@@ -115,7 +115,7 @@ footer a{color:var(--muted)}
 
 <header class="top">
   <a href="../"><img src="../assets/logo.png" alt="Camino Pub & Bistro"></a>
-  <nav><a href="#quiz">Quiz Night</a><a href="#vk">Vampir Köylü</a><a href="#kos">Köstebek Kim?</a><a href="../">Menü</a></nav>
+  <nav><a href="#quiz">Quiz Night</a><a href="#vk">Vampir Köylü</a><a href="#kos">Köstebek Kim?</a><a href="#puan">Puanlar</a><a href="../">Menü</a></nav>
 </header>
 
 <section class="hero">
@@ -142,9 +142,9 @@ footer a{color:var(--muted)}
   </div>
 
   <div class="gcards">
-    <a class="gc rv" href="#vk" style="--c:#c2273b"><div class="e">🧛</div><h3>Vampir Köylü</h3><p>Köyün içine vampirler sızdı. Gece avlanırlar, gündüz köylü gibi davranırlar. Kim yalan söylüyor?</p><div class="meta"><span>5–25 kişi</span><span>30–60 dk</span><span>Blöf & tartışma</span></div></a>
-    <a class="gc rv" href="#kos" style="--c:#d9a441"><div class="e">🕳️</div><h3>Köstebek Kim?</h3><p>Herkes aynı gizli kelimeyi biliyor… biri hariç. Tek kelimelik ipuçlarıyla köstebeği bul.</p><div class="meta"><span>3–20 kişi</span><span>10–20 dk</span><span>Kelime & sezgi</span></div></a>
-    <a class="gc rv" href="#quiz" style="--c:#2bb3a3"><div class="e">🧠</div><h3>Quiz Night</h3><p>Sorular ekranda, şıklar telefonunda. Hızlı ve doğru cevap veren puanı kapar. Kim birinci olacak?</p><div class="meta"><span>1–60 kişi</span><span>10–20 dk</span><span>Hız & bilgi</span></div></a>
+    <a class="gc rv" href="#vk" style="--c:#c2273b"><div class="e">🧛</div><h3>Vampir Köylü</h3><p>Köyün içine vampirler sızdı. Gece avlanırlar, gündüz köylü gibi davranırlar. Kim yalan söylüyor?</p><div class="meta"><span>5–30 kişi</span><span>30–60 dk</span><span>Blöf & tartışma</span></div></a>
+    <a class="gc rv" href="#kos" style="--c:#d9a441"><div class="e">🕳️</div><h3>Köstebek Kim?</h3><p>Herkes aynı gizli kelimeyi biliyor… biri hariç. Tek kelimelik ipuçlarıyla köstebeği bul.</p><div class="meta"><span>4–30 kişi</span><span>10–20 dk</span><span>Kelime & sezgi</span></div></a>
+    <a class="gc rv" href="#quiz" style="--c:#2bb3a3"><div class="e">🧠</div><h3>Quiz Night</h3><p>Masanla takım ol! Sorular ekranda, şıklar telefonunda. Hızlı ve doğru cevap veren takım kazanır.</p><div class="meta"><span>Takımlı · 100 kişiye kadar</span><span>10–20 dk</span><span>Hız & bilgi</span></div></a>
   </div>
 </div>
 
@@ -245,17 +245,54 @@ footer a{color:var(--muted)}
   <div class="wrap">
     <div class="ghead rv"><div class="e">🧠</div><div><h2>Quiz Night</h2><p>Bilgi yarışması: kalabalık için en hızlı ve eğlenceli oyun.</p></div></div>
     <div class="prose rv">
-      <p>Moderatör soruyu açar; soru ve dört renkli şık herkesin telefonuna gelir. Süre bitmeden doğru şıkka dokun. <b>Ne kadar hızlı cevaplarsan o kadar çok puan</b> alırsın. Her sorudan sonra doğru cevap ve sıralama gösterilir.</p>
+      <p><b>Quiz Night takımlı oynanır.</b> Masanla bir takım olursunuz; odaya girince telefonundan takımını seç. Moderatör soruyu açar; soru ve dört renkli şık herkesin telefonuna gelir. Masada konuşabilirsiniz ama <b>herkes kendi telefonundan cevap verir</b>. Ne kadar hızlı cevaplarsan o kadar çok puan alırsın. Her sorudan sonra doğru cevap ve takım sıralaması TV'de gösterilir.</p>
     </div>
     <h3 class="t rv">Puanlama</h3>
     <div class="rules rv">
       <div><b>Doğru cevap</b>500 puan + hız bonusu (en fazla 500). Anında cevaplayan ~1000 puan alır.</div>
       <div><b>Seri bonusu</b>Üst üste 3 ve daha fazla doğru cevapta her soruya +100 puan.</div>
       <div><b>Yanlış ya da boş</b>Puan yok, seri sıfırlanır. Cevabını bir kez verirsin, değiştiremezsin.</div>
-      <div><b>Kazanan</b>Son sorudan sonra en yüksek puanlı üç kişi podyuma çıkar.</div>
+      <div><b>Takım puanı</b>Takımdaki herkesin puanının ortalaması. Kalabalık takım avantajlı olmaz; ama cevap vermeyen üye ortalamayı düşürür, herkes oynasın!</div>
+      <div><b>Kazanan</b>Son sorudan sonra en yüksek puanlı takım kazanır ve ödülü alır. En hızlı üç kişi de ayrıca gösterilir.</div>
     </div>
     <p class="prose rv" style="margin-top:18px">Sorular genel kültür, coğrafya, bilim, spor, yemek-içecek ve Denizli'den gelir. Moderatör oyun sırasında kendi sorusunu da ekleyebilir.</p>
     <div class="cta-row rv"><a class="btn" style="background:#2bb3a3;color:#0a0a0a" href="oyna.html">🧠 Oyuna katıl</a></div>
+  </div>
+</section>
+
+<!-- ============ PUANLAMA VE ÖDÜLLER ============ -->
+<section class="game" id="puan" style="--c:#d9a441">
+  <div class="wrap">
+    <div class="ghead rv"><div class="e">🏆</div><div><h2>Puanlama ve ödüller</h2><p>Her oyun bitince puanlar kendiliğinden yazılır; gecenin sonunda en çok puanı toplayan ödülü alır.</p></div></div>
+    <div class="prose rv"><p><b>Vampir Köylü</b> ve <b>Köstebek Kim?</b> gecelerinde ödül <b>bireyseldir</b>: gece boyunca oynanan bütün oyunların puanları toplanır. <b>Quiz Night</b>'ta ödül <b>takıma</b> verilir. Puan tablosu TV'de ve telefonunda görünür; eşit puanlı olanlar aynı sırayı paylaşır.</p></div>
+    <h3 class="t rv">🧛 Vampir Köylü (bireysel)</h3>
+    <div class="rules rv">
+      <div><b>+3 · Kazanan köy</b>Köylüler kazanırsa köy takımındaki herkes (ölenler dahil).</div>
+      <div><b>+4 · Kazanan vampir</b>Vampirler kazanırsa her vampir.</div>
+      <div><b>+6 · Tek başına zafer</b>Seri Katil sona kalırsa ya da Deli asılırsa.</div>
+      <div><b>+1 · Hayatta kalmak</b>Kazanan takımdan oyun sonunda hâlâ hayatta olanlar.</div>
+      <div><b>+1 · Doğru oy</b>Vampir ya da Seri Katil asıldığında ona oy veren her köylü (her asılmada).</div>
+      <div><b>+1 · İyi dedektiflik</b>Kâhin ya da Dedektif gece bir vampiri/Seri Katil'i bulursa (bulduğu her kişi için).</div>
+    </div>
+    <h3 class="t rv">🕳️ Köstebek Kim? (bireysel)</h3>
+    <div class="rules rv">
+      <div><b>+2 · Halk kazanırsa</b>Halktaki herkes (elenenler dahil).</div>
+      <div><b>+1 · Sona kadar</b>Halk kazandığında hâlâ oyunda olanlar.</div>
+      <div><b>+1 · Doğru oy</b>Köstebek elendiği oylamada ona oy veren her oyuncu.</div>
+      <div><b>+5 · Köstebek kazanırsa</b>Yakalanmadan sona kalırsa ya da kelimeyi doğru tahmin ederse.</div>
+    </div>
+    <h3 class="t rv">🧠 Quiz Night (takım)</h3>
+    <div class="rules rv">
+      <div><b>Takım puanı</b>Üyelerin quiz puanlarının ortalaması. Bir gecede birden fazla yarışma yapılırsa takım puanları toplanır.</div>
+      <div><b>Bireysel</b>Herkesin kendi puanı da tutulur; en hızlı beyinler TV'de gösterilir.</div>
+    </div>
+    <h3 class="t rv">Kaç kişi oynayabilir?</h3>
+    <div class="rules rv">
+      <div><b>Quiz Night</b>100 kişiye kadar, en çok 16 takım. 100 kişinin aynı anda cevap verdiği testte sonuç herkese yarım saniyede ulaştı.</div>
+      <div><b>Vampir Köylü</b>En iyi 8–20 kişi, en çok 30. 30 kişiye kadar herkesin evi TV'ye sığar.</div>
+      <div><b>Köstebek Kim?</b>En iyi 5–15 kişi, en çok 30. Kalabalıkta 2–3 köstebek seçilir.</div>
+      <div><b>Moderatör kararı</b>Puanlarda itiraz olursa moderatör puan ekleyip çıkarabilir; son karar moderatöründür.</div>
+    </div>
   </div>
 </section>
 
@@ -266,7 +303,7 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="ortak.js"></script>
+<script src="ortak.js?v=3"></script>
 <script>
 (function(){
   const {ROLES, TEAMS, esc, $} = CE;

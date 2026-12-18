@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ortak.css?v=3">
 <style>
 html,body{height:100%;overflow:hidden;background:#000}
 body{user-select:none;-webkit-user-select:none}
@@ -172,8 +172,14 @@ body.idle{cursor:none}
 .qz .meta b{color:#fff}
 .qz .meta .top5{display:inline-flex;align-items:center;gap:10px;padding:6px 18px 6px 10px;border-radius:999px;background:rgba(255,255,255,.08);animation:rise .6s var(--ease) both}
 .qz .meta .top5 .av{--avs:46px}
-.board{display:flex;flex-direction:column;gap:12px;width:1200px;margin:0 auto}
-.board .row{display:flex;align-items:center;gap:22px;height:72px;padding:0 26px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:32px;animation:rise .6s var(--ease) both}
+.bt{font-family:var(--serif);font-size:64px;margin-top:10px}
+.tdot{width:40px;height:40px;border-radius:50%;flex:none}
+.board .row small{font-size:22px}
+.ptl{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:1500px;margin-top:20px}
+.ptl div{display:flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:30px}
+.ptl .av{--avs:56px}.ptl b{color:#e9c37a}
+.board{display:flex;flex-direction:column;gap:9px;width:1200px;margin:0 auto}
+.board .row{display:flex;align-items:center;gap:22px;height:62px;padding:0 26px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:32px;animation:rise .6s var(--ease) both}
 .board .row .r{width:50px;font-weight:700;color:var(--muted);text-align:center}
 .board .row .av{--avs:54px}
 .board .row b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
@@ -285,7 +291,7 @@ body:not(.idle) .corner{opacity:1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js"></script>
+<script src="ortak.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -385,7 +391,7 @@ function headTitle(scene){
   const ph = S.phase, v = S.vk;
   if(scene === 'join') return 'Oyuna katıl!';
   if(scene === 'intro') return 'Nasıl oynanır?';
-  if(scene === 'board') return S.game === 'quiz' ? 'Sıralama' : 'Oyuncular';
+  if(scene === 'board') return 'Puan tablosu';
   if(scene === 'break') return 'Mola';
   if(scene === 'message') return 'Duyuru';
   if(S.game === 'vk') return {night: '🌙 Gece ' + v.night, day: '☀️ Gün ' + v.day + ' · Tartışma', vote: '⚖️ Oylama', dusk: '🌆 Akşam oluyor', end: '🏆 Oyun bitti'}[ph] || '';
@@ -464,11 +470,25 @@ function drawBreak(){
   $('#scene').innerHTML = '<div class="center brk"><div class="cup">🍻</div><div class="bigmsg" style="margin-top:20px">Kısa bir mola</div><p class="muted" style="font-size:38px;margin-top:20px">İçecekleri tazeleyin, birazdan devam ediyoruz!</p></div>';
 }
 function drawBoard(){
-  if(S.game === 'quiz' && S.quiz){ $('#scene').innerHTML = '<div class="center" style="justify-content:flex-start">' + boardHtml(S.quiz.board.slice(0, 10)) + '</div>'; return; }
-  $('#scene').innerHTML = '<div class="center"><div class="crowd" style="justify-content:center;max-width:1700px">' + S.players.map(p => '<div class="pc" style="' + (p.alive || p.spect ? '' : 'opacity:.4;filter:grayscale(1)') + '">' + avatar(p) + '<span>' + esc(p.n) + '</span></div>').join('') + '</div></div>';
+  // Gecenin puan tablosu: Quiz Night'ta takımlar, diğer gecelerde bireysel sıralama
+  const B = S.board || {rows: [], teams: []};
+  const live = S.game === 'quiz' && S.quiz && S.phase !== 'lobby';
+  const teams = live && S.quiz.teams ? S.quiz.teams : (B.teams || []).filter(t => t.s || t.n);
+  let h = '<div class="center" style="justify-content:flex-start;gap:24px">';
+  if(teams.length && (S.game === 'quiz' || teams.some(t => t.s))){
+    const rk = CE.ranks(teams, t => t.s);
+    h += '<div class="bt">Takım sıralaması</div><div class="board">' + teams.slice(0, 10).map((t, i) => '<div class="row g' + rk[i] + '" style="animation-delay:' + (i * .08) + 's"><span class="r">' + rk[i] + '</span><span class="tdot" style="background:' + CE.COLORS[t.col] + '"></span><span>' + esc(t.name) + ' <small class="muted">' + t.n + ' kişi</small></span><b>' + t.s + '</b></div>').join('') + '</div>';
+  } else {
+    const rows = live ? S.quiz.board.map(x => ({id: x.id, t: x.s})) : B.rows.filter(r => r.games || r.adj);
+    if(!rows.length) h += '<div class="bigmsg" style="margin-top:200px">Puan tablosu ilk oyundan sonra dolacak 🏆</div>';
+    else h += '<div class="bt">' + (live ? 'Sıralama' : 'Gecenin puan tablosu') + '</div>' + boardHtml(rows.slice(0, 10).map(r => ({id: r.id, s: r.t, w: r.wins})));
+  }
+  h += '</div>';
+  const sc = $('#scene'); if(sc._bh !== h || !sc.querySelector('.bt, .bigmsg')){ sc.innerHTML = h; sc._bh = h; }
 }
 function boardHtml(b){
-  return '<div class="board">' + b.map((x, i) => '<div class="row g' + (i + 1) + '" style="animation-delay:' + (i * .07) + 's"><span class="r">' + (i + 1) + '</span>' + avatar(P(x.id)) + '<span>' + pname(x.id) + '</span><b>' + x.s + '</b></div>').join('') + '</div>';
+  const rk = CE.ranks(b, x => x.s);
+  return '<div class="board">' + b.map((x, i) => '<div class="row g' + rk[i] + '" style="animation-delay:' + (i * .07) + 's"><span class="r">' + rk[i] + '</span>' + avatar(P(x.id)) + '<span>' + pname(x.id) + '</span><b>' + x.s + '</b></div>').join('') + '</div>';
 }
 
 /* ---------- VAMPİR KÖYLÜ: köy ---------- */
@@ -521,6 +541,13 @@ function drawQuiz(fresh){
     if(fresh) sc.innerHTML = '<div class="center"><div style="font-size:200px">🧠</div><div class="bigmsg">Quiz Night başlıyor!</div><p class="muted" style="font-size:40px;margin-top:20px">' + z.total + ' soru · her soru ' + z.secs + ' saniye · hızlı olan kazanır</p></div>';
     return;
   }
+  if(S.phase === 'end' && z.teams && z.teams.length){
+    if(!fresh) return;
+    const t = z.teams, top = [t[1], t[0], t[2]];
+    sc.innerHTML = '<div class="center" style="justify-content:flex-start;gap:10px"><div class="podium">' + top.map((x, i) => x ? '<div class="p' + (i === 1 ? ' first' : '') + '" style="animation-delay:' + [.6, 1.4, 0][i] + 's"><span class="tdot" style="width:110px;height:110px;display:grid;place-items:center;font-size:56px;background:' + CE.COLORS[x.col] + '">' + ['🥈', '🥇', '🥉'][i] + '</span><b>' + esc(x.name) + '</b><em>' + x.s + ' puan · ' + x.n + ' kişi</em><i style="height:' + [200, 290, 150][i] + 'px">' + [2, 1, 3][i] + '</i></div>' : '<div class="p"></div>').join('') + '</div>' +
+      '<div style="margin-top:10px;font-size:30px;color:var(--muted)">En hızlı beyinler: ' + z.board.slice(0, 3).map((x, i) => ['🥇', '🥈', '🥉'][i] + ' ' + pname(x.id) + ' (' + x.s + ')').join(' · ') + '</div></div>';
+    return;
+  }
   if(S.phase === 'end'){
     if(!fresh) return;
     const b = z.board, top = [b[1], b[0], b[2]];
@@ -541,7 +568,7 @@ function drawQuiz(fresh){
     el.querySelector('.bar').style.transform = 'scaleX(' + (rev && z.dist ? z.dist[i] / tot : 0) + ')';
   });
   const active = S.players.filter(p => !p.spect && p.on).length;
-  $('#qmeta').innerHTML = rev ? z.board.slice(0, 5).map((x, i) => '<span class="top5" style="animation-delay:' + (.4 + i * .12) + 's">' + ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + avatar(P(x.id)) + ' <b>' + pname(x.id) + '</b> ' + x.s + '</span>').join('') : '<span>Cevaplayan: <b>' + z.answered + ' / ' + active + '</b></span><span>Şıklar telefonunda!</span>';
+  $('#qmeta').innerHTML = rev && z.teams && z.teams.length ? z.teams.slice(0, 6).map((t, i) => '<span class="top5" style="animation-delay:' + (.4 + i * .12) + 's">' + ['🥇', '🥈', '🥉', '4.', '5.', '6.'][i] + ' <i class="tdot" style="width:26px;height:26px;background:' + CE.COLORS[t.col] + '"></i> <b>' + esc(t.name) + '</b> ' + t.s + '</span>').join('') : rev ? z.board.slice(0, 5).map((x, i) => '<span class="top5" style="animation-delay:' + (.4 + i * .12) + 's">' + ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + avatar(P(x.id)) + ' <b>' + pname(x.id) + '</b> ' + x.s + '</span>').join('') : '<span>Cevaplayan: <b>' + z.answered + ' / ' + active + '</b></span><span>Şıklar telefonunda!</span>';
 }
 
 /* ---------- KÖSTEBEK ---------- */
@@ -551,7 +578,7 @@ function drawKos(fresh){
   $('#kcat').innerHTML = S.phase === 'end' ? 'Gizli kelime<b>' + esc(k.word || '') + '</b>' : 'Kategori<b>' + esc(k.cat) + '</b>';
   const box = $('#kcards');
   const list = S.players.filter(p => !p.spect).sort((a, b) => a.num - b.num);
-  box.style.setProperty('--ks', list.length <= 8 ? 1.15 : list.length <= 12 ? 1 : list.length <= 18 ? .82 : .68);
+  box.style.setProperty('--ks', list.length <= 8 ? 1.15 : list.length <= 12 ? 1 : list.length <= 18 ? .82 : list.length <= 24 ? .68 : list.length <= 32 ? .56 : .48);
   const cnt = {}; Object.values(k.votes || {}).forEach(t => { if(t !== 'pas') cnt[t] = (cnt[t] || 0) + 1; });
   const max = Math.max(0, ...Object.values(cnt));
   const shown = k.clues && ['discuss', 'vote', 'result', 'guess'].includes(S.phase);
@@ -580,11 +607,24 @@ function drawKos(fresh){
    OLAYLAR: faz değişince büyük duyurular (ölüm, asılma, kazanan, soru…)
    ===================================================================== */
 let ovTimer = null, ovQueue = [], ovBusy = false;
+function pointsOverlay(b){
+  const a = b.board && b.board.last; if(!a || a.game === 'quiz') return;
+  const got = a.items.filter(x => x.pts).slice(0, 16);
+  if(!got.length) return;
+  overlay('<div class="k">Puanlar dağıtıldı</div><h1 style="font-size:84px">🏆 Bu oyunun puanları</h1><div class="ptl">' + got.map(x => { const p = b.players.find(y => y.id === x.id) || {}; return '<div>' + avatar(p) + esc(p.n || '?') + ' <b>+' + x.pts + '</b></div>'; }).join('') + '</div>', 9000);
+}
 function overlay(html, ms, cls){ ovQueue.push({html, ms, cls}); if(!ovBusy) nextOv(); }
+// Moderatör hızlı ilerlerse TV geride kalmasın: yeni faz gelince bekleyen "faz başladı" duyurularını atla,
+// ekrandaki de kısa duyuruysa hemen kapat. Ölüm, asılma, kazanan ve puan duyuruları atlanmaz.
+let curOv = null;
+function skipStale(){
+  ovQueue = ovQueue.filter(o => o.cls !== 'minor');
+  if(ovBusy && curOv && curOv.cls === 'minor'){ clearTimeout(ovTimer); ovTimer = setTimeout(nextOv, 300); }
+}
 function nextOv(){
   const o = ovQueue.shift(), ov = $('#ov');
   if(!o){ ovBusy = false; ov.classList.remove('show'); setTimeout(() => { if(!ovBusy) ov.innerHTML = ''; }, 800); return; }
-  ovBusy = true;
+  ovBusy = true; curOv = o;
   ov.innerHTML = '<div class="dim"></div><div class="box ' + (o.cls || '') + '">' + o.html + '</div>';
   void ov.offsetWidth; ov.classList.add('show');
   clearTimeout(ovTimer); ovTimer = setTimeout(nextOv, o.ms);
@@ -609,22 +649,23 @@ function events(a, b){
   if(a.paused !== b.paused) sfx(b.paused ? 'wrong' : 'chime');
   if(a.game !== b.game || a.phase === b.phase && !(b.vk && a.vk && b.vk.night !== a.vk.night) && !(b.quiz && a.quiz && b.quiz.qi !== a.quiz.qi) && !(b.kos && a.kos && b.kos.round !== a.kos.round)) return;
   const ph = b.phase;
+  skipStale();
   /* Vampir Köylü */
   if(b.game === 'vk' && b.vk){
     const v = b.vk;
-    if(ph === 'night'){ sfx('night'); overlay('<div class="k">Gece ' + v.night + '</div><h1>🌙 Gece çöktü…</h1><p>Herkes gözlerini kapatsın. Gece görevi olanlar telefonundan seçsin.</p>', 4500); }
+    if(ph === 'night'){ sfx('night'); overlay('<div class="k">Gece ' + v.night + '</div><h1>🌙 Gece çöktü…</h1><p>Herkes gözlerini kapatsın. Gece görevi olanlar telefonundan seçsin.</p>', 4500, 'minor'); }
     if(ph === 'day' && v.result && v.result.kind === 'night'){
       sfx('morning');
-      overlay('<div class="k">Gün ' + v.day + '</div><h1>☀️ Günaydın köy!</h1><p>Bakalım bu gece neler oldu…</p>', 3200);
+      overlay('<div class="k">Gün ' + v.day + '</div><h1>☀️ Günaydın köy!</h1><p>Bakalım bu gece neler oldu…</p>', 3200, 'minor');
       if(!v.result.deaths.length) overlay('<h1>🎉 Bu gece kimse ölmedi!</h1><p>Köy derin bir nefes aldı… ama tehlike geçmedi.</p>', 5000);
       v.result.deaths.forEach(d => {
         setTimeout(() => sfx('death'), 0);
         const p = b.players.find(x => x.id === d.id) || {};
         overlay('<div class="k">Bu gece ölen</div><div class="who"><div class="victim">' + avatar(p) + '<b>' + esc(p.n || '?') + '</b>' + roleFlip(d.role, 1.4) + '</div></div>' + (d.role ? '' : '<p>Seri Katil\'in kurbanı… rolü sır olarak kalacak.</p>'), 6500);
       });
-      overlay('<h1>🗣️ Tartışma zamanı</h1><p>Kim şüpheli? Konuşun, sorgulayın!</p>', 3500);
+      overlay('<h1>🗣️ Tartışma zamanı</h1><p>Kim şüpheli? Konuşun, sorgulayın!</p>', 3500, 'minor');
     }
-    if(ph === 'vote'){ sfx('vote'); overlay('<div class="k">Köy meydanı</div><h1>⚖️ Oylama başladı!</h1><p>Telefonundan asılmasını istediğin kişiyi seç.</p>', 4000); }
+    if(ph === 'vote'){ sfx('vote'); overlay('<div class="k">Köy meydanı</div><h1>⚖️ Oylama başladı!</h1><p>Telefonundan asılmasını istediğin kişiyi seç.</p>', 4000, 'minor'); }
     if(ph === 'dusk' && v.result && v.result.kind === 'vote'){
       if(v.result.lynch){
         const p = b.players.find(x => x.id === v.result.lynch) || {};
@@ -636,14 +677,15 @@ function events(a, b){
       const W = {koy: ['🌾', 'Köylüler kazandı!'], vamp: ['🧛', 'Vampirler kazandı!'], serikatil: ['🔪', 'Seri Katil kazandı!'], deli: ['🃏', 'Deli kazandı!']}[v.winner] || ['🏁', 'Oyun bitti'];
       sfx('win'); setTimeout(confetti, 600);
       overlay('<div class="k">Oyun bitti</div><h1>' + W[0] + ' ' + W[1] + '</h1><p>' + esc((b.ann ? b.ann.text : '').replace('🏆 ', '')) + '</p>', 9000);
+      pointsOverlay(b);
     }
   }
   /* Köstebek */
   if(b.game === 'kos' && b.kos){
     const k = b.kos;
-    if(ph === 'clue'){ sfx('chime'); overlay('<div class="k">Tur ' + k.round + '</div><h1>✍️ İpucu zamanı</h1><p>Kelimeyi anlatan TEK kelimeyi telefonuna yaz.</p>', 4000); }
-    if(ph === 'discuss'){ sfx('morning'); overlay('<h1>👀 İpuçları açılıyor!</h1>', 2500); }
-    if(ph === 'vote'){ sfx('vote'); overlay('<h1>🗳️ Köstebek kim?</h1><p>Telefonundan oyunu ver.</p>', 3500); }
+    if(ph === 'clue'){ sfx('chime'); overlay('<div class="k">Tur ' + k.round + '</div><h1>✍️ İpucu zamanı</h1><p>Kelimeyi anlatan TEK kelimeyi telefonuna yaz.</p>', 4000, 'minor'); }
+    if(ph === 'discuss'){ sfx('morning'); overlay('<h1>👀 İpuçları açılıyor!</h1>', 2500, 'minor'); }
+    if(ph === 'vote'){ sfx('vote'); overlay('<h1>🗳️ Köstebek kim?</h1><p>Telefonundan oyunu ver.</p>', 3500, 'minor'); }
     if((ph === 'guess' || ph === 'result') && a.phase === 'vote' && k.result){
       const r = k.result;
       if(r.out){
@@ -661,6 +703,7 @@ function events(a, b){
     if(ph === 'end'){
       sfx('win'); setTimeout(confetti, 500);
       const moles = (k.moles || []).map(id => b.players.find(x => x.id === id) || {});
+      setTimeout(() => pointsOverlay(b), 0);
       overlay('<div class="k">' + (k.winner === 'town' ? 'Halk kazandı!' : k.winner === 'mole' ? 'Köstebek kazandı!' : 'Oyun bitti') + '</div><h1>Gizli kelime: ' + esc(k.word || '') + '</h1><div class="who">' + moles.map(p => '<div class="victim">' + avatar(p) + '<b>🕳️ ' + esc(p.n || '?') + '</b></div>').join('') + '</div>', 9000);
     }
   }

@@ -142,5 +142,7 @@
   }
   const CH_NAMES = {all:'Genel', vamp:'🧛 Vampirler', dead:'👻 Mezarlık'};
 
-  global.CE = {SCHEDULE, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
+  // Eşit puanlılar aynı sırayı alır (1, 2, 2, 4…)
+  function ranks(list, key){ const out = []; list.forEach((x, i) => out.push(i && key(x) === key(list[i - 1]) ? out[i - 1] : i + 1)); return out; }
+  global.CE = {ranks, SCHEDULE, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
 })(window);

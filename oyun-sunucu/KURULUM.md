@@ -81,3 +81,25 @@ Sayfalar `127.0.0.1` üzerinden açılınca kendiliğinden yerel sunucuya bağla
 - Ses efektleri için TV'de bir kez **🔊 Ses kapalı** düğmesine tıklayın. Tarayıcılar sesi ancak bir tıklamadan sonra açar.
 - TV'nin göstereceği sahneyi moderatör ekranındaki **📺 TV ekranı sahnesi** kutusundan seçin: otomatik oyun, katılım/QR, kurallar, sıralama, mola ya da büyük yazı.
 - Program tarihleri `etkinlik/ortak.js` dosyasındaki `SCHEDULE` listesindedir; sonraki haftalar için orayı değiştirmek yeterli.
+
+---
+
+## Puanlar ve ödüller
+
+- Her oyun bitince puanlar kendiliğinden yazılır. Moderatör ekranında **🏆 Puan tablosu** düğmesi gecenin tablosunu açar:
+  - **⬇ Excel (CSV) indir**: ödül vermeden önce tabloyu kaydet.
+  - **📺 TV'de göster**: tabloyu TV'ye yansıtır.
+  - **− / +**: itiraz olursa puanı elle düzeltir.
+- Puanlar odada birikir. **Gece boyunca aynı odada kalın**; yeni oda açılırsa tablo sıfırdan başlar.
+- Vampir Köylü ve Köstebek Kim? bireysel ödüllendirilir. Puan kuralları Etkinlik sayfasındaki **Puanlama ve ödüller** bölümünde yazılı.
+- **Quiz Night takımlı:** lobide **Takımlar** kutusundan "6 masa" gibi hızlı bir düğmeye bas ya da takım adlarını yaz. Oyuncular telefonundan takımını seçer; seçmeyenleri moderatör ekranından atayabilirsin. Takım puanı varsayılan olarak üyelerin ortalamasıdır (istersen toplam yapılabilir).
+
+## Kaç kişi?
+
+| Oyun | En iyi | En çok |
+|---|---|---|
+| Quiz Night | 10–60 | 100 kişi, 16 takım |
+| Vampir Köylü | 8–20 | 30 |
+| Köstebek Kim? | 5–15 | 30 |
+
+Yük testi: 100 oyuncu aynı saniyede cevap verdiğinde sonuç herkese yaklaşık 0,5 saniyede ulaştı. Bunun için sunucu kısa aralıklarla biriken değişiklikleri tek seferde gönderiyor. Asıl sınır mekânın Wi-Fi'ı: 100 telefon için her güncelleme toplam yaklaşık 1,2 MB.

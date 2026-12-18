@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css">
+<link rel="stylesheet" href="ortak.css?v=3">
 <style>
 /* ---------- Katılma ekranı ---------- */
 .join{max-width:520px;margin:0 auto;padding:calc(24px + var(--safe-t)) 20px calc(40px + var(--safe-b))}
@@ -152,6 +152,16 @@
 .podium i{display:block;width:100%;border-radius:12px 12px 0 0;background:var(--bg3);border:1px solid var(--line2);text-align:center;font-style:normal;font-family:var(--serif);font-size:26px;padding-top:8px}
 
 .state-screen{min-height:70vh;display:grid;place-items:center;text-align:center;padding:30px}
+.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tbtn{padding:12px 10px;border-radius:14px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent);color:#fff;text-align:left}
+.tbtn b{display:block;font-size:16px}.tbtn small{color:var(--muted)}
+.tbtn.on{background:var(--tc);box-shadow:0 0 0 3px rgba(255,255,255,.25)}.tbtn.on small{color:#fff}
+.tbtn:disabled:not(.on){opacity:.35}
+.teamsel.need{border:2px solid #e0703a;border-radius:16px;padding:12px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(224,112,58,.25)}}
+.tdot{width:18px;height:18px;border-radius:50%;flex:none}
+.mypts{text-align:center;padding:14px;border-radius:16px;background:linear-gradient(160deg,rgba(217,164,65,.18),transparent);border:1px solid rgba(217,164,65,.4)}
+.mypts .gain{font-family:var(--serif);font-size:40px;color:#e9c37a}
 </style>
 </head>
 <body>
@@ -208,7 +218,7 @@
 
 <div class="pause-veil" id="veil" hidden><div><div class="big">⏸</div><h2>Oyun bekletiliyor</h2><p>Moderatör oyunu kısa bir süre durdurdu.</p></div></div>
 
-<script src="ortak.js"></script>
+<script src="ortak.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -410,9 +420,33 @@ function drawPlayersPane(){
   $('#players-pane').innerHTML = '<div class="wrapc"><h3 style="font-size:22px;margin-bottom:12px">Oyuncular (' + S.players.length + ')</h3>' + playersGrid() + '</div>';
 }
 
+/* ----- Takım ve puan ----- */
+const TCOL = i => CE.COLORS[i] || CE.COLORS[0];
+function teamPicker(){
+  const T = S.teams || []; if(!T.length || S.game !== 'quiz') return '';
+  const mine = S.me && S.me.team, locked = mine && !['lobby', 'ready', 'end'].includes(S.phase);
+  return '<div class="sec teamsel' + (mine ? '' : ' need') + '"><h3>' + (mine ? '👥 Takımın' : '👥 Takımını seç!') + '</h3>' +
+    (mine ? '' : '<p class="small muted" style="margin-bottom:10px">Quiz Night takımlı oynanıyor. Masandaki takımı seç; puanın takımına yazılır.</p>') +
+    '<div class="tgrid">' + T.map(t => { const n = S.players.filter(p => p.team === t.id).length;
+      return '<button class="tbtn' + (mine === t.id ? ' on' : '') + '" style="--tc:' + TCOL(t.col) + '" data-team="' + t.id + '"' + (locked ? ' disabled' : '') + '><b>' + esc(t.name) + '</b><small>' + n + ' kişi</small></button>'; }).join('') + '</div></div>';
+}
+function teamBoardHtml(list, title){
+  if(!list || !list.length) return '';
+  const mine = S.me && S.me.team;
+  return '<div class="sec"><h3>' + title + '</h3><div class="board">' + list.map((t, i) => '<div class="' + (t.id === mine ? 'me' : '') + '"><span class="r">' + (i + 1) + '</span><span class="tdot" style="background:' + TCOL(t.col) + '"></span><span>' + esc(t.name) + ' <small class="muted">' + t.n + ' kişi</small></span><b>' + t.s + '</b></div>').join('') + '</div></div>';
+}
+function myPoints(){
+  const B = S.board; if(!B || !S.me) return '';
+  const r = B.mine;
+  const last = B.last && B.last.game !== 'quiz' && Date.now() - B.last.ts < 15 * 60e3 ? B.last.items.find(x => x.id === meId) : null;
+  if(!r && !last) return '';
+  return '<div class="sec mypts">' + (last ? '<div class="gain">' + (last.pts ? '+' + last.pts + ' puan' : 'Bu oyundan puan yok') + '</div>' + (last.why.length ? '<p class="small muted">' + esc(last.why.join(' · ')) + '</p>' : '') : '') +
+    (r ? '<p style="margin-top:8px">Bu gece toplam: <b>' + r.t + ' puan</b> · Sıran: <b>' + r.rank + '.</b> / ' + B.count + '</p>' : '') + '</div>';
+}
+
 function lobbyView(){
   const g = S.game ? GAMES[S.game] : null;
-  return '<div class="big-state"><div class="e">' + (g ? g.ico : '🎲') + '</div><h2>' + (g ? g.n : 'Hoş geldin!') + '</h2>' +
+  return teamPicker() + myPoints() + '<div class="big-state"><div class="e">' + (g ? g.ico : '🎲') + '</div><h2>' + (g ? g.n : 'Hoş geldin!') + '</h2>' +
     '<p>' + (g ? 'Oyun birazdan başlıyor. Moderatörün başlatmasını bekle.' : 'Moderatör oyunu seçince burada göreceksin.') + '</p>' +
     (g ? '<p style="margin-top:14px"><a class="btn ghost sm" href="./#' + S.game + '" target="_blank">📖 Kuralları oku</a></p>' : '') + '</div>' +
     '<div class="sec"><h3>Odadakiler (' + S.players.length + ')</h3>' + playersGrid() + '</div>';
@@ -494,7 +528,7 @@ function vkView(){
 function vkEnd(){
   const v = S.vk;
   const t = {koy: ['🌾', 'Köylüler kazandı!'], vamp: ['🧛', 'Vampirler kazandı!'], serikatil: ['🔪', 'Seri Katil kazandı!'], deli: ['🃏', 'Deli kazandı!']}[v.winner] || ['🏁', 'Oyun bitti'];
-  return '<div class="big-state"><div class="e">' + t[0] + '</div><h2>' + t[1] + '</h2><p>' + esc(S.ann ? S.ann.text.replace('🏆 ', '') : '') + '</p></div>' +
+  return '<div class="big-state"><div class="e">' + t[0] + '</div><h2>' + t[1] + '</h2><p>' + esc(S.ann ? S.ann.text.replace('🏆 ', '') : '') + '</p></div>' + myPoints() +
     '<div class="sec"><h3>Herkesin rolü</h3>' + playersGrid() + '</div>';
 }
 
@@ -510,7 +544,7 @@ function kosView(){
   }
   if(S.phase === 'end'){
     const won = k.winner === 'town' ? ['🎉', 'Halk kazandı!'] : k.winner === 'mole' ? ['🕳️', 'Köstebek kazandı!'] : ['🏁', 'Oyun bitti'];
-    return '<div class="big-state"><div class="e">' + won[0] + '</div><h2>' + won[1] + '</h2><p>Gizli kelime: <b>' + esc(k.word) + '</b>' + (k.mode === 'gizli' ? ' · Köstebeğin kelimesi: <b>' + esc(k.alt) + '</b>' : '') + '<br>Köstebek: ' + (k.moles || []).map(pname).join(', ') + '</p></div>' + cluesHistory();
+    return '<div class="big-state"><div class="e">' + won[0] + '</div><h2>' + won[1] + '</h2><p>Gizli kelime: <b>' + esc(k.word) + '</b>' + (k.mode === 'gizli' ? ' · Köstebeğin kelimesi: <b>' + esc(k.alt) + '</b>' : '') + '<br>Köstebek: ' + (k.moles || []).map(pname).join(', ') + '</p></div>' + myPoints() + cluesHistory();
   }
   if(!me.alive){
     h += '<div class="big-state"><div class="e">🚪</div><h2>Elendin</h2><p>Oyunun geri kalanını izle. Sohbete yazmaya devam edebilirsin ama kelimeyi söyleme!</p></div>';
@@ -551,14 +585,16 @@ function cluesHistory(){
 const SHAPES = ['▲', '◆', '●', '■'];
 function quizView(){
   const z = S.quiz, my = z.my || {};
-  if(S.phase === 'ready') return '<div class="big-state"><div class="e">🧠</div><h2>Hazır ol!</h2><p>' + z.total + ' soru · her soru ' + z.secs + ' saniye.<br>Doğru ve hızlı cevap daha çok puan getirir. Üst üste 3 doğru = bonus!</p></div>' + board(z.board);
+  const tp = (S.me && !S.me.team) ? teamPicker() : '';
+  if(S.phase === 'ready') return teamPicker() + '<div class="big-state"><div class="e">🧠</div><h2>Hazır ol!</h2><p>' + z.total + ' soru · her soru ' + z.secs + ' saniye.<br>Doğru ve hızlı cevap daha çok puan getirir. Üst üste 3 doğru = bonus!</p></div>' + teamBoardHtml(z.teams, 'Takımlar') + board(z.board);
   if(S.phase === 'end'){
     const b = z.board, top = [b[1], b[0], b[2]];
-    return '<div class="big-state"><div class="e">🏆</div><h2>Yarışma bitti!</h2><p>Senin sıran: <b>' + (my.rank || '-') + '.</b> · ' + (my.score || 0) + ' puan</p></div>' +
+    const tb = z.teams || [], ti = tb.findIndex(t => t.id === (S.me && S.me.team));
+    return '<div class="big-state"><div class="e">🏆</div><h2>' + (tb[0] ? 'Kazanan: ' + esc(tb[0].name) + '!' : 'Yarışma bitti!') + '</h2><p>' + (ti >= 0 ? 'Takımın <b>' + esc(tb[ti].name) + '</b> ' + (ti + 1) + '. oldu (' + tb[ti].s + ' puan).<br>' : '') + 'Senin puanın: <b>' + (my.score || 0) + '</b> · bireysel sıran: <b>' + (my.rank || '-') + '.</b></p></div>' + teamBoardHtml(tb, 'Takım sıralaması') +
       '<div class="podium">' + top.map((x, i) => x ? '<div>' + avatar(P(x.id) || {}) + '<b class="small">' + pname(x.id) + '</b><i style="height:' + [90, 130, 70][i] + 'px">' + [2, 1, 3][i] + '</i></div>' : '<div></div>').join('') + '</div>' + board(b);
   }
   const q = z.q; if(!q) return '';
-  let h = '<p class="small muted" style="text-align:center">Soru ' + (z.qi + 1) + ' / ' + z.total + '</p><div class="qtext">' + esc(q.q) + '</div>';
+  let h = tp + '<p class="small muted" style="text-align:center">Soru ' + (z.qi + 1) + ' / ' + z.total + '</p><div class="qtext">' + esc(q.q) + '</div>';
   const rev = S.phase === 'reveal';
   h += '<div class="opts">' + q.o.map((o, i) => {
     let cls = 'opt o' + i;
@@ -570,7 +606,7 @@ function quizView(){
   else {
     const ok = my.a === z.c;
     h += '<div class="sec result-card"><h2>' + (my.a == null ? '⏰ Cevap vermedin' : ok ? '✅ Doğru!' : '❌ Yanlış') + '</h2>' + (ok ? '<div class="score-big">+' + my.gain + '</div>' : '') +
-      '<p class="muted">Toplam: <b>' + my.score + '</b> puan · Sıran: <b>' + (my.rank || '-') + '.</b>' + (my.streak >= 3 ? ' · 🔥 ' + my.streak + ' seri' : '') + '</p></div>' + board(z.board.slice(0, 5));
+      '<p class="muted">Toplam: <b>' + my.score + '</b> puan · Sıran: <b>' + (my.rank || '-') + '.</b>' + (my.streak >= 3 ? ' · 🔥 ' + my.streak + ' seri' : '') + '</p></div>' + teamBoardHtml(z.teams, 'Takımlar') + board(z.board.slice(0, 5));
   }
   return h;
 }
@@ -587,6 +623,7 @@ $('#game').addEventListener('click', e => {
   if((b = e.target.closest('[data-act]'))){ net.send({t: 'act', target: b.dataset.act}); buzz(30); }
   else if((b = e.target.closest('[data-vote]'))){ net.send({t: 'vote', target: b.dataset.vote}); buzz(30); }
   else if((b = e.target.closest('[data-kvote]'))){ net.send({t: 'vote', target: b.dataset.kvote}); buzz(30); }
+  else if((b = e.target.closest('[data-team]'))){ net.send({t: 'team', team: b.dataset.team}); buzz(30); }
   else if((b = e.target.closest('[data-ans]'))){ net.send({t: 'answer', i: +b.dataset.ans}); buzz(40); b.classList.add('sel'); }
 });
 $('#game').addEventListener('submit', e => {

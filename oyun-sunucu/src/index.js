@@ -12,8 +12,9 @@
 import {DurableObject} from 'cloudflare:workers';
 import * as G from './game.js';
 
-const VERSION = '1.0';
-const ROOM_TTL = 12 * 3600e3;   // 12 saat hareketsiz kalan oda silinir
+const VERSION = '1.1';
+const ROOM_TTL = 12 * 3600e3;
+const MAX_PLAYERS = 100;        // bir odada en çok oyuncu (yük testi: KURULUM.md)   // 12 saat hareketsiz kalan oda silinir
 
 export default {
   async fetch(req, env){
@@ -44,7 +45,7 @@ export class Room extends DurableObject {
   constructor(ctx, env){
     super(ctx, env);
     this.g = null;
-    ctx.blockConcurrencyWhile(async () => { this.g = (await ctx.storage.get('g')) || null; });
+    ctx.blockConcurrencyWhile(async () => { this.g = G.upgrade((await ctx.storage.get('g')) || null); });
     // Bağlantı canlı mı? (uyku modunda da çalışan otomatik ping/pong)
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'));
   }
@@ -64,13 +65,22 @@ export class Room extends DurableObject {
   }
   send(ws, obj){ try{ ws.send(JSON.stringify(obj)); }catch(e){} }
 
-  async save(){
+  async save(now){
     const g = this.g;
     const msgs = g._newMsgs || []; delete g._newMsgs;
     g.active = Date.now();
     await this.ctx.storage.put('g', g);
     await this.schedule();
-    this.broadcast(msgs);
+    // Kalabalıkta (ör. 80 kişi aynı anda cevap verirken) her hamlede herkese ayrı durum göndermek yerine
+    // kısa bir pencerede (80 ms) biriken değişiklikleri tek seferde gönder.
+    this.pend = (this.pend || []).concat(msgs);
+    if(now){ this.flush(); return; }
+    if(!this.bt) this.bt = setTimeout(() => this.flush(), 80);
+  }
+  flush(){
+    if(this.bt){ clearTimeout(this.bt); this.bt = null; }
+    const msgs = this.pend || []; this.pend = [];
+    if(this.g) this.broadcast(msgs);
   }
   broadcast(msgs){
     const g = this.g, on = this.online();
@@ -100,7 +110,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.deleteAll();
       return;
     }
-    if(G.quizTick(g)){ await this.save(); return; }
+    if(G.quizTick(g)){ await this.save(true); return; }
     await this.schedule();
   }
 
@@ -132,7 +142,7 @@ export class Room extends DurableObject {
         }
         a.mod = true; a.pid = null; ws.serializeAttachment(a);
         this.send(ws, {t: 'auth', ok: true, code: this.g.code});
-        await this.save();
+        await this.save(true);
         this.history(ws, G.view(this.g, null, true, this.online()));
         return;
       }
@@ -152,12 +162,12 @@ export class Room extends DurableObject {
       if(p && p.kicked) return this.send(ws, {t: 'kicked'});
       if(!p){
         if(!m.name) return this.send(ws, {t: 'need'});   // önce isim ve avatar seçilmeli
-        if(Object.values(g.players).filter(x => !x.kicked).length >= 60) return err('Oda dolu (en çok 60 kişi).');
+        if(Object.values(g.players).filter(x => !x.kicked).length >= MAX_PLAYERS) return err('Oda dolu (en çok ' + MAX_PLAYERS + ' kişi).');
         p = G.join(g, m.name, m.av, m.col);
       }
       a.pid = p.id; a.mod = false; ws.serializeAttachment(a);
       this.send(ws, {t: 'welcome', id: p.id, token: p.token, code: g.code});
-      await this.save();
+      await this.save(true);
       this.history(ws, G.view(g, p, false, this.online()));
       return;
     }
@@ -190,7 +200,7 @@ export class Room extends DurableObject {
     try{ ws.close(); }catch(e){}
     if(this.g){
       const a = ws.deserializeAttachment() || {};
-      if(a.pid) setTimeout(() => this.broadcast([]), 50);   // çevrimiçi listesini güncelle
+      if(a.pid && !this.bt) this.bt = setTimeout(() => this.flush(), 80);   // çevrimiçi listesini güncelle
     }
   }
   async webSocketError(ws){ try{ ws.close(); }catch(e){} }

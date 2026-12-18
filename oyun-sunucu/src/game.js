@@ -120,9 +120,19 @@ const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toStri
 export function newRoom(code){
   return {code, created: now(), active: now(), seq: 0, msgSeq: 0, players: {}, game: null, phase: 'lobby', paused: false, chatLock: false,
     timer: null, ann: null, chat: [], log: [], vk: null, kos: null, quiz: null, tv: {scene: 'auto', text: '', ts: 0},
-    settings: {vk: {roles: {}}, kos: {moles: 1, mode: 'bilmez', cat: ''}, quiz: {count: 10, secs: 20}}};
+    score: {}, awards: [], teams: [], teamTotals: {},
+    settings: {vk: {roles: {}}, kos: {moles: 1, mode: 'bilmez', cat: ''}, quiz: {count: 10, secs: 20, teamMode: 'ort'}}};
 }
 
+// Eski sürümde açılmış odaları yeni alanlarla tamamla
+export function upgrade(g){
+  if(!g) return g;
+  g.score = g.score || {}; g.awards = g.awards || []; g.teams = g.teams || []; g.teamTotals = g.teamTotals || {};
+  g.settings.quiz.teamMode = g.settings.quiz.teamMode || 'ort';
+  if(g.vk){ g.vk.bonus = g.vk.bonus || {}; g.vk.found = g.vk.found || {}; }
+  if(g.kos){ g.kos.goodVotes = g.kos.goodVotes || {}; g.kos.ids = g.kos.ids || Object.keys(g.players); }
+  return g;
+}
 const players = g => Object.values(g.players).filter(p => !p.kicked);
 const alivePlayers = g => players(g).filter(p => p.alive && !p.spect);
 const nameOf = (g, id) => g.players[id] ? g.players[id].name : '?';
@@ -188,6 +198,52 @@ export function addChat(g, p, isMod, ch, text){
   return null;
 }
 
+/* ---------- Gece puan tablosu ----------
+   Vampir Köylü ve Köstebek bireysel puan verir; Quiz Night bireysel ve takım puanı tutar.
+   Kurallar Etkinlik sayfasında "Puanlama ve ödüller" bölümünde yazılıdır. */
+export const POINTS = {
+  vk:  {win: 3, vampWin: 4, alive: 1, solo: 6, goodVote: 1, find: 1},
+  kos: {win: 2, alive: 1, goodVote: 1, moleWin: 5},
+};
+function sc(g, id){
+  if(!g.score) g.score = {};
+  return g.score[id] || (g.score[id] = {vk: 0, kos: 0, quiz: 0, adj: 0, games: 0, wins: 0});
+}
+const total = r => r.vk + r.kos + r.adj;
+function bonus(map, id, n){ map[id] = (map[id] || 0) + n; }
+// items: {id: {pts, why[]}} ; ids: oyuna katılan herkes ; winners: kazananlar
+function award(g, game, ids, winners, items, title){
+  const list = [];
+  for(const id of ids){
+    if(!g.players[id]) continue;
+    const r = sc(g, id), it = items[id] || {pts: 0, why: []};
+    r.games++; if(winners.includes(id)) r.wins++;
+    r[game] += it.pts;
+    list.push({id, pts: it.pts, why: it.why, win: winners.includes(id)});
+  }
+  list.sort((a, b) => b.pts - a.pts);
+  g.awards.push({game, ts: now(), title, items: list});
+  if(g.awards.length > 30) g.awards.shift();
+  logm(g, 'Puanlar (' + title + '): ' + list.filter(x => x.pts).map(x => nameOf(g, x.id) + ' +' + x.pts).join(', '));
+}
+function addPts(items, id, pts, why){ if(!pts) return; const it = items[id] || (items[id] = {pts: 0, why: []}); it.pts += pts; it.why.push(why + ' +' + pts); }
+export function board(g){
+  return Object.entries(g.score || {}).filter(([id]) => g.players[id] && !g.players[id].kicked)
+    .map(([id, r]) => ({id, vk: r.vk, kos: r.kos, quiz: r.quiz, adj: r.adj, t: total(r), games: r.games, wins: r.wins}))
+    .sort((a, b) => b.t - a.t || b.wins - a.wins || b.quiz - a.quiz || nameOf(g, a.id).localeCompare(nameOf(g, b.id), 'tr'));
+}
+export function teamBoard(g, live){
+  // live: o anki quiz oyununun takım puanı ; değilse gecenin toplamı
+  const z = g.quiz, mode = g.settings.quiz.teamMode === 'top' ? 'top' : 'ort';
+  return (g.teams || []).map(t => {
+    const mem = players(g).filter(p => p.team === t.id);
+    let s = 0;
+    if(live && z){ const v = mem.map(p => z.score[p.id] || 0); s = v.length ? (mode === 'top' ? v.reduce((a, b) => a + b, 0) : Math.round(v.reduce((a, b) => a + b, 0) / v.length)) : 0; }
+    else s = (g.teamTotals || {})[t.id] || 0;
+    return {id: t.id, name: t.name, col: t.col, s, n: mem.length};
+  }).sort((a, b) => b.s - a.s || b.n - a.n);
+}
+
 /* ---------- Zamanlayıcı ---------- */
 function setTimer(g, secs, kind){ g.timer = secs > 0 ? {end: now() + secs * 1000, left: null, total: secs, kind: kind || 'phase'} : null; }
 function pauseTimer(g){ if(g.timer && g.timer.end){ g.timer.left = Math.max(0, g.timer.end - now()); g.timer.end = null; } }
@@ -217,12 +273,13 @@ function vkStart(g){
   for(const k of SPECIAL){ const c = Math.max(0, Math.min(k === 'vampir' ? 8 : 1, cfg[k] | 0)); for(let i = 0; i < c; i++) deck.push(k); }
   if(!deck.includes('vampir')) return 'En az 1 vampir seçmelisin.';
   if(ps.length < 4) return 'Vampir Köylü için en az 4 oyuncu gerekir.';
+  if(ps.length > 30) return 'Vampir Köylü en çok 30 kişiyle oynanır (şu an ' + ps.length + '). Fazlasını izleyici yapmak için odadan çıkarabilir ya da iki grup yapabilirsin.';
   if(deck.length > ps.length) return 'Seçilen rol sayısı (' + deck.length + ') oyuncu sayısından (' + ps.length + ') fazla.';
   while(deck.length < ps.length) deck.push('koylu');
   shuffle(deck);
   const roles = {};
   ps.forEach((p, i) => { roles[p.id] = deck[i]; p.alive = true; p.spect = false; });
-  g.vk = {roles, night: 0, day: 0, acts: {}, vampVotes: {}, info: {}, revealed: {}, votes: {}, lastDoc: null, result: null, winner: null, history: []};
+  g.vk = {roles, night: 0, day: 0, acts: {}, vampVotes: {}, info: {}, revealed: {}, votes: {}, lastDoc: null, result: null, winner: null, history: [], bonus: {}, found: {}};
   ps.forEach(p => g.vk.info[p.id] = []);
   logm(g, 'Vampir Köylü başladı: ' + ps.map(p => p.name + '=' + ROLES[roles[p.id]].name).join(', '));
   vkNight(g);
@@ -253,6 +310,9 @@ function vkAct(g, p, target){
   if((role === 'kahin' || role === 'dedektif') && v.acts[p.id]) return 'Bu gece bakacağın kişiyi zaten seçtin.';
   v.acts[p.id] = target;
   const t = g.players[target], tr = v.roles[target];
+  if((role === 'kahin' || role === 'dedektif') && (tr === 'vampir' || tr === 'serikatil') && !(v.found[p.id] || []).includes(target)){
+    (v.found[p.id] = v.found[p.id] || []).push(target);
+  }
   if(role === 'kahin'){
     const isKoy = ROLES[tr].team === 'koy';
     v.info[p.id].push({night: v.night, text: t.name + (isKoy ? ' → KÖYLÜ 👍' : ' → KÖYLÜ DEĞİL 👎'), good: isKoy});
@@ -362,6 +422,10 @@ function vkEndVote(g){
     return;
   }
   const id = t.lynch, role = v.roles[id];
+  if(role === 'vampir' || role === 'serikatil'){
+    v.goodVotes = v.goodVotes || {};
+    for(const [vid, tg] of Object.entries(v.votes)) if(tg === id && ROLES[v.roles[vid]] && ROLES[v.roles[vid]].team === 'koy') bonus(v.goodVotes, vid, 1);
+  }
   g.players[id].alive = false; v.revealed[id] = role;
   v.result = {kind: 'vote', lynch: id, role, by: t.by};
   logm(g, 'Gün ' + v.day + ': ' + nameOf(g, id) + ' asıldı (' + ROLES[role].name + ')');
@@ -382,6 +446,20 @@ function vkEnd(g, winner, text){
   v.winner = winner; g.phase = 'end'; g.timer = null;
   Object.keys(v.roles).forEach(id => v.revealed[id] = v.roles[id]);
   announce(g, '🏆 ' + text, 'end');
+  const P = POINTS.vk, items = {}, ids = Object.keys(v.roles), alive = id => g.players[id] && g.players[id].alive;
+  const winners = ids.filter(id => {
+    const r = v.roles[id];
+    return winner === 'koy' ? ROLES[r].team === 'koy' : winner === 'vamp' ? r === 'vampir' : winner === r;
+  });
+  for(const id of winners){
+    const r = v.roles[id];
+    if(r === 'serikatil' || r === 'deli') addPts(items, id, P.solo, ROLES[r].name + ' olarak tek başına kazandı');
+    else addPts(items, id, r === 'vampir' ? P.vampWin : P.win, 'Kazanan takım');
+    if(alive(id) && r !== 'serikatil') addPts(items, id, P.alive, 'Sona kadar hayatta');
+  }
+  for(const [id, n] of Object.entries(v.goodVotes || {})) addPts(items, id, n * P.goodVote, 'Vampire / Seri Katil\'e doğru oy');
+  for(const [id, arr] of Object.entries(v.found || {})) addPts(items, id, arr.length * P.find, 'Gece kötü birini buldu');
+  award(g, 'vk', ids, winners, items, 'Vampir Köylü');
 }
 
 /* =====================================================================
@@ -390,6 +468,7 @@ function vkEnd(g, winner, text){
 function kosStart(g){
   const ps = shuffle(players(g));
   if(ps.length < 3) return 'Köstebek için en az 3 oyuncu gerekir.';
+  if(ps.length > 30) return 'Köstebek en çok 30 kişiyle oynanır (şu an ' + ps.length + ').';
   const s = g.settings.kos;
   const pool = s.cat ? WORDS.filter(w => w[0] === s.cat) : WORDS;
   const used = (g.kosUsed || []);
@@ -400,7 +479,7 @@ function kosStart(g){
   const moles = Math.max(1, Math.min(Math.floor((ps.length - 1) / 2), s.moles | 0 || 1));
   const moleIds = ps.slice(0, moles).map(p => p.id);
   ps.forEach(p => { p.alive = true; p.spect = false; });
-  g.kos = {cat: w[0], word: w[1], alt: w[2], mode: s.mode === 'gizli' ? 'gizli' : 'bilmez', moles: moleIds, round: 0,
+  g.kos = {cat: w[0], word: w[1], alt: w[2], mode: s.mode === 'gizli' ? 'gizli' : 'bilmez', moles: moleIds, round: 0, ids: ps.map(p => p.id), goodVotes: {},
     clues: {}, cluesShown: false, votes: {}, out: [], result: null, guess: null, winner: null, history: []};
   logm(g, 'Köstebek: kelime ' + w[1] + ', köstebek: ' + moleIds.map(id => nameOf(g, id)).join(', '));
   kosClue(g);
@@ -430,6 +509,7 @@ function kosEndVote(g){
     return;
   }
   const id = top[0], isMole = k.moles.includes(id);
+  if(isMole) for(const [vid, tg] of Object.entries(k.votes)) if(tg === id && !k.moles.includes(vid)) bonus(k.goodVotes, vid, 1);
   g.players[id].alive = false; k.out.push(id);
   k.result = {out: id, mole: isMole};
   if(isMole && k.mode === 'bilmez'){
@@ -460,8 +540,24 @@ function kosCheckWin(g){
   if(m >= al.length - m || al.length <= 2) return kosEnd(g, 'mole', 'Köstebek kazandı! Yakalanmadan sona kadar geldi. Kelime: ' + k.word);
 }
 function kosEnd(g, winner, text){
-  g.kos.winner = winner; g.phase = 'end'; g.timer = null;
+  const k = g.kos;
+  k.winner = winner; g.phase = 'end'; g.timer = null;
   announce(g, '🏆 ' + text, 'end');
+  // Moderatör tahmini sonradan doğru sayarsa önceki puanlar geri alınır, yeniden hesaplanır
+  if(k.awarded){
+    const last = [...g.awards].reverse().find(a => a.ts === k.awarded);
+    if(last){ for(const it of last.items){ const r = sc(g, it.id); r.kos -= it.pts; r.games--; if(it.win) r.wins--; } g.awards.splice(g.awards.indexOf(last), 1); }
+  }
+  const P = POINTS.kos, items = {}, ids = (k.ids || Object.keys(g.players)).filter(id => g.players[id]);
+  const alive = id => g.players[id] && g.players[id].alive;
+  const winners = winner === 'mole' ? k.moles.slice() : winner === 'town' ? ids.filter(id => !k.moles.includes(id)) : [];
+  for(const id of winners){
+    if(winner === 'mole') addPts(items, id, P.moleWin, 'Köstebek olarak kazandı');
+    else { addPts(items, id, P.win, 'Halk kazandı'); if(alive(id)) addPts(items, id, P.alive, 'Sona kadar oyunda'); }
+  }
+  for(const [id, n] of Object.entries(k.goodVotes || {})) addPts(items, id, n * P.goodVote, 'Köstebeğe doğru oy');
+  award(g, 'kos', ids, winners, items, 'Köstebek Kim?');
+  k.awarded = g.awards[g.awards.length - 1].ts;
 }
 export function kosCats(){ return [...new Set(WORDS.map(w => w[0]))]; }
 
@@ -482,7 +578,7 @@ function quizStart(g){
     answers: {}, score: {}, gain: {}, streak: {}, startAt: 0};
   players(g).forEach(p => g.quiz.score[p.id] = 0);
   g.phase = 'ready';
-  announce(g, 'Bilgi yarışması başlıyor! ' + count + ' soru, her soru ' + g.quiz.secs + ' saniye. Hızlı doğru cevap daha çok puan getirir.', 'ready');
+  announce(g, 'Quiz Night başlıyor! ' + ((g.teams || []).length ? 'Takımlar hazır mı? ' : '') + count + ' soru, her soru ' + g.quiz.secs + ' saniye. Hızlı doğru cevap daha çok puan getirir.', 'ready');
   return null;
 }
 function quizNext(g, custom){
@@ -520,9 +616,15 @@ export function quizReveal(g){
 }
 function quizFinish(g){
   const z = g.quiz;
+  if(g.phase === 'end') return;
   g.phase = 'end'; g.timer = null;
-  const board = quizBoard(g);
-  announce(g, '🏆 Yarışma bitti! ' + (board[0] ? 'Birinci: ' + nameOf(g, board[0].id) + ' (' + board[0].s + ' puan)' : ''), 'end');
+  const b = quizBoard(g), tb = (g.teams || []).length ? teamBoard(g, true) : [];
+  for(const t of tb) g.teamTotals[t.id] = (g.teamTotals[t.id] || 0) + t.s;
+  const items = {}; b.forEach(x => addPts(items, x.id, x.s, 'Quiz puanı'));
+  // award() puanı r.quiz alanına ekler; quiz bireysel tablosu ayrı gösterilir
+  award(g, 'quiz', b.map(x => x.id), tb[0] ? players(g).filter(p => p.team === tb[0].id).map(p => p.id) : (b[0] ? [b[0].id] : []), items, 'Quiz Night');
+  g.awards[g.awards.length - 1].teams = tb;
+  announce(g, '🏆 Yarışma bitti! ' + (tb[0] ? 'Kazanan takım: ' + tb[0].name + ' (' + tb[0].s + ' puan)' : b[0] ? 'Birinci: ' + nameOf(g, b[0].id) + ' (' + b[0].s + ' puan)' : ''), 'end');
 }
 export function quizBoard(g){
   const z = g.quiz; if(!z) return [];
@@ -549,7 +651,7 @@ export function modCommand(g, m){
       const s = g.settings;
       if(m.vk && m.vk.roles){ const r = {}; for(const k of SPECIAL){ const n = m.vk.roles[k] | 0; if(n > 0) r[k] = Math.min(k === 'vampir' ? 8 : 1, n); } s.vk.roles = r; }
       if(m.kos){ s.kos.moles = Math.max(1, Math.min(3, m.kos.moles | 0 || 1)); s.kos.mode = m.kos.mode === 'gizli' ? 'gizli' : 'bilmez'; s.kos.cat = kosCats().includes(m.kos.cat) ? m.kos.cat : ''; }
-      if(m.quiz){ s.quiz.count = Math.max(3, Math.min(30, m.quiz.count | 0 || 10)); s.quiz.secs = Math.max(10, Math.min(60, m.quiz.secs | 0 || 20)); }
+      if(m.quiz){ s.quiz.count = Math.max(3, Math.min(30, m.quiz.count | 0 || 10)); s.quiz.secs = Math.max(10, Math.min(60, m.quiz.secs | 0 || 20)); if(m.quiz.teamMode) s.quiz.teamMode = m.quiz.teamMode === 'top' ? 'top' : 'ort'; }
       return null;
     }
     case 'start': {
@@ -577,6 +679,25 @@ export function modCommand(g, m){
       g.tv = {scene: sc, text: clean(m.text, 140), ts: now()};
       return null;
     }
+    case 'teams': {
+      // Takım listesi (Quiz Night). Aynı isimli takım kimliğini korur; silinen takımın üyeleri takımsız kalır.
+      const names = [...new Set((m.names || []).map(x => clean(x, 24)).filter(Boolean))].slice(0, 16);
+      const old = g.teams || [];
+      g.teams = names.map((n, i) => { const o = old.find(t => t.name.toLocaleLowerCase('tr') === n.toLocaleLowerCase('tr')); return {id: o ? o.id : 't' + (++g.seq), name: n, col: i % COLOR_COUNT}; });
+      const ids = g.teams.map(t => t.id);
+      players(g).forEach(p => { if(p.team && !ids.includes(p.team)) p.team = null; });
+      sysChat(g, g.teams.length ? 'Takımlar: ' + g.teams.map(t => t.name).join(', ') + '. Telefonundan takımını seç!' : 'Takımlar kaldırıldı.', 'all');
+      return null;
+    }
+    case 'setTeam': { const p = P(m.id); if(!p) return 'Oyuncu yok.'; p.team = (g.teams || []).some(t => t.id === m.team) ? m.team : null; return null; }
+    case 'score': {
+      const d = Math.max(-100, Math.min(100, m.delta | 0)); if(!d) return null;
+      if(m.team){ if(!(g.teams || []).some(t => t.id === m.team)) return 'Takım yok.'; g.teamTotals[m.team] = (g.teamTotals[m.team] || 0) + d; logm(g, 'Takım puanı elle: ' + m.team + ' ' + (d > 0 ? '+' : '') + d); return null; }
+      const p = P(m.id); if(!p) return 'Oyuncu yok.';
+      sc(g, p.id).adj += d; logm(g, 'Puan elle: ' + p.name + ' ' + (d > 0 ? '+' : '') + d);
+      return null;
+    }
+    case 'resetScores': { g.score = {}; g.awards = []; g.teamTotals = {}; sysChat(g, 'Puan tablosu sıfırlandı.', 'all'); return null; }
     case 'announce': { const t = clean(m.text, 200); if(t) announce(g, '📢 ' + t, 'mod'); return null; }
     case 'kick': {
       const p = P(m.id); if(!p) return 'Oyuncu yok.';
@@ -649,6 +770,11 @@ export function modCommand(g, m){
 
 /* ---------- Oyuncu eylemleri ---------- */
 export function playerAction(g, p, m){
+  if(m.t === 'team'){
+    if(!(g.teams || []).some(t => t.id === m.team)) return 'Böyle bir takım yok.';
+    if(p.team && g.game === 'quiz' && !['lobby', 'ready', 'end'].includes(g.phase)) return 'Yarışma sürerken takım değiştirilemez. Moderatöre söyle.';
+    p.team = m.team; return null;
+  }
   if(p.spect) return 'Bu oyunu izliyorsun; sonraki oyunda katılacaksın.';
   if(g.paused) return 'Oyun bekletiliyor.';
   if(g.game === 'vk' && g.vk){
@@ -684,7 +810,7 @@ export function playerAction(g, p, m){
 export function view(g, me, isMod, online){
   const vk = g.vk, kos = g.kos, z = g.quiz;
   const pub = players(g).map(p => {
-    const o = {id: p.id, num: p.num, n: p.name, av: p.av, col: p.col, on: online.has(p.id), alive: p.alive, spect: p.spect};
+    const o = {id: p.id, num: p.num, n: p.name, av: p.av, col: p.col, on: online.has(p.id), alive: p.alive, spect: p.spect, team: p.team || null};
     if(vk && vk.revealed[p.id] !== undefined) o.role = vk.revealed[p.id];
     else if(vk && !p.alive && !p.spect && vk.roles[p.id]) o.role = 'gizli';
     if(isMod && vk) o.trueRole = vk.roles[p.id];
@@ -692,7 +818,13 @@ export function view(g, me, isMod, online){
     return o;
   });
   const s = {code: g.code, game: g.game, phase: g.phase, paused: g.paused, chatLock: g.chatLock, timer: g.timer, ann: g.ann, players: pub, srv: now(), isMod: !!isMod, tv: g.tv || {scene: 'auto'}};
-  if(me){ s.me = {id: me.id, num: me.num, n: me.name, av: me.av, col: me.col, alive: me.alive, spect: me.spect}; }
+  if(me){ s.me = {id: me.id, num: me.num, n: me.name, av: me.av, col: me.col, alive: me.alive, spect: me.spect, team: me.team || null}; }
+  s.teams = g.teams || [];
+  const last = (g.awards || [])[g.awards.length - 1] || null;
+  const rows = board(g), played = rows.filter(r => r.games || r.adj);
+  s.board = {rows: isMod ? rows : played.slice(0, 10), count: played.length, teams: teamBoard(g, false), last, points: POINTS, teamMode: g.settings.quiz.teamMode || 'ort'};
+  if(me){ const i = played.findIndex(r => r.id === me.id); s.board.mine = i >= 0 ? {...played[i], rank: played.findIndex(r => r.t === played[i].t) + 1} : null; }
+  if(last && !isMod) s.board.last = {...last, items: last.items.filter(x => x.pts).slice(0, 16).concat(last.items.filter(x => me && x.id === me.id && !x.pts))};
   const acc = chatAccess(g, me || {}, isMod);
   s.chat = acc;
   if(isMod){ s.settings = g.settings; s.log = g.log.slice(-60); s.kosCats = kosCats(); }
@@ -740,6 +872,7 @@ export function view(g, me, isMod, online){
     const q = z.qi >= 0 ? z.qs[z.qi] : null;
     const reveal = g.phase === 'reveal' || g.phase === 'end';
     const zz = {qi: z.qi, total: z.qs.length, secs: z.secs, answered: Object.keys(z.answers).length, board: quizBoard(g).slice(0, isMod ? 100 : 10)};
+    if((g.teams || []).length) zz.teams = teamBoard(g, true);
     if(q && g.phase !== 'ready') zz.q = {q: q.q, o: q.o};
     if(q && (reveal || isMod)) zz.c = q.c;
     if(reveal && q){ const d = [0, 0, 0, 0]; Object.values(z.answers).forEach(a => d[a.i]++); zz.dist = d; }

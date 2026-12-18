@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000">
+<title>Bu Hafta Oyun Geceleri · Camino TV</title>
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ortak.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#000}
+body{cursor:none;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;background:#07070c}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.slide.on{opacity:1}
+.slide .a{opacity:0;transform:translateY(40px)}
+.slide.on .a{animation:rise 1s var(--ease) forwards;animation-delay:calc(var(--d,0) * .15s + .3s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.logo{position:absolute;left:70px;top:56px;height:62px;z-index:5}
+.qrc{position:absolute;right:70px;bottom:70px;display:flex;align-items:center;gap:22px;z-index:5}
+.qrc .q{background:#fff;padding:12px;border-radius:18px}
+.qrc .t{text-align:right}
+.qrc .t small{display:block;font-size:20px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.qrc .t b{display:block;font-family:var(--serif);font-size:40px;line-height:1.1}
+.dots{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:10px;z-index:6}
+.dots i{width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;position:relative}
+.dots i b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.dots i.on b{transition:transform var(--dur) linear;transform:scaleX(1)}
+.dots i.done b{transform:scaleX(1)}
+
+/* Haftalık program */
+.week{background:radial-gradient(ellipse at 15% 20%,rgba(43,179,163,.25),transparent 45%),radial-gradient(ellipse at 50% 90%,rgba(194,39,59,.28),transparent 50%),radial-gradient(ellipse at 90% 25%,rgba(217,164,65,.22),transparent 45%),#08080d}
+.week .hd{position:absolute;left:0;right:0;top:130px;text-align:center}
+.week .hd small{font-size:28px;letter-spacing:.45em;text-transform:uppercase;color:var(--muted)}
+.week .hd h1{font-size:140px;line-height:1;margin-top:10px}
+.week .hd h1 em{font-style:italic;color:#e9c37a}
+.cards{position:absolute;left:110px;right:110px;top:410px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.nc{position:relative;height:500px;border-radius:34px;padding:36px 36px 30px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 40%,#111),#0d0d12 70%);border:2px solid color-mix(in srgb,var(--c) 60%,transparent);overflow:hidden;display:flex;flex-direction:column}
+.nc .day{font-size:30px;letter-spacing:.3em;text-transform:uppercase;color:var(--c);font-weight:600}
+.nc .dt{font-size:30px;color:var(--muted);margin-top:2px}
+.nc h2{font-size:72px;line-height:1;margin-top:22px}
+.nc p{font-size:25px;color:rgba(255,255,255,.75);margin-top:16px;line-height:1.35;max-width:64%}
+.nc .art{position:absolute;right:-6px;bottom:-6px;font-size:150px;opacity:.9;line-height:1}
+.week .qrc{top:50px;bottom:auto}
+.nc .art img{height:210px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.6))}
+.nc .badge{position:absolute;top:30px;right:30px;font-size:24px;font-weight:600;letter-spacing:.12em;padding:8px 18px;border-radius:999px;background:var(--c);color:#fff;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 30px var(--c)}}
+.nc.past{filter:grayscale(1) brightness(.5)}
+
+/* Gece tanıtımı */
+.spot{display:grid;grid-template-columns:1fr 820px;align-items:center;padding:0 110px}
+.spot .l small{font-size:32px;letter-spacing:.4em;text-transform:uppercase;color:var(--c);font-weight:600}
+.spot .l .dt{font-size:40px;color:var(--muted);margin-top:8px}
+.spot .l h1{font-size:170px;line-height:.95;margin-top:26px}
+.spot .l p{font-size:40px;line-height:1.35;color:rgba(255,255,255,.85);margin-top:30px;max-width:900px}
+.spot .l .feat{display:flex;gap:16px;margin-top:40px;flex-wrap:wrap}
+.spot .l .feat span{font-size:26px;padding:10px 22px;border-radius:999px;border:2px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.spot .badge{display:inline-block;margin-left:20px;vertical-align:middle;font-size:30px;padding:8px 22px;border-radius:999px;background:var(--c);color:#fff;letter-spacing:.1em;animation:glow 1.6s ease-in-out infinite}
+.spot .r{position:relative;height:760px;margin-bottom:150px;display:flex;align-items:center;justify-content:center}
+.bg-vk{background:radial-gradient(ellipse at 75% 18%,#2b3466 0,#11142c 45%,#06060f 85%)}
+.bg-quiz{background:radial-gradient(ellipse at 70% 40%,rgba(43,179,163,.35),transparent 55%),#061012}
+.bg-kos{background:radial-gradient(ellipse at 70% 45%,rgba(217,164,65,.3),transparent 55%),#100c06}
+.moon{position:absolute;right:180px;top:90px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fffbe6,#e6dfb8 60%,#bdb48c);box-shadow:0 0 90px 25px rgba(255,250,220,.25)}
+.troupe{position:relative;width:100%;height:100%}
+.troupe img{position:absolute;bottom:60px;filter:drop-shadow(0 18px 26px rgba(0,0,0,.7));animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.qtiles{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:720px}
+.qtiles div{height:170px;border-radius:26px;display:flex;align-items:center;gap:20px;padding:0 30px;font-size:44px;font-weight:600;color:#fff}
+.qtiles div:nth-child(1){background:#c2273b}.qtiles div:nth-child(2){background:#3a6fd9}.qtiles div:nth-child(3){background:#c98a1e;box-shadow:0 0 0 8px #fff,0 0 60px rgba(255,255,255,.4);animation:pick 3s ease-in-out infinite}.qtiles div:nth-child(4){background:#3f9a4a}
+@keyframes pick{0%,40%{box-shadow:0 0 0 0 #fff}55%,100%{box-shadow:0 0 0 8px #fff,0 0 60px rgba(255,255,255,.4)}}
+.qbig{font-size:260px;text-align:center;line-height:1;margin-bottom:30px}
+.words{position:relative;width:760px;height:760px}
+.words div{position:absolute;padding:18px 30px;border-radius:22px;background:rgba(255,255,255,.08);border:2px solid rgba(217,164,65,.5);font-family:var(--serif);font-size:46px;animation:bob 4s ease-in-out infinite}
+.words .mole{left:50%;top:50%;transform:translate(-50%,-50%);font-size:260px;background:none;border:0;padding:0;animation:peek 3s ease-in-out infinite}
+@keyframes peek{0%,100%{transform:translate(-50%,-40%) scale(.95)}50%{transform:translate(-50%,-55%) scale(1.05)}}
+
+/* Nasıl katılırım */
+.how{background:radial-gradient(ellipse at 30% 30%,rgba(194,39,59,.25),transparent 50%),#08080d;display:grid;grid-template-columns:1fr 620px;align-items:center;padding:0 130px;gap:60px}
+.how h1{font-size:120px;line-height:1}
+.how ol{list-style:none;display:flex;flex-direction:column;gap:26px;margin-top:50px}
+.how li{font-size:44px;display:flex;align-items:center;gap:26px}
+.how li span{flex:none;width:76px;height:76px;border-radius:50%;background:#c2273b;display:grid;place-items:center;font-weight:600;font-size:38px}
+.how .bq{background:#fff;padding:26px;border-radius:36px;justify-self:center;box-shadow:0 0 0 12px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6)}
+.how .url{text-align:center;font-size:26px;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img class="logo" src="../assets/logo.png" alt="Camino">
+  <div id="slides"></div>
+  <div class="dots" id="dots"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="ortak.js"></script>
+<script>
+(function(){
+'use strict';
+const {SCHEDULE, dayLabel, when, GAMES, esc, $} = CE;
+function fit(){ $('#stage').style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); }
+addEventListener('resize', fit); fit();
+function wl(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); }catch(e){} }
+wl(); document.addEventListener('visibilitychange', () => { if(!document.hidden) wl(); });
+
+const PAGE = new URL('./', location.href).href;          // Etkinlik sayfası (kurallar + katıl)
+const BADGE = {bugun: 'BU AKŞAM', yarin: 'YARIN', yakinda: '', gecti: ''};
+const ART = {
+  quiz: '<div class="art">🧠</div>',
+  vk: '<div class="art"><img src="img/vampir.webp" alt=""></div>',
+  kos: '<div class="art">🕳️</div>',
+};
+const FEAT = {
+  quiz: ['📱 Şıklar telefonunda', '⚡ Hızlı olan kazanır', '🏆 Podyum ve sıralama'],
+  vk: ['🧛 Gizli roller', '🌙 Gece görevleri telefondan', '🏠 Herkesin evi TV\'de'],
+  kos: ['🤫 Gizli kelime', '✍️ Tek kelimelik ipuçları', '🗳️ Oylamayla köstebeği bul'],
+};
+
+let slides = [];
+function qrBlock(size){ return '<div class="qrc"><div class="t"><small>Kuralları oku · hazırlan</small><b>QR\'ı okut</b></div><div class="q" data-qr="' + size + '"></div></div>'; }
+
+// 1) Haftanın programı
+const upcoming = SCHEDULE.filter(e => when(e.date) !== 'gecti');
+slides.push({dur: 11000, cls: 'week', html:
+  '<div class="hd"><small class="a" style="--d:0">Bu hafta Camino\'da</small><h1 class="a" style="--d:1">Oyun <em>Geceleri</em></h1></div>' +
+  '<div class="cards">' + SCHEDULE.map((e, i) => { const g = GAMES[e.game], w = when(e.date);
+    return '<div class="nc a' + (w === 'gecti' ? ' past' : '') + '" style="--c:' + g.c + ';--d:' + (i + 2) + '">' + (BADGE[w] ? '<span class="badge">' + BADGE[w] + '</span>' : '') +
+      '<div class="day">' + e.day + '</div><div class="dt">' + dayLabel(e.date) + '</div><h2>' + esc(e.title) + '</h2><p>' + esc(e.tag) + '</p>' + ART[e.game] + '</div>'; }).join('') + '</div>' + qrBlock(120)});
+
+// 2) Her gece için tanıtım (geçmiş geceler atlanır)
+(upcoming.length ? upcoming : SCHEDULE).forEach(e => {
+  const g = GAMES[e.game], w = when(e.date);
+  let right = '';
+  if(e.game === 'vk'){
+    const cast = [['serikatil', 0, 300], ['kahin', 130, 290], ['vampir', 250, 400], ['koylu', 500, 340], ['deli', 620, 300]];
+    right = '<div class="moon"></div><div class="troupe">' + cast.map(([k, x, h], i) => '<img src="img/' + k + '.webp" alt="" style="left:' + x + 'px;height:' + h + 'px;z-index:' + (k === 'vampir' ? 2 : 1) + ';animation-delay:' + (i * .4) + 's">').join('') + '</div>';
+  } else if(e.game === 'quiz'){
+    right = '<div><div class="qbig a" style="--d:2">🧠</div><div class="qtiles a" style="--d:3"><div>▲ A</div><div>◆ B</div><div>● C</div><div>■ D</div></div></div>';
+  } else {
+    const ws = [['Kütüphane', 30, 60], ['???', 470, 20], ['Pizza', 20, 560], ['Vapur', 520, 600], ['Gitar', 560, 300], ['Kamp', 0, 330]];
+    right = '<div class="words">' + ws.map(([t, x, y], i) => '<div class="a" style="left:' + x + 'px;top:' + y + 'px;--d:' + (i + 2) + ';animation-delay:' + (i * .5) + 's">' + t + '</div>').join('') + '<div class="mole">🕳️</div></div>';
+  }
+  slides.push({dur: 12000, cls: 'spot bg-' + e.game, style: '--c:' + g.c, html:
+    '<div class="l"><small class="a" style="--d:0">' + e.day + (BADGE[w] ? '<span class="badge">' + BADGE[w] + '</span>' : '') + '</small><div class="dt a" style="--d:1">' + dayLabel(e.date) + '</div>' +
+    '<h1 class="a" style="--d:2">' + esc(e.title) + '</h1><p class="a" style="--d:3">' + esc(e.tag) + '</p>' +
+    '<div class="feat a" style="--d:4">' + FEAT[e.game].map(f => '<span>' + f + '</span>').join('') + '</div></div><div class="r">' + right + '</div>' + qrBlock(120)});
+});
+
+// 3) Nasıl katılırım?
+slides.push({dur: 10000, cls: 'how', html:
+  '<div><h1 class="a" style="--d:0">Telefonun<br>yeter!</h1><ol><li class="a" style="--d:1"><span>1</span>Oyun gecesi masadaki QR\'ı okut</li><li class="a" style="--d:2"><span>2</span>Adını yaz, avatarını seç</li><li class="a" style="--d:3"><span>3</span>Gizli rolün ekranına gelsin</li><li class="a" style="--d:4"><span>4</span>Sonuçları canlı olarak TV\'den izle</li></ol></div>' +
+  '<div class="a" style="--d:2"><div class="bq" data-qr="420"></div><div class="url">' + esc(PAGE.replace(/^https?:\/\//, '')) + '</div></div>'});
+
+$('#slides').innerHTML = slides.map((s, i) => '<section class="slide ' + s.cls + '" style="' + (s.style || '') + '" data-i="' + i + '">' + s.html + '</section>').join('');
+document.querySelectorAll('[data-qr]').forEach(el => new QRCode(el, {text: PAGE, width: +el.dataset.qr, height: +el.dataset.qr, colorDark: '#111', colorLight: '#fff', correctLevel: QRCode.CorrectLevel.M}));
+$('#dots').innerHTML = slides.map(() => '<i><b></b></i>').join('');
+
+let cur = -1;
+function show(i){
+  const els = document.querySelectorAll('.slide'), dots = document.querySelectorAll('#dots i');
+  els.forEach((el, j) => el.classList.toggle('on', j === i));
+  dots.forEach((d, j) => { d.classList.remove('on'); d.classList.toggle('done', j < i); });
+  const d = dots[i]; d.style.setProperty('--dur', slides[i].dur + 'ms'); void d.offsetWidth; d.classList.add('on');
+  cur = i;
+  setTimeout(() => show((i + 1) % slides.length), slides[i].dur);
+}
+show(0);
+// Gün değişince (gece yarısı) etiketleri yenilemek için sayfayı saat başı tazele
+setTimeout(() => location.reload(), 3600e3);
+})();
+</script>
+</body>
+</html>

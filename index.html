@@ -88,6 +88,8 @@ body.no-scroll{overflow:hidden}
 .cta::before{content:"";position:absolute;inset:0;background:var(--text);transform:translateY(101%);transition:transform .5s var(--ease);z-index:-1}
 .cta:hover{color:#0a0a0a}
 .cta:hover::before{transform:none}
+.cta-ev{margin-left:10px;border-color:rgba(255,255,255,.35)}
+@media (max-width:520px){.cta-ev{margin-left:0;margin-top:12px}}
 .scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:1px;height:54px;background:linear-gradient(var(--text),transparent);overflow:hidden;opacity:.6}
 .scroll-cue::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:#fff;animation:cue 2.2s ease-in-out infinite}
 @keyframes cue{to{top:110%}}
@@ -453,6 +455,7 @@ body.no-scroll .social{opacity:0;pointer-events:none}
     <p class="hero-tag" id="hero-tag"></p>
     <div class="hero-meta"><span class="status" id="hero-status"></span></div>
     <a class="cta" href="#menu">Menüyü Keşfet</a>
+    <a class="cta cta-ev" href="etkinlik/">🎲 Oyun Geceleri</a>
   </div>
   <div class="scroll-cue" aria-hidden="true"></div>
 </section>

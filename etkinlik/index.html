@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Etkinlik · Oyun Geceleri · Camino Pub & Bistro</title>
+<meta name="description" content="Camino'da oyun geceleri: Quiz Night, Vampir Köylü ve Köstebek Kim?. Kendi telefonundan katıl, avatarını seç, oyna.">
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ortak.css">
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--safe-t)) 20px 10px;background:rgba(10,10,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top img{height:34px}
+.top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.top nav a{padding:6px 12px;border-radius:999px;font-size:14px;text-decoration:none;color:var(--muted);white-space:nowrap}
+.top nav a:hover{color:var(--text);background:var(--bg3)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+.hero{position:relative;padding:80px 0 70px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20%;background:radial-gradient(ellipse at 20% 30%,rgba(194,39,59,.28),transparent 45%),radial-gradient(ellipse at 80% 20%,rgba(217,164,65,.2),transparent 45%),radial-gradient(ellipse at 55% 90%,rgba(43,179,163,.2),transparent 50%);filter:blur(10px);z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-3%) scale(1.06)}}
+.eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:clamp(40px,7vw,84px);margin-top:14px}
+.hero h1 em{font-style:italic;color:#e9c37a}
+.hero p.lead{max-width:640px;margin:18px auto 0;color:var(--muted);font-size:18px}
+.joinbox{display:flex;gap:10px;justify-content:center;margin:34px auto 0;max-width:420px}
+.joinbox .field{text-align:center;letter-spacing:.4em;font-size:22px;font-weight:500}
+.joinbox .btn{white-space:nowrap}
+.hero .small{margin-top:12px}
+
+.sched{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 28px}
+.sched a{position:relative;display:block;text-decoration:none;padding:22px 24px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,var(--bg2)),var(--bg2) 70%);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.sched .d{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--c);font-weight:600}
+.sched .t{font-size:14px;color:var(--muted)}
+.sched h3{font-size:30px;margin-top:8px}
+.sched .b{position:absolute;top:18px;right:18px;font-size:12px;font-weight:600;letter-spacing:.1em;padding:4px 12px;border-radius:999px;background:var(--c);color:#fff}
+.sched a.past{opacity:.45}
+.sched-h{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;text-align:center}
+@media (max-width:860px){.sched{grid-template-columns:1fr}}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:10px 0 70px}
+.how div{padding:20px;border-radius:20px;background:var(--bg2);border:1px solid var(--line)}
+.how b{display:block;font-family:var(--serif);font-size:34px;color:var(--faint)}
+.how h3{font-size:20px;margin:4px 0 6px}
+.how p{font-size:14px;color:var(--muted)}
+
+.gcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:80px}
+.gc{position:relative;display:block;text-decoration:none;padding:26px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,var(--bg2)),var(--bg2) 60%);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);transition:transform .3s var(--ease)}
+.gc:hover{transform:translateY(-4px)}
+.gc .e{font-size:52px}
+.gc h3{font-size:30px;margin-top:8px}
+.gc p{color:var(--muted);margin-top:8px;font-size:15px}
+.gc .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.gc .meta span{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+
+section.game{padding:70px 0;border-top:1px solid var(--line)}
+.ghead{display:flex;align-items:center;gap:18px;margin-bottom:28px}
+.ghead .e{font-size:64px}
+.ghead h2{font-size:clamp(36px,5vw,58px)}
+.ghead p{color:var(--muted)}
+h3.t{font-size:28px;margin:44px 0 14px}
+.prose{max-width:760px;color:rgba(244,241,236,.82);font-size:17px}
+.prose p+p{margin-top:12px}
+.prose b{color:var(--text)}
+ol.steps{counter-reset:s;list-style:none;display:flex;flex-direction:column;gap:10px;max-width:800px}
+ol.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 58px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);font-size:16px}
+ol.steps li::before{content:counter(s);position:absolute;left:16px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--c, #c2273b);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+ol.steps li b{color:var(--text)}
+
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.role{position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
+.role .pic{height:190px;display:grid;place-items:end center;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rc) 40%,transparent),transparent 70%)}
+.role .pic img{max-height:180px;max-width:90%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6));transition:transform .4s var(--ease)}
+.role:hover .pic img{transform:scale(1.05) translateY(-4px)}
+.role .bd{padding:14px 18px 18px}
+.role h4{font-family:var(--serif);font-size:24px;font-weight:500;display:flex;align-items:center;gap:8px}
+.role .tm{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;border-radius:999px;border:1px solid;display:inline-block;margin-top:6px}
+.role .wh{font-size:12px;color:var(--muted);margin-left:6px}
+.role p{font-size:14.5px;color:var(--muted);margin-top:8px}
+
+.order{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.order span{padding:8px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--line2);font-size:15px}
+.order i{color:var(--faint);font-style:normal}
+table.dist{width:100%;max-width:900px;border-collapse:collapse;font-size:14px;overflow:hidden;border-radius:16px}
+table.dist th,table.dist td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+table.dist th{font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.06em;background:var(--bg2)}
+table.dist td:first-child{font-weight:600;font-family:var(--serif);font-size:18px}
+table.dist tr:hover td{background:rgba(255,255,255,.03)}
+.tblwrap{overflow-x:auto}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;max-width:1000px}
+.rules div{padding:16px 18px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+.rules div b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.win{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.win div{padding:16px;border-radius:16px;border:1px solid var(--line2);background:var(--bg2)}
+.win div b{font-family:var(--serif);font-size:20px;font-weight:500;display:block;margin-bottom:4px}
+.win div span{font-size:14px;color:var(--muted)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+
+footer{border-top:1px solid var(--line);padding:40px 0 calc(40px + var(--safe-b));text-align:center;color:var(--faint);font-size:13px}
+footer a{color:var(--muted)}
+
+@media (max-width:860px){
+  .how{grid-template-columns:1fr 1fr}
+  .gcards{grid-template-columns:1fr}
+  .ghead .e{font-size:48px}
+}
+@media (max-width:520px){ .how{grid-template-columns:1fr} .top nav{display:none} }
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="../"><img src="../assets/logo.png" alt="Camino Pub & Bistro"></a>
+  <nav><a href="#quiz">Quiz Night</a><a href="#vk">Vampir Köylü</a><a href="#kos">Köstebek Kim?</a><a href="../">Menü</a></nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Camino · Etkinlik</div>
+    <h1>Oyun <em>Geceleri</em></h1>
+    <p class="lead">Masadakilerle yüz yüze, ama herkes kendi telefonundan. Odaya katıl, adını ve avatarını seç, gizli rolün ekranına gelsin. Moderatör oyunu yönetir; sen sadece oyna.</p>
+    <form class="joinbox" id="jf">
+      <input class="field" id="jc" inputmode="numeric" maxlength="4" placeholder="ODA KODU" aria-label="Oda kodu" autocomplete="off">
+      <button class="btn acc">Oyuna katıl</button>
+    </form>
+    <p class="small muted">Kodu masadaki ekranda ya da moderatörde görebilirsin. QR kodu okutursan kod kendiliğinden gelir.</p>
+    <p class="small" style="margin-top:8px"><a href="#" id="watch" class="muted">📺 Oynamadan izlemek için canlı ekranı aç</a></p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="sched rv" id="sched"></div>
+  <div class="how rv">
+    <div><b>01</b><h3>QR'ı okut</h3><p>Ekrandaki QR kodu telefon kamerasıyla okut ya da oda kodunu yukarıya yaz.</p></div>
+    <div><b>02</b><h3>Kendini seç</h3><p>Oyundaki adını yaz, 24 avatardan birini ve rengini seç. Sana bir numara verilir.</p></div>
+    <div><b>03</b><h3>Gizli kartın</h3><p>Rolün ya da gizli kelimen sadece senin ekranına gelir. Görmek için dokun, yanındakiler görmesin!</p></div>
+    <div><b>04</b><h3>Oyna & sohbet et</h3><p>Gece görevlerini, oylamayı ve cevaplarını telefondan yap. Ortak sohbetten herkesle yazış.</p></div>
+  </div>
+
+  <div class="gcards">
+    <a class="gc rv" href="#vk" style="--c:#c2273b"><div class="e">🧛</div><h3>Vampir Köylü</h3><p>Köyün içine vampirler sızdı. Gece avlanırlar, gündüz köylü gibi davranırlar. Kim yalan söylüyor?</p><div class="meta"><span>5–25 kişi</span><span>30–60 dk</span><span>Blöf & tartışma</span></div></a>
+    <a class="gc rv" href="#kos" style="--c:#d9a441"><div class="e">🕳️</div><h3>Köstebek Kim?</h3><p>Herkes aynı gizli kelimeyi biliyor… biri hariç. Tek kelimelik ipuçlarıyla köstebeği bul.</p><div class="meta"><span>3–20 kişi</span><span>10–20 dk</span><span>Kelime & sezgi</span></div></a>
+    <a class="gc rv" href="#quiz" style="--c:#2bb3a3"><div class="e">🧠</div><h3>Quiz Night</h3><p>Sorular ekranda, şıklar telefonunda. Hızlı ve doğru cevap veren puanı kapar. Kim birinci olacak?</p><div class="meta"><span>1–60 kişi</span><span>10–20 dk</span><span>Hız & bilgi</span></div></a>
+  </div>
+</div>
+
+<!-- ============ VAMPİR KÖYLÜ ============ -->
+<section class="game" id="vk" style="--c:#c2273b">
+  <div class="wrap">
+    <div class="ghead rv"><div class="e">🧛</div><div><h2>Vampir Köylü</h2><p>Gece ve gündüz döngüsüyle oynanan, sosyal çıkarım ve blöf oyunu.</p></div></div>
+    <div class="prose rv">
+      <p>Köyde herkes masum görünüyor ama aranızda <b>vampirler</b> var. Her <b>gece</b> köy uyurken vampirler sessizce bir kurban seçer; özel rolü olan köylüler de gece görevlerini yapar. Her <b>gündüz</b> köy uyanır, kimin öldüğünü öğrenir, tartışır ve oylamayla birini asar.</p>
+      <p>Köylülerin amacı vampirleri bulup asmak, vampirlerin amacı ise yakalanmadan köyü ele geçirmek. Arada kendi hesabını yapan <b>tarafsızlar</b> da var.</p>
+    </div>
+
+    <h3 class="t rv">Roller</h3>
+    <div class="roles" id="roles"></div>
+
+    <h3 class="t rv">Bir tur nasıl geçer?</h3>
+    <ol class="steps rv">
+      <li><b>Rol dağıtımı.</b> Moderatör oyunu başlatınca herkesin telefonuna gizli rolü gelir. Kartına dokunup bak, sonra kapat. Rolünü kimseye gösterme.</li>
+      <li><b>Gece.</b> Herkes gözlerini kapatır, sohbet kapanır. Gece görevi olanların ekranında oyuncu listesi açılır: seçimini yap. Vampirler kendi gizli sohbetlerinde konuşup ortak kurban seçer.</li>
+      <li><b>Sabah.</b> Moderatör sabahı getirir. O gece ölenler açıklanır ve rolleri gösterilir. <b>Seri Katil'in kurbanının rolü açıklanmaz.</b> Ölenler artık konuşamaz; yalnızca mezarlık sohbetine yazabilir.</li>
+      <li><b>Tartışma.</b> Herkes uyanıktır: konuşun, sorgulayın, savunun. Moderatör süre koyabilir, oyunu bekletebilir ya da sohbeti kapatabilir.</li>
+      <li><b>Oylama.</b> Moderatör oylamayı açar; herkes telefonundan asılmasını istediği kişiyi seçer ya da pas geçer. Oylar açıktır, kimin kime oy verdiği görünür. En çok oyu alan asılır ve rolü açıklanır.</li>
+      <li><b>Tekrar gece.</b> Döngü, bir taraf kazanana kadar sürer.</li>
+    </ol>
+
+    <h3 class="t rv">Gece uyanma sırası</h3>
+    <p class="prose rv" style="margin-bottom:14px">Uygulamada herkes aynı anda seçer; yüz yüze, telefonsuz oynarken moderatör bu sırayla uyandırır:</p>
+    <div class="order rv"><span>🧛 Vampirler</span><i>→</i><span>🔪 Seri Katil</span><i>→</i><span>🛡️ Muhafız</span><i>→</i><span>🩺 Doktor</span><i>→</i><span>📿 İmam</span><i>→</i><span>🔮 Kâhin</span><i>→</i><span>🔎 Dedektif</span></div>
+
+    <h3 class="t rv">Gece kuralları</h3>
+    <div class="rules rv">
+      <div><b>Vampir oyu</b>Vampirler en çok seçilen kişiye saldırır. Oylar eşitse eşit olanlardan biri rastgele seçilir.</div>
+      <div><b>İmam'ın kutsaması</b>Vampirler kutsanmış kişiye saldırırsa kurban ölmez; o kişiyi seçen vampirlerden biri yanarak ölür. Seri Katil'e karşı işe yaramaz.</div>
+      <div><b>Doktor</b>Koruduğu kişi hem vampir hem Seri Katil saldırısından kurtulur. Aynı kişiyi iki gece üst üste koruyamaz.</div>
+      <div><b>Muhafız</b>Koruduğu kişiye saldırı olursa (ve Doktor onu korumadıysa) kurbanın yerine Muhafız ölür. Kendini koruyamaz.</div>
+      <div><b>Seri Katil</b>Vampirler Seri Katil'i öldüremez. Seri Katil'in öldürdüğü kişinin rolü sabah açıklanmaz.</div>
+      <div><b>Kâhin & Dedektif</b>Seçimlerini yaptıkları anda sonuç ekranlarına gelir ve o gece değiştiremezler. Kâhin "köylü / köylü değil", Dedektif tam rolü görür.</div>
+    </div>
+
+    <h3 class="t rv">Gündüz kuralları</h3>
+    <div class="rules rv">
+      <div><b>Açık oylama</b>Herkes bir kişiye oy verir ya da pas geçer. Kendine oy veremezsin. Oylama kapanana kadar oyunu değiştirebilirsin.</div>
+      <div><b>Muhtar</b>Muhtar'ın oyu 2 sayılır. Oylar eşit çıkarsa Muhtar'ın oy verdiği kişi asılır; Muhtar eşitlerden birine oy vermediyse kimse asılmaz.</div>
+      <div><b>Deli</b>Oylamayla asılan Deli, oyunu tek başına kazanır ve oyun biter.</div>
+      <div><b>Ölüler</b>Ölen oyuncu konuşmaz, ipucu vermez, oy kullanmaz. Mezarlık sohbetinde diğer ölülerle yazışabilir.</div>
+    </div>
+
+    <h3 class="t rv">Kim kazanır?</h3>
+    <div class="win rv">
+      <div style="border-color:#7fb04a"><b>🌾 Köylüler</b><span>Tüm vampirler ve Seri Katil öldüğünde.</span></div>
+      <div style="border-color:#c2273b"><b>🧛 Vampirler</b><span>Seri Katil yokken vampir sayısı diğer yaşayanların sayısına eşit ya da fazla olduğunda.</span></div>
+      <div style="border-color:#e5e5e5"><b>🔪 Seri Katil</b><span>Ayakta kalan son iki kişiden biri olduğunda.</span></div>
+      <div style="border-color:#d14f9b"><b>🃏 Deli</b><span>Gündüz oylamasıyla asıldığında.</span></div>
+    </div>
+
+    <h3 class="t rv">Kişi sayısına göre dağılım</h3>
+    <p class="prose rv" style="margin-bottom:14px">Temel kural: <b>vampir sayısı ≈ oyuncu sayısı ÷ 4</b>. Moderatör panelindeki "önerilen dağılım" düğmesi bu tabloyu kullanır; istersen değiştirebilirsin.</p>
+    <div class="tblwrap rv"><table class="dist" id="dist"></table></div>
+
+    <div class="cta-row rv"><a class="btn acc" href="oyna.html">🧛 Oyuna katıl</a></div>
+  </div>
+</section>
+
+<!-- ============ KÖSTEBEK ============ -->
+<section class="game" id="kos" style="--c:#d9a441">
+  <div class="wrap">
+    <div class="ghead rv"><div class="e">🕳️</div><div><h2>Köstebek Kim?</h2><p>Herkes aynı kelimeyi biliyor… biri hariç.</p></div></div>
+    <div class="prose rv">
+      <p>Oyun başlayınca herkesin telefonuna aynı <b>gizli kelime</b> gelir (örneğin <i>Kütüphane</i>). Ama aranızdan biri ya da birkaçı <b>köstebektir</b> ve kelimeyi bilmez; yalnızca kategoriyi (<i>Mekân</i>) görür.</p>
+      <p>Herkes kelimeyi anlatan tek kelimelik bir ipucu yazar. Çok açık ipucu verirsen köstebek kelimeyi çözer; çok kapalı verirsen sen şüpheli olursun. Köstebek ise ipuçlarını dinleyip aralarına karışmaya çalışır.</p>
+    </div>
+    <h3 class="t rv">Nasıl oynanır?</h3>
+    <ol class="steps rv">
+      <li><b>Kelime.</b> Telefonundaki gizli kartına dokun: ya kelimeyi görürsün ya da <b>"KÖSTEBEKSİN"</b> yazısını ve kategoriyi.</li>
+      <li><b>İpucu turu.</b> Herkes TEK kelimelik ipucunu yazar. Kelimenin kendisini yazamazsın. Herkes yazınca ipuçları aynı anda açılır.</li>
+      <li><b>Tartışma.</b> İpuçlarını konuşun: kiminki tuhaftı, kim çok genel kaldı, kim başkasını taklit etti?</li>
+      <li><b>Oylama.</b> Köstebek olduğunu düşündüğün kişiye oy ver. En çok oyu alan elenir; oylar eşitse kimse elenmez.</li>
+      <li><b>Son şans.</b> Elenen köstebekse gizli kelimeyi tahmin eder. Bilirse yine de köstebek kazanır!</li>
+      <li><b>Yeni tur.</b> Masum biri elendiyse oyun yeni ipucu turuyla sürer.</li>
+    </ol>
+    <h3 class="t rv">Kim kazanır?</h3>
+    <div class="win rv">
+      <div style="border-color:#7fb04a"><b>🙋 Halk</b><span>Tüm köstebekler yakalanır ve kelimeyi bilemezse.</span></div>
+      <div style="border-color:#d9a441"><b>🕳️ Köstebek</b><span>Yakalanınca kelimeyi doğru tahmin ederse ya da köstebek sayısı kalan masumlara eşitlenene kadar yakalanmazsa.</span></div>
+    </div>
+    <h3 class="t rv">Oyun modları</h3>
+    <div class="rules rv">
+      <div><b>Klasik</b>Köstebek köstebek olduğunu bilir, kelimeyi bilmez, yalnızca kategoriyi görür.</div>
+      <div><b>Gizli köstebek</b>Köstebeğe benzer ama farklı bir kelime gider (Kütüphane yerine Kitapçı). Köstebek olduğunu kendisi bile bilmeyebilir!</div>
+      <div><b>Köstebek sayısı</b>3–8 kişiye 1, 9–14 kişiye 2, 15 ve üzerine 3 köstebek önerilir.</div>
+    </div>
+    <div class="cta-row rv"><a class="btn warn" href="oyna.html">🕳️ Oyuna katıl</a></div>
+  </div>
+</section>
+
+<!-- ============ BİLGİ YARIŞMASI ============ -->
+<section class="game" id="quiz" style="--c:#2bb3a3">
+  <div class="wrap">
+    <div class="ghead rv"><div class="e">🧠</div><div><h2>Quiz Night</h2><p>Bilgi yarışması: kalabalık için en hızlı ve eğlenceli oyun.</p></div></div>
+    <div class="prose rv">
+      <p>Moderatör soruyu açar; soru ve dört renkli şık herkesin telefonuna gelir. Süre bitmeden doğru şıkka dokun. <b>Ne kadar hızlı cevaplarsan o kadar çok puan</b> alırsın. Her sorudan sonra doğru cevap ve sıralama gösterilir.</p>
+    </div>
+    <h3 class="t rv">Puanlama</h3>
+    <div class="rules rv">
+      <div><b>Doğru cevap</b>500 puan + hız bonusu (en fazla 500). Anında cevaplayan ~1000 puan alır.</div>
+      <div><b>Seri bonusu</b>Üst üste 3 ve daha fazla doğru cevapta her soruya +100 puan.</div>
+      <div><b>Yanlış ya da boş</b>Puan yok, seri sıfırlanır. Cevabını bir kez verirsin, değiştiremezsin.</div>
+      <div><b>Kazanan</b>Son sorudan sonra en yüksek puanlı üç kişi podyuma çıkar.</div>
+    </div>
+    <p class="prose rv" style="margin-top:18px">Sorular genel kültür, coğrafya, bilim, spor, yemek-içecek ve Denizli'den gelir. Moderatör oyun sırasında kendi sorusunu da ekleyebilir.</p>
+    <div class="cta-row rv"><a class="btn" style="background:#2bb3a3;color:#0a0a0a" href="oyna.html">🧠 Oyuna katıl</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Camino Pub & Bistro · Oyun Geceleri</p>
+    <p style="margin-top:8px"><a href="../">Menüye dön</a> · <a href="moderator.html" rel="nofollow">Moderatör girişi</a></p>
+  </div>
+</footer>
+
+<script src="ortak.js"></script>
+<script>
+(function(){
+  const {ROLES, TEAMS, esc, $} = CE;
+  const order = ['koylu', 'vampir', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz'];
+  const when = {koylu:'gündüz', vampir:'gece', serikatil:'gece', deli:'gündüz', muhtar:'gündüz', doktor:'gece', kahin:'gece', dedektif:'gece', imam:'gece', muhafiz:'gece'};
+  $('#roles').innerHTML = order.map(k => { const r = ROLES[k];
+    return '<article class="role rv" style="--rc:' + r.c + '"><div class="pic"><img src="img/' + k + '.webp" alt="' + r.n + '" loading="lazy"></div><div class="bd"><h4>' + r.ico + ' ' + r.n + '</h4>' +
+      '<span class="tm" style="color:' + r.c + '">' + TEAMS[r.team] + '</span><span class="wh">' + (when[k] === 'gece' ? '🌙 gece görevi' : '☀️ gündüz') + '</span><p>' + esc(r.d) + '</p></div></article>'; }).join('');
+  // Dağılım tablosu
+  const cols = ['vampir', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz'];
+  let h = '<tr><th>Kişi</th>' + cols.map(k => '<th>' + ROLES[k].ico + '<br>' + ROLES[k].n + '</th>').join('') + '<th>🌾<br>Köylü</th></tr>';
+  for(const n of [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 25]){
+    const r = CE.suggest(n), sum = Object.values(r).reduce((a, b) => a + b, 0);
+    h += '<tr><td>' + n + '</td>' + cols.map(k => '<td>' + (r[k] ? (k === 'vampir' || r[k] > 1 ? r[k] : '✓') : '<span class="faint">–</span>') + '</td>').join('') + '<td>' + (n - sum) + '</td></tr>';
+  }
+  $('#dist').innerHTML = h;
+  // Bu haftanın programı
+  const B = {bugun: 'BU AKŞAM', yarin: 'YARIN'};
+  $('#sched').outerHTML = '<p class="sched-h">Bu hafta Camino\'da</p><div class="sched rv in">' + CE.SCHEDULE.map(e => { const g = CE.GAMES[e.game], w = CE.when(e.date);
+    return '<a href="#' + e.game + '" class="' + (w === 'gecti' ? 'past' : '') + '" style="--c:' + g.c + '">' + (B[w] ? '<span class="b">' + B[w] + '</span>' : '') + '<div class="d">' + e.day + '</div><div class="t">' + CE.dayLabel(e.date) + '</div><h3>' + g.ico + ' ' + esc(e.title) + '</h3></a>'; }).join('') + '</div>';
+  $('#watch').onclick = e => { e.preventDefault(); const c = $('#jc').value.replace(/\D/g, ''); location.href = 'ekran.html' + (c.length === 4 ? '?oda=' + c : ''); };
+  // Katıl
+  $('#jf').onsubmit = e => { e.preventDefault(); const c = $('#jc').value.replace(/\D/g, ''); location.href = 'oyna.html' + (c.length === 4 ? '?oda=' + c : ''); };
+  $('#jc').oninput = e => e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+  // Görünür olunca beliren bölümler
+  const io = new IntersectionObserver(es => es.forEach(x => { if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }), {rootMargin: '0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>

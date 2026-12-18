@@ -1,0 +1,734 @@
+/* Camino oyun odası: oyun kuralları ve durum.
+   Saf JavaScript; Cloudflare Durable Object (index.js) bunu kullanır. Durum (g) düz bir nesnedir ve olduğu gibi saklanır. */
+
+export const ROLES = {
+  koylu:     {name: 'Köylü',      team: 'koy',  night: false},
+  vampir:    {name: 'Vampir',     team: 'vamp', night: true},
+  doktor:    {name: 'Doktor',     team: 'koy',  night: true},
+  kahin:     {name: 'Kâhin',      team: 'koy',  night: true},
+  dedektif:  {name: 'Dedektif',   team: 'koy',  night: true},
+  imam:      {name: 'İmam',       team: 'koy',  night: true},
+  muhafiz:   {name: 'Muhafız',    team: 'koy',  night: true},
+  muhtar:    {name: 'Muhtar',     team: 'koy',  night: false},
+  serikatil: {name: 'Seri Katil', team: 'tarafsiz', night: true},
+  deli:      {name: 'Deli',       team: 'tarafsiz', night: false},
+};
+const SPECIAL = ['vampir', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz'];
+export const AVATAR_COUNT = 24, COLOR_COUNT = 10;
+
+/* ---------- Köstebek kelime bankası: [kategori, kelime, benzer kelime] ---------- */
+const WORDS = [
+  ['Mekân', 'Kütüphane', 'Kitapçı'], ['Mekân', 'Hastane', 'Eczane'], ['Mekân', 'Havalimanı', 'Otogar'], ['Mekân', 'Sinema', 'Tiyatro'],
+  ['Mekân', 'Plaj', 'Havuz'], ['Mekân', 'Okul', 'Dershane'], ['Mekân', 'Berber', 'Kuaför'], ['Mekân', 'Lunapark', 'Hayvanat Bahçesi'],
+  ['Mekân', 'Düğün Salonu', 'Konser Alanı'], ['Mekân', 'Hamam', 'Sauna'], ['Mekân', 'Stadyum', 'Spor Salonu'], ['Mekân', 'Müze', 'Sanat Galerisi'],
+  ['Yemek', 'Lahmacun', 'Pide'], ['Yemek', 'Mantı', 'Ravioli'], ['Yemek', 'Baklava', 'Künefe'], ['Yemek', 'Hamburger', 'Tost'],
+  ['Yemek', 'Pizza', 'Lahmacun'], ['Yemek', 'Sushi', 'Çiğ Köfte'], ['Yemek', 'Menemen', 'Omlet'], ['Yemek', 'Dondurma', 'Muhallebi'],
+  ['Yemek', 'İskender', 'Döner'], ['Yemek', 'Kokoreç', 'Midye Dolma'], ['Yemek', 'Simit', 'Poğaça'], ['Yemek', 'Karnıyarık', 'İmam Bayıldı'],
+  ['İçecek', 'Ayran', 'Kefir'], ['İçecek', 'Türk Kahvesi', 'Espresso'], ['İçecek', 'Mojito', 'Limonata'], ['İçecek', 'Şalgam', 'Boza'],
+  ['İçecek', 'Bira', 'Şarap'], ['İçecek', 'Çay', 'Ihlamur'],
+  ['Meslek', 'Pilot', 'Hostes'], ['Meslek', 'Diş Hekimi', 'Doktor'], ['Meslek', 'Aşçı', 'Garson'], ['Meslek', 'İtfaiyeci', 'Polis'],
+  ['Meslek', 'Öğretmen', 'Müdür'], ['Meslek', 'Fotoğrafçı', 'Kameraman'], ['Meslek', 'Barmen', 'Barista'], ['Meslek', 'Astronot', 'Pilot'],
+  ['Meslek', 'Avukat', 'Hâkim'], ['Meslek', 'Kasap', 'Manav'], ['Meslek', 'DJ', 'Şarkıcı'],
+  ['Hayvan', 'Penguen', 'Martı'], ['Hayvan', 'Zürafa', 'Deve'], ['Hayvan', 'Ahtapot', 'Denizanası'], ['Hayvan', 'Kartal', 'Şahin'],
+  ['Hayvan', 'Kedi', 'Aslan'], ['Hayvan', 'Yunus', 'Köpekbalığı'], ['Hayvan', 'Kaplumbağa', 'Salyangoz'], ['Hayvan', 'Arı', 'Sinek'],
+  ['Eşya', 'Şemsiye', 'Yağmurluk'], ['Eşya', 'Bavul', 'Sırt Çantası'], ['Eşya', 'Saat', 'Takvim'], ['Eşya', 'Ayna', 'Pencere'],
+  ['Eşya', 'Gözlük', 'Dürbün'], ['Eşya', 'Mum', 'El Feneri'], ['Eşya', 'Gitar', 'Bağlama'], ['Eşya', 'Yastık', 'Battaniye'],
+  ['Eşya', 'Anahtar', 'Kilit'], ['Eşya', 'Tavla', 'Satranç'], ['Eşya', 'Kumanda', 'Telefon'],
+  ['Spor', 'Futbol', 'Basketbol'], ['Spor', 'Yüzme', 'Dalış'], ['Spor', 'Kayak', 'Snowboard'], ['Spor', 'Boks', 'Güreş'],
+  ['Spor', 'Tenis', 'Masa Tenisi'], ['Spor', 'Bowling', 'Bilardo'], ['Spor', 'Okçuluk', 'Dart'],
+  ['Ulaşım', 'Vapur', 'Sandal'], ['Ulaşım', 'Metro', 'Tramvay'], ['Ulaşım', 'Uçak', 'Helikopter'], ['Ulaşım', 'Bisiklet', 'Motosiklet'],
+  ['Ulaşım', 'Taksi', 'Dolmuş'], ['Ulaşım', 'Teleferik', 'Asansör'],
+  ['Doğa', 'Volkan', 'Dağ'], ['Doğa', 'Şelale', 'Nehir'], ['Doğa', 'Çöl', 'Kumsal'], ['Doğa', 'Gökkuşağı', 'Şimşek'],
+  ['Doğa', 'Orman', 'Park'], ['Doğa', 'Ay', 'Güneş'],
+  ['Etkinlik', 'Düğün', 'Nişan'], ['Etkinlik', 'Doğum Günü', 'Yılbaşı'], ['Etkinlik', 'Konser', 'Festival'], ['Etkinlik', 'Kamp', 'Piknik'],
+  ['Etkinlik', 'Bayram', 'Tatil'], ['Etkinlik', 'Mezuniyet', 'Karne Günü'],
+];
+
+/* ---------- Bilgi yarışması soru bankası: [soru, [şıklar], doğru şık (0-3)] ---------- */
+const QUESTIONS = [
+  ['Türkiye\'nin başkenti neresidir?', ['İstanbul', 'Ankara', 'İzmir', 'Bursa'], 1],
+  ['Pamukkale travertenleri hangi ildedir?', ['Aydın', 'Muğla', 'Denizli', 'Uşak'], 2],
+  ['Bir futbol takımında sahada kaç oyuncu bulunur?', ['9', '10', '11', '12'], 2],
+  ['Mona Lisa tablosunu kim yapmıştır?', ['Michelangelo', 'Leonardo da Vinci', 'Van Gogh', 'Picasso'], 1],
+  ['Dünyanın en büyük okyanusu hangisidir?', ['Atlas', 'Hint', 'Arktik', 'Büyük (Pasifik)'], 3],
+  ['Suyun kimyasal formülü nedir?', ['CO₂', 'H₂O', 'O₂', 'NaCl'], 1],
+  ['Bir yılda kaç gün vardır (artık olmayan yıl)?', ['360', '364', '365', '366'], 2],
+  ['Güneş sistemindeki en büyük gezegen hangisidir?', ['Satürn', 'Jüpiter', 'Neptün', 'Dünya'], 1],
+  ['İstanbul\'u Avrupa ve Asya olarak ikiye ayıran boğaz hangisidir?', ['Çanakkale', 'İstanbul Boğazı', 'Cebelitarık', 'Hürmüz'], 1],
+  ['Margarita kokteylinin ana içkisi nedir?', ['Votka', 'Rom', 'Tekila', 'Cin'], 2],
+  ['Mojito kokteylinin içinde hangi yeşil yaprak bulunur?', ['Fesleğen', 'Nane', 'Maydanoz', 'Roka'], 1],
+  ['Espresso hangi ülkenin kahve geleneğinden gelir?', ['Fransa', 'Brezilya', 'İtalya', 'Kolombiya'], 2],
+  ['Pizza Margherita\'daki üç renk hangi ülkenin bayrağını temsil eder?', ['İspanya', 'İtalya', 'Meksika', 'Macaristan'], 1],
+  ['Bir satranç tahtasında kaç kare vardır?', ['36', '49', '64', '81'], 2],
+  ['"Gökyüzü neden mavidir?" sorusunun cevabı hangi olaydır?', ['Kırılma', 'Saçılma', 'Yansıma', 'Soğurma'], 1],
+  ['Türkiye\'nin en yüksek dağı hangisidir?', ['Erciyes', 'Uludağ', 'Ağrı Dağı', 'Süphan'], 2],
+  ['Hangi gezegen "Kızıl Gezegen" olarak bilinir?', ['Venüs', 'Mars', 'Merkür', 'Jüpiter'], 1],
+  ['Bir örümceğin kaç bacağı vardır?', ['6', '8', '10', '12'], 1],
+  ['Olimpiyat bayrağında kaç halka vardır?', ['4', '5', '6', '7'], 1],
+  ['"Kuzey Işıkları"nın diğer adı nedir?', ['Aurora', 'Nebula', 'Galaksi', 'Meteor'], 0],
+  ['Türkiye Cumhuriyeti hangi yıl ilan edilmiştir?', ['1920', '1922', '1923', '1925'], 2],
+  ['İnsan vücudundaki en büyük organ hangisidir?', ['Karaciğer', 'Akciğer', 'Deri', 'Beyin'], 2],
+  ['Bir haftada kaç saat vardır?', ['148', '158', '168', '178'], 2],
+  ['Şampanya adını hangi ülkedeki bölgeden alır?', ['İtalya', 'Fransa', 'İspanya', 'Portekiz'], 1],
+  ['Tavlada kaç pul ile oynanır (oyuncu başına)?', ['12', '15', '16', '18'], 1],
+  ['Basketbolda üç sayılık atış hangi çizginin dışından yapılır?', ['Serbest atış', 'Orta saha', 'Üç sayı çizgisi', 'Dip çizgi'], 2],
+  ['Romeo ve Juliet\'in yazarı kimdir?', ['Charles Dickens', 'William Shakespeare', 'Victor Hugo', 'Tolstoy'], 1],
+  ['Hangi hayvan karada yaşayan en hızlı hayvandır?', ['Aslan', 'Çita', 'At', 'Ceylan'], 1],
+  ['Nasreddin Hoca hangi ilimizle özdeşleşmiştir?', ['Konya', 'Eskişehir (Sivrihisar)', 'Kayseri', 'Bolu'], 1],
+  ['Bir dakikada kaç saniye vardır?', ['30', '60', '90', '100'], 1],
+  ['Piyanoda kaç tuş bulunur (standart)?', ['76', '82', '88', '92'], 2],
+  ['Dünya\'nın uydusunun adı nedir?', ['Phobos', 'Ay', 'Titan', 'Europa'], 1],
+  ['"Çay" kelimesi hangi dilden gelmiştir?', ['Arapça', 'Farsça', 'Çince', 'Hintçe'], 2],
+  ['Kapadokya\'daki ünlü kaya oluşumlarına ne denir?', ['Peri bacası', 'Sarkıt', 'Traverten', 'Kanyon'], 0],
+  ['Hangi meyve "C vitamini deposu" olarak bilinen narenciyedir?', ['Elma', 'Muz', 'Portakal', 'Üzüm'], 2],
+  ['Gökkuşağında kaç renk vardır?', ['5', '6', '7', '8'], 2],
+  ['Ampulü ticari olarak yaygınlaştıran mucit kimdir?', ['Tesla', 'Edison', 'Newton', 'Bell'], 1],
+  ['Bir futbol maçı normal süresi kaç dakikadır?', ['80', '90', '100', '120'], 1],
+  ['Efes Antik Kenti hangi ildedir?', ['İzmir', 'Aydın', 'Muğla', 'Manisa'], 0],
+  ['Kahvenin anavatanı olarak kabul edilen ülke hangisidir?', ['Brezilya', 'Etiyopya', 'Kolombiya', 'Yemen'], 1],
+  ['Hangi enstrüman yaylı çalgıdır?', ['Flüt', 'Keman', 'Trompet', 'Davul'], 1],
+  ['Bir üçgenin iç açıları toplamı kaç derecedir?', ['90', '180', '270', '360'], 1],
+  ['"Hamlet" hangi ülkenin prensidir?', ['İngiltere', 'Danimarka', 'İsveç', 'Norveç'], 1],
+  ['Türk Lirası\'nın simgesi hangisidir?', ['₺', '€', '£', '¥'], 0],
+  ['Hangi gezegenin belirgin halkaları vardır?', ['Mars', 'Satürn', 'Venüs', 'Merkür'], 1],
+  ['Tiramisu hangi mutfağın tatlısıdır?', ['Fransız', 'İtalyan', 'Yunan', 'İspanyol'], 1],
+  ['Bir düzine kaç tanedir?', ['10', '12', '20', '24'], 1],
+  ['Dünyanın en uzun nehri olarak bilinen hangisidir?', ['Amazon', 'Nil', 'Mississippi', 'Tuna'], 1],
+  ['Hangisi bir Beatles üyesi değildir?', ['John Lennon', 'Paul McCartney', 'Mick Jagger', 'Ringo Starr'], 2],
+  ['İnsanın kaç tane süt dişi vardır?', ['16', '20', '24', '32'], 1],
+  ['Denizli\'nin simgesi olan hayvan hangisidir?', ['Kartal', 'Horoz', 'Kurt', 'Aslan'], 1],
+  ['Bowling\'de tüm lobutları ilk atışta devirmeye ne denir?', ['Spare', 'Strike', 'Split', 'Gutter'], 1],
+  ['Mercimek çorbasının ana malzemesi hangisidir?', ['Nohut', 'Mercimek', 'Fasulye', 'Bulgur'], 1],
+  ['Hangisi bir Nobel ödülü dalı değildir?', ['Fizik', 'Edebiyat', 'Matematik', 'Kimya'], 2],
+  ['Gin hangi bitkinin meyvesiyle tatlandırılır?', ['Ardıç', 'Kekik', 'Anason', 'Lavanta'], 0],
+  ['Rakının kendine has aroması hangi bitkiden gelir?', ['Nane', 'Anason', 'Kimyon', 'Rezene'], 1],
+];
+
+/* ---------- Yardımcılar ---------- */
+const now = () => Date.now();
+const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const norm = s => String(s || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g, '');
+export const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+
+export function newRoom(code){
+  return {code, created: now(), active: now(), seq: 0, msgSeq: 0, players: {}, game: null, phase: 'lobby', paused: false, chatLock: false,
+    timer: null, ann: null, chat: [], log: [], vk: null, kos: null, quiz: null, tv: {scene: 'auto', text: '', ts: 0},
+    settings: {vk: {roles: {}}, kos: {moles: 1, mode: 'bilmez', cat: ''}, quiz: {count: 10, secs: 20}}};
+}
+
+const players = g => Object.values(g.players).filter(p => !p.kicked);
+const alivePlayers = g => players(g).filter(p => p.alive && !p.spect);
+const nameOf = (g, id) => g.players[id] ? g.players[id].name : '?';
+
+function announce(g, text, kind){
+  g.ann = {text, kind: kind || 'info', ts: now()};
+  sysChat(g, text, 'all');
+}
+export function sysChat(g, text, ch){
+  g.chat.push({id: ++g.msgSeq, ch: ch || 'all', sys: true, text, ts: now()});
+  if(g.chat.length > 400) g.chat.splice(0, g.chat.length - 400);
+  g._newMsgs = (g._newMsgs || []).concat(g.chat[g.chat.length - 1]);
+}
+function logm(g, text){ g.log.push({ts: now(), text}); if(g.log.length > 200) g.log.shift(); }
+
+/* ---------- Oyuncular ---------- */
+export function join(g, name, av, col){
+  name = clean(name, 16) || 'Misafir';
+  const taken = new Set(players(g).map(p => p.name.toLocaleLowerCase('tr')));
+  let n = name, k = 2;
+  while(taken.has(n.toLocaleLowerCase('tr'))) n = name.slice(0, 13) + ' ' + (k++);
+  const id = 'p' + (++g.seq);
+  const inGame = g.game && g.phase !== 'lobby';
+  g.players[id] = {id, num: g.seq, name: n, av: avIdx(av), col: colIdx(col), token: rid(), joined: now(), alive: true, spect: !!inGame, kicked: false};
+  sysChat(g, n + ' odaya katıldı' + (inGame ? ' (oyun bitince katılacak)' : '') + '.', 'all');
+  return g.players[id];
+}
+const avIdx = v => Math.max(0, Math.min(AVATAR_COUNT - 1, v | 0));
+const colIdx = v => Math.max(0, Math.min(COLOR_COUNT - 1, v | 0));
+export function updateProfile(g, p, m){
+  if(m.av !== undefined) p.av = avIdx(m.av);
+  if(m.col !== undefined) p.col = colIdx(m.col);
+}
+
+/* ---------- Sohbet ---------- */
+export function chatAccess(g, p, isMod){
+  // Hangi kanalları görebilir / yazabilir
+  if(isMod) return {read: ['all', 'vamp', 'dead'], write: ['all', 'vamp', 'dead']};
+  const read = ['all'], write = [];
+  const vk = g.game === 'vk' && g.vk && g.phase !== 'lobby';
+  const dead = vk && !p.alive && !p.spect;
+  const night = g.phase === 'night';
+  if(!g.chatLock && !g.paused && !night && (p.alive || !vk || p.spect) && !dead) write.push('all');
+  if(vk && g.vk.roles[p.id] === 'vampir'){
+    read.push('vamp');
+    if(p.alive && night && !g.paused) write.push('vamp');
+  }
+  if(dead || (vk && p.spect)){ read.push('dead'); write.push('dead'); }
+  return {read, write};
+}
+export function addChat(g, p, isMod, ch, text){
+  text = clean(text, 300);
+  if(!text) return null;
+  const acc = chatAccess(g, p, isMod);
+  if(!acc.write.includes(ch)) return 'Şu an bu kanala yazamazsın.';
+  const m = {id: ++g.msgSeq, ch, ts: now(), text};
+  if(isMod){ m.mod = true; m.name = 'Moderatör'; }
+  else { m.from = p.id; m.name = p.name; m.av = p.av; m.col = p.col; }
+  g.chat.push(m);
+  if(g.chat.length > 400) g.chat.splice(0, g.chat.length - 400);
+  g._newMsgs = (g._newMsgs || []).concat(m);
+  return null;
+}
+
+/* ---------- Zamanlayıcı ---------- */
+function setTimer(g, secs, kind){ g.timer = secs > 0 ? {end: now() + secs * 1000, left: null, total: secs, kind: kind || 'phase'} : null; }
+function pauseTimer(g){ if(g.timer && g.timer.end){ g.timer.left = Math.max(0, g.timer.end - now()); g.timer.end = null; } }
+function resumeTimer(g){ if(g.timer && g.timer.left != null){ g.timer.end = now() + g.timer.left; g.timer.left = null; } }
+export function nextDeadline(g){ return g.timer && g.timer.end && g.timer.kind === 'quiz' ? g.timer.end : null; }
+
+/* =====================================================================
+   VAMPİR KÖYLÜ
+   ===================================================================== */
+export function suggestRoles(n){
+  // Kişi sayısına göre önerilen dağılım (moderatör değiştirebilir)
+  const r = {vampir: Math.max(1, Math.round(n / 4.5))};
+  if(n >= 5) r.doktor = 1;
+  if(n >= 6) r.kahin = 1;
+  if(n >= 8) r.muhtar = 1;
+  if(n >= 9) r.deli = 1;
+  if(n >= 10) r.serikatil = 1;
+  if(n >= 11) r.muhafiz = 1;
+  if(n >= 12) r.dedektif = 1;
+  if(n >= 14) r.imam = 1;
+  return r;
+}
+function vkStart(g){
+  const ps = shuffle(players(g));
+  const cfg = g.settings.vk.roles || {};
+  const deck = [];
+  for(const k of SPECIAL){ const c = Math.max(0, Math.min(k === 'vampir' ? 8 : 1, cfg[k] | 0)); for(let i = 0; i < c; i++) deck.push(k); }
+  if(!deck.includes('vampir')) return 'En az 1 vampir seçmelisin.';
+  if(ps.length < 4) return 'Vampir Köylü için en az 4 oyuncu gerekir.';
+  if(deck.length > ps.length) return 'Seçilen rol sayısı (' + deck.length + ') oyuncu sayısından (' + ps.length + ') fazla.';
+  while(deck.length < ps.length) deck.push('koylu');
+  shuffle(deck);
+  const roles = {};
+  ps.forEach((p, i) => { roles[p.id] = deck[i]; p.alive = true; p.spect = false; });
+  g.vk = {roles, night: 0, day: 0, acts: {}, vampVotes: {}, info: {}, revealed: {}, votes: {}, lastDoc: null, result: null, winner: null, history: []};
+  ps.forEach(p => g.vk.info[p.id] = []);
+  logm(g, 'Vampir Köylü başladı: ' + ps.map(p => p.name + '=' + ROLES[roles[p.id]].name).join(', '));
+  vkNight(g);
+  return null;
+}
+function vkNight(g){
+  const v = g.vk;
+  v.night++; v.acts = {}; v.vampVotes = {}; v.votes = {};
+  g.phase = 'night'; g.timer = null;
+  announce(g, 'Gece ' + v.night + ' başladı. Köy uyuyor… Gece görevi olanlar telefonundan seçimini yapsın.', 'night');
+}
+export function vkActOptions(g, p){
+  // Bu oyuncu gece kimi seçebilir?
+  const v = g.vk; if(!v || g.phase !== 'night' || !p.alive) return null;
+  const role = v.roles[p.id]; if(!role || !ROLES[role].night) return null;
+  let opts = alivePlayers(g).map(x => x.id);
+  if(role === 'vampir') opts = opts.filter(id => v.roles[id] !== 'vampir');
+  if(role === 'serikatil' || role === 'kahin' || role === 'dedektif' || role === 'muhafiz') opts = opts.filter(id => id !== p.id);
+  if(role === 'doktor' && v.lastDoc) opts = opts.filter(id => id !== v.lastDoc);
+  return opts;
+}
+function vkAct(g, p, target){
+  const v = g.vk, role = v.roles[p.id];
+  const opts = vkActOptions(g, p);
+  if(!opts) return 'Şu an gece görevin yok.';
+  if(!opts.includes(target)) return 'Bu kişiyi seçemezsin.';
+  if(role === 'vampir'){ v.vampVotes[p.id] = target; return null; }
+  if((role === 'kahin' || role === 'dedektif') && v.acts[p.id]) return 'Bu gece bakacağın kişiyi zaten seçtin.';
+  v.acts[p.id] = target;
+  const t = g.players[target], tr = v.roles[target];
+  if(role === 'kahin'){
+    const isKoy = ROLES[tr].team === 'koy';
+    v.info[p.id].push({night: v.night, text: t.name + (isKoy ? ' → KÖYLÜ 👍' : ' → KÖYLÜ DEĞİL 👎'), good: isKoy});
+  }
+  if(role === 'dedektif') v.info[p.id].push({night: v.night, text: t.name + ' → ' + ROLES[tr].name, role: tr});
+  return null;
+}
+function vampTarget(g, dry){
+  const v = g.vk, cnt = {};
+  for(const [vid, t] of Object.entries(v.vampVotes)){
+    if(!g.players[vid] || !g.players[vid].alive || !g.players[t] || !g.players[t].alive) continue;
+    cnt[t] = (cnt[t] || 0) + 1;
+  }
+  const max = Math.max(0, ...Object.values(cnt));
+  if(!max) return null;
+  const top = Object.keys(cnt).filter(k => cnt[k] === max);
+  if(top.length === 1) return top[0];
+  if(dry) return {tie: top};
+  return pick(top);
+}
+function roleHolder(g, role){ return alivePlayers(g).find(p => g.vk.roles[p.id] === role); }
+function actOf(g, role){ const h = roleHolder(g, role); return h ? {by: h.id, t: g.vk.acts[h.id] || null} : {by: null, t: null}; }
+
+export function vkResolve(g, dry){
+  // Gece sonucu. dry: yalnızca önizleme (moderatör için), hiçbir şeyi değiştirmez.
+  const v = g.vk, out = [], notes = [];
+  let vt = vampTarget(g, dry);
+  if(vt && vt.tie){ notes.push('Vampir oyları eşit: ' + vt.tie.map(id => nameOf(g, id)).join(' / ') + ' (sabah rastgele biri seçilir)'); vt = null; }
+  const sk = actOf(g, 'serikatil'), doc = actOf(g, 'doktor'), guard = actOf(g, 'muhafiz'), imam = actOf(g, 'imam');
+  const dead = new Map();   // id -> {hidden, why}
+  const kill = (id, hidden, why) => { if(!dead.has(id)) dead.set(id, {hidden, why}); };
+  function attack(t, by){
+    if(!t) return;
+    const tn = nameOf(g, t);
+    if(by === 'vamp' && v.roles[t] === 'serikatil'){ notes.push('Vampirler Seri Katil ' + tn + ' üzerine gitti ama ona işlemez.'); return; }
+    if(by === 'vamp' && imam.t === t){
+      const burners = Object.keys(v.vampVotes).filter(id => v.vampVotes[id] === t && g.players[id].alive);
+      const b = burners.length ? (dry ? burners[0] : pick(burners)) : null;
+      notes.push('İmam, ' + tn + ' kişisini kutsamıştı: vampir saldırısı boşa gitti' + (b ? ', vampir ' + nameOf(g, b) + ' yanarak öldü' : '') + '.');
+      if(b) kill(b, false, 'yandı (İmam)');
+      return;
+    }
+    if(doc.t === t){ notes.push('Doktor, ' + tn + ' kişisini ' + (by === 'vamp' ? 'vampir' : 'seri katil') + ' saldırısından kurtardı.'); return; }
+    if(guard.t === t && guard.by && guard.by !== t){
+      notes.push('Muhafız ' + nameOf(g, guard.by) + ', korumasındaki ' + tn + ' yerine öldü.');
+      kill(guard.by, by === 'sk', 'muhafız olarak öldü'); return;
+    }
+    kill(t, by === 'sk', by === 'vamp' ? 'vampir saldırısı' : 'seri katil');
+  }
+  attack(vt, 'vamp');
+  attack(sk.t, 'sk');
+  if(dry) return {vt, sk: sk.t, doc: doc.t, guard: guard.t, imam: imam.t, deaths: [...dead].map(([id, d]) => ({id, ...d})), notes};
+  // Uygula
+  const deaths = [];
+  for(const [id, d] of dead){
+    g.players[id].alive = false;
+    if(!d.hidden) v.revealed[id] = v.roles[id];
+    deaths.push({id, role: d.hidden ? null : v.roles[id]});
+  }
+  if(doc.by) v.lastDoc = doc.t || null;
+  v.history.push({night: v.night, deaths: deaths.map(d => d.id), notes});
+  logm(g, 'Gece ' + v.night + ': ' + (notes.join(' ') || '') + ' Ölenler: ' + (deaths.map(d => nameOf(g, d.id)).join(', ') || 'yok'));
+  return deaths;
+}
+function vkMorning(g){
+  const v = g.vk;
+  const deaths = vkResolve(g, false);
+  v.day = v.night;
+  v.result = {kind: 'night', night: v.night, deaths};
+  g.phase = 'day';
+  if(!deaths.length) announce(g, 'Günaydın! Bu gece kimse ölmedi.', 'day');
+  else announce(g, 'Günaydın! Bu gece ölenler: ' + deaths.map(d => nameOf(g, d.id) + ' (' + (d.role ? ROLES[d.role].name : 'rolü gizli') + ')').join(', ') + '.', 'day');
+  vkCheckWin(g);
+}
+function vkVoteStart(g){
+  g.vk.votes = {}; g.phase = 'vote';
+  announce(g, 'Oylama başladı! Asılmasını istediğin kişiyi seç.', 'vote');
+}
+function vkVote(g, p, target){
+  if(g.phase !== 'vote' || !p.alive || p.spect) return 'Şu an oy veremezsin.';
+  if(target !== 'pas' && (!g.players[target] || !g.players[target].alive)) return 'Geçersiz seçim.';
+  if(target === p.id) return 'Kendine oy veremezsin.';
+  g.vk.votes[p.id] = target;
+  return null;
+}
+export function vkTally(g){
+  const v = g.vk, cnt = {};
+  for(const [vid, t] of Object.entries(v.votes)){
+    if(!g.players[vid] || !g.players[vid].alive || t === 'pas') continue;
+    cnt[t] = (cnt[t] || 0) + (v.roles[vid] === 'muhtar' ? 2 : 1);
+  }
+  const max = Math.max(0, ...Object.values(cnt));
+  let top = max ? Object.keys(cnt).filter(k => cnt[k] === max) : [];
+  let by = null;
+  if(top.length > 1){
+    const m = roleHolder(g, 'muhtar');
+    if(m && top.includes(v.votes[m.id])){ top = [v.votes[m.id]]; by = 'muhtar'; }
+  }
+  return {cnt, lynch: top.length === 1 ? top[0] : null, tie: top.length > 1 ? top : null, by};
+}
+function vkEndVote(g){
+  const v = g.vk, t = vkTally(g);
+  g.phase = 'dusk';
+  if(!t.lynch){
+    v.result = {kind: 'vote', lynch: null, tie: t.tie};
+    announce(g, t.tie ? 'Oylar eşit çıktı, bugün kimse asılmadı.' : 'Kimse oy almadı, bugün kimse asılmadı.', 'dusk');
+    return;
+  }
+  const id = t.lynch, role = v.roles[id];
+  g.players[id].alive = false; v.revealed[id] = role;
+  v.result = {kind: 'vote', lynch: id, role, by: t.by};
+  logm(g, 'Gün ' + v.day + ': ' + nameOf(g, id) + ' asıldı (' + ROLES[role].name + ')');
+  announce(g, nameOf(g, id) + ' köy meydanında asıldı. Rolü: ' + ROLES[role].name + (t.by ? ' (eşitliği Muhtar bozdu)' : '') + '.', 'dusk');
+  if(role === 'deli'){ vkEnd(g, 'deli', nameOf(g, id) + ' (Deli) asılarak tek başına kazandı!'); return; }
+  vkCheckWin(g);
+}
+function vkCheckWin(g){
+  const v = g.vk; if(v.winner) return;
+  const al = alivePlayers(g), V = al.filter(p => v.roles[p.id] === 'vampir').length;
+  const S = al.some(p => v.roles[p.id] === 'serikatil');
+  if(!V && !S) return vkEnd(g, 'koy', 'Köylüler kazandı! Tüm tehlikeler yok edildi.');
+  if(S && al.length <= 2) return vkEnd(g, 'serikatil', 'Seri Katil kazandı! Son kalan o oldu.');
+  if(!S && V >= al.length - V) return vkEnd(g, 'vamp', 'Vampirler kazandı! Köy artık onların.');
+}
+function vkEnd(g, winner, text){
+  const v = g.vk;
+  v.winner = winner; g.phase = 'end'; g.timer = null;
+  Object.keys(v.roles).forEach(id => v.revealed[id] = v.roles[id]);
+  announce(g, '🏆 ' + text, 'end');
+}
+
+/* =====================================================================
+   KÖSTEBEK
+   ===================================================================== */
+function kosStart(g){
+  const ps = shuffle(players(g));
+  if(ps.length < 3) return 'Köstebek için en az 3 oyuncu gerekir.';
+  const s = g.settings.kos;
+  const pool = s.cat ? WORDS.filter(w => w[0] === s.cat) : WORDS;
+  const used = (g.kosUsed || []);
+  let cand = pool.filter(w => !used.includes(w[1]));
+  if(!cand.length) cand = pool;
+  const w = pick(cand);
+  g.kosUsed = used.concat(w[1]).slice(-60);
+  const moles = Math.max(1, Math.min(Math.floor((ps.length - 1) / 2), s.moles | 0 || 1));
+  const moleIds = ps.slice(0, moles).map(p => p.id);
+  ps.forEach(p => { p.alive = true; p.spect = false; });
+  g.kos = {cat: w[0], word: w[1], alt: w[2], mode: s.mode === 'gizli' ? 'gizli' : 'bilmez', moles: moleIds, round: 0,
+    clues: {}, cluesShown: false, votes: {}, out: [], result: null, guess: null, winner: null, history: []};
+  logm(g, 'Köstebek: kelime ' + w[1] + ', köstebek: ' + moleIds.map(id => nameOf(g, id)).join(', '));
+  kosClue(g);
+  return null;
+}
+function kosClue(g){
+  const k = g.kos; k.round++; k.clues = {}; k.cluesShown = false; k.votes = {};
+  g.phase = 'clue';
+  announce(g, 'Tur ' + k.round + ': Herkes kelimeyi anlatan TEK kelimelik ipucunu yazsın. Çok açık verme, köstebek duyar!', 'clue');
+}
+function kosShowClues(g){
+  const k = g.kos;
+  k.cluesShown = true;
+  k.history.push({round: k.round, clues: {...k.clues}});
+  g.phase = 'discuss';
+  announce(g, 'İpuçları açıklandı! Tartışın: köstebek kim?', 'discuss');
+}
+function kosEndVote(g){
+  const k = g.kos, cnt = {};
+  for(const [vid, t] of Object.entries(k.votes)){ if(g.players[vid] && g.players[vid].alive && t !== 'pas') cnt[t] = (cnt[t] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(cnt));
+  const top = max ? Object.keys(cnt).filter(id => cnt[id] === max) : [];
+  if(top.length !== 1){
+    k.result = {out: null, tie: top};
+    g.phase = 'result';
+    announce(g, top.length ? 'Oylar eşit! Kimse elenmedi.' : 'Kimse oy vermedi.', 'result');
+    return;
+  }
+  const id = top[0], isMole = k.moles.includes(id);
+  g.players[id].alive = false; k.out.push(id);
+  k.result = {out: id, mole: isMole};
+  if(isMole && k.mode === 'bilmez'){
+    g.phase = 'guess';
+    announce(g, nameOf(g, id) + ' köstebekti! 🕳️ Son şansı: gizli kelimeyi tahmin ederse yine de kazanır…', 'guess');
+    return;
+  }
+  g.phase = 'result';
+  announce(g, nameOf(g, id) + (isMole ? ' köstebekti! 🕳️' : ' köstebek değildi… 😬'), 'result');
+  kosCheckWin(g);
+}
+function kosGuess(g, p, text){
+  const k = g.kos;
+  if(g.phase !== 'guess' || !k.result || k.result.out !== p.id) return 'Şu an tahmin edemezsin.';
+  text = clean(text, 40); if(!text) return null;
+  const ok = norm(text) === norm(k.word);
+  k.guess = {text, ok};
+  g.phase = 'result';
+  announce(g, 'Köstebeğin tahmini: "' + text + '" → ' + (ok ? 'DOĞRU!' : 'yanlış. Kelime: ' + k.word), 'result');
+  if(ok) return kosEnd(g, 'mole', 'Köstebek kelimeyi bildi ve kazandı!'), null;
+  kosCheckWin(g);
+  return null;
+}
+function kosCheckWin(g){
+  const k = g.kos; if(k.winner) return;
+  const al = alivePlayers(g), m = al.filter(p => k.moles.includes(p.id)).length;
+  if(!m) return kosEnd(g, 'town', 'Halk kazandı! Tüm köstebekler yakalandı. Kelime: ' + k.word);
+  if(m >= al.length - m || al.length <= 2) return kosEnd(g, 'mole', 'Köstebek kazandı! Yakalanmadan sona kadar geldi. Kelime: ' + k.word);
+}
+function kosEnd(g, winner, text){
+  g.kos.winner = winner; g.phase = 'end'; g.timer = null;
+  announce(g, '🏆 ' + text, 'end');
+}
+export function kosCats(){ return [...new Set(WORDS.map(w => w[0]))]; }
+
+/* =====================================================================
+   BİLGİ YARIŞMASI
+   ===================================================================== */
+function quizStart(g){
+  if(players(g).length < 1) return 'Önce oyuncular katılsın.';
+  const s = g.settings.quiz;
+  const count = Math.max(3, Math.min(30, s.count | 0 || 10));
+  const used = g.quizUsed || [];
+  let pool = QUESTIONS.map((q, i) => i).filter(i => !used.includes(i));
+  if(pool.length < count) pool = QUESTIONS.map((q, i) => i);
+  const qs = shuffle(pool).slice(0, count);
+  g.quizUsed = used.concat(qs).slice(-QUESTIONS.length + 5);
+  players(g).forEach(p => { p.alive = true; p.spect = false; });
+  g.quiz = {qs: qs.map(i => ({q: QUESTIONS[i][0], o: QUESTIONS[i][1], c: QUESTIONS[i][2]})), qi: -1, secs: Math.max(10, Math.min(60, s.secs | 0 || 20)),
+    answers: {}, score: {}, gain: {}, streak: {}, startAt: 0};
+  players(g).forEach(p => g.quiz.score[p.id] = 0);
+  g.phase = 'ready';
+  announce(g, 'Bilgi yarışması başlıyor! ' + count + ' soru, her soru ' + g.quiz.secs + ' saniye. Hızlı doğru cevap daha çok puan getirir.', 'ready');
+  return null;
+}
+function quizNext(g, custom){
+  const z = g.quiz;
+  if(custom){ z.qs.splice(z.qi + 1, 0, custom); }
+  if(z.qi + 1 >= z.qs.length) return quizFinish(g);
+  z.qi++; z.answers = {}; z.gain = {};
+  g.phase = 'question'; z.startAt = now();
+  setTimer(g, z.secs, 'quiz');
+}
+function quizAnswer(g, p, i){
+  const z = g.quiz;
+  if(g.phase !== 'question' || g.paused) return 'Süre doldu.';
+  if(z.answers[p.id]) return 'Zaten cevapladın.';
+  i = i | 0; if(i < 0 || i > 3) return 'Geçersiz şık.';
+  const left = g.timer && g.timer.end ? Math.max(0, g.timer.end - now()) : 0;
+  z.answers[p.id] = {i, left};
+  if(z.score[p.id] === undefined) z.score[p.id] = 0;
+  const active = players(g).filter(x => !x.spect && x.online).length;
+  if(Object.keys(z.answers).length >= Math.max(1, active)) quizReveal(g);
+  return null;
+}
+export function quizReveal(g){
+  const z = g.quiz; if(g.phase !== 'question') return;
+  const q = z.qs[z.qi], total = z.secs * 1000;
+  for(const [id, a] of Object.entries(z.answers)){
+    if(a.i === q.c){
+      z.streak[id] = (z.streak[id] || 0) + 1;
+      const gain = 500 + Math.round(500 * a.left / total) + (z.streak[id] >= 3 ? 100 : 0);
+      z.gain[id] = gain; z.score[id] = (z.score[id] || 0) + gain;
+    } else { z.streak[id] = 0; z.gain[id] = 0; }
+  }
+  players(g).forEach(p => { if(!z.answers[p.id]) z.streak[p.id] = 0; });
+  g.phase = 'reveal'; g.timer = null;
+}
+function quizFinish(g){
+  const z = g.quiz;
+  g.phase = 'end'; g.timer = null;
+  const board = quizBoard(g);
+  announce(g, '🏆 Yarışma bitti! ' + (board[0] ? 'Birinci: ' + nameOf(g, board[0].id) + ' (' + board[0].s + ' puan)' : ''), 'end');
+}
+export function quizBoard(g){
+  const z = g.quiz; if(!z) return [];
+  return Object.entries(z.score).filter(([id]) => g.players[id] && !g.players[id].kicked).map(([id, s]) => ({id, s})).sort((a, b) => b.s - a.s);
+}
+export function quizTick(g){
+  if(g.game === 'quiz' && g.phase === 'question' && !g.paused && g.timer && g.timer.end && g.timer.end <= now() + 150){ quizReveal(g); return true; }
+  return false;
+}
+
+/* =====================================================================
+   Moderatör komutları
+   ===================================================================== */
+export function modCommand(g, m){
+  const c = m.cmd;
+  const P = id => g.players[id] && !g.players[id].kicked ? g.players[id] : null;
+  switch(c){
+    case 'setGame': {
+      if(!['vk', 'kos', 'quiz'].includes(m.game)) return 'Bilinmeyen oyun.';
+      if(g.phase !== 'lobby') return 'Önce mevcut oyunu bitir (Lobiye dön).';
+      g.game = m.game; return null;
+    }
+    case 'settings': {
+      const s = g.settings;
+      if(m.vk && m.vk.roles){ const r = {}; for(const k of SPECIAL){ const n = m.vk.roles[k] | 0; if(n > 0) r[k] = Math.min(k === 'vampir' ? 8 : 1, n); } s.vk.roles = r; }
+      if(m.kos){ s.kos.moles = Math.max(1, Math.min(3, m.kos.moles | 0 || 1)); s.kos.mode = m.kos.mode === 'gizli' ? 'gizli' : 'bilmez'; s.kos.cat = kosCats().includes(m.kos.cat) ? m.kos.cat : ''; }
+      if(m.quiz){ s.quiz.count = Math.max(3, Math.min(30, m.quiz.count | 0 || 10)); s.quiz.secs = Math.max(10, Math.min(60, m.quiz.secs | 0 || 20)); }
+      return null;
+    }
+    case 'start': {
+      if(!g.game) return 'Önce oyunu seç.';
+      if(g.phase !== 'lobby') return 'Oyun zaten sürüyor.';
+      g.paused = false; g.chatLock = false;
+      const e = g.game === 'vk' ? vkStart(g) : g.game === 'kos' ? kosStart(g) : quizStart(g);
+      if(e){ g.phase = 'lobby'; return e; }
+      return null;
+    }
+    case 'lobby': {
+      g.phase = 'lobby'; g.vk = null; g.kos = null; g.quiz = null; g.timer = null; g.paused = false; g.chatLock = false; g.ann = null;
+      players(g).forEach(p => { p.alive = true; p.spect = false; });
+      sysChat(g, 'Lobiye dönüldü. Yeni oyun birazdan başlıyor.', 'all');
+      return null;
+    }
+    case 'pause': g.paused = true; pauseTimer(g); announce(g, '⏸ Moderatör oyunu bekletti.', 'pause'); return null;
+    case 'resume': g.paused = false; resumeTimer(g); announce(g, '▶ Oyun devam ediyor.', 'info'); return null;
+    case 'chatLock': g.chatLock = !!m.on; sysChat(g, m.on ? 'Sohbet moderatör tarafından kapatıldı.' : 'Sohbet açıldı.', 'all'); return null;
+    case 'timer': setTimer(g, Math.max(0, Math.min(1800, m.secs | 0)), 'phase'); if(g.paused) pauseTimer(g); return null;
+    case 'tv': {
+      // TV ekranının sahnesi: auto (oyunu izler), join (QR + katılanlar), intro (oyun tanıtımı / kurallar),
+      // board (sıralama / oyuncular), message (moderatörün büyük yazısı), break (mola)
+      const sc = ['auto', 'join', 'intro', 'board', 'message', 'break'].includes(m.scene) ? m.scene : 'auto';
+      g.tv = {scene: sc, text: clean(m.text, 140), ts: now()};
+      return null;
+    }
+    case 'announce': { const t = clean(m.text, 200); if(t) announce(g, '📢 ' + t, 'mod'); return null; }
+    case 'kick': {
+      const p = P(m.id); if(!p) return 'Oyuncu yok.';
+      p.kicked = true; p.alive = false;
+      sysChat(g, p.name + ' odadan çıkarıldı.', 'all');
+      return null;
+    }
+    case 'kill': case 'revive': {
+      const p = P(m.id); if(!p) return 'Oyuncu yok.';
+      p.alive = c === 'revive';
+      if(g.vk && c === 'kill' && m.reveal) g.vk.revealed[p.id] = g.vk.roles[p.id];
+      if(g.vk && c === 'revive') delete g.vk.revealed[p.id];
+      announce(g, p.name + (c === 'kill' ? ' oyundan çıktı (moderatör kararı).' : ' oyuna geri döndü (moderatör kararı).'), 'info');
+      if(g.vk && g.phase !== 'end') vkCheckWin(g);
+      return null;
+    }
+    case 'end': {
+      if(g.vk) vkEnd(g, m.winner || 'none', clean(m.text, 120) || 'Oyun moderatör tarafından bitirildi.');
+      else if(g.kos) kosEnd(g, m.winner || 'none', clean(m.text, 120) || 'Oyun moderatör tarafından bitirildi.');
+      else if(g.quiz) quizFinish(g);
+      return null;
+    }
+  }
+  // Oyuna özel komutlar
+  if(g.paused && c !== 'resume') return 'Oyun bekletiliyor; önce devam ettir.';
+  if(g.game === 'vk' && g.vk){
+    if(g.vk.winner) return 'Oyun bitti. Lobiye dönebilirsin.';
+    if(c === 'morning'){ if(g.phase !== 'night') return 'Şu an gece değil.'; vkMorning(g); return null; }
+    if(c === 'night'){ if(g.phase === 'night') return 'Zaten gece.'; vkNight(g); return null; }
+    if(c === 'discuss'){ if(g.phase === 'night') return 'Önce sabahı getir (gece sonucunu açıkla).'; g.phase = 'day'; g.vk.votes = {}; announce(g, 'Tartışma zamanı! Konuşun, şüphelerinizi söyleyin.', 'day'); return null; }
+    if(c === 'vote'){ if(g.phase === 'night') return 'Önce sabahı getir.'; vkVoteStart(g); return null; }
+    if(c === 'endVote'){ if(g.phase !== 'vote') return 'Oylama açık değil.'; vkEndVote(g); return null; }
+  }
+  if(g.game === 'kos' && g.kos){
+    if(g.kos.winner) return 'Oyun bitti. Lobiye dönebilirsin.';
+    if(c === 'showClues'){ if(g.phase !== 'clue') return 'İpucu turu açık değil.'; kosShowClues(g); return null; }
+    if(c === 'vote'){ if(!['discuss', 'clue'].includes(g.phase)) return 'Şu an oylama açılamaz.'; if(g.phase === 'clue') kosShowClues(g); g.kos.votes = {}; g.phase = 'vote'; announce(g, 'Oylama! Köstebek olduğunu düşündüğün kişiyi seç.', 'vote'); return null; }
+    if(c === 'endVote'){ if(g.phase !== 'vote') return 'Oylama açık değil.'; kosEndVote(g); return null; }
+    if(c === 'nextRound'){ if(!['result', 'discuss'].includes(g.phase)) return 'Önce oylamayı bitir.'; kosClue(g); return null; }
+    if(c === 'guessJudge'){ // moderatör köstebeğin tahminini elle değerlendirir
+      const k = g.kos; if(!k.guess) return 'Tahmin yok.';
+      if(m.ok) kosEnd(g, 'mole', 'Moderatör kararı: köstebeğin tahmini doğru, köstebek kazandı!');
+      return null;
+    }
+  }
+  if(g.game === 'quiz' && g.quiz){
+    if(c === 'next'){ if(!['ready', 'reveal'].includes(g.phase)) return 'Önce bu soruyu bitir.'; quizNext(g); return null; }
+    if(c === 'reveal'){ if(g.phase !== 'question') return 'Soru açık değil.'; quizReveal(g); return null; }
+    if(c === 'custom'){
+      if(!['ready', 'reveal'].includes(g.phase)) return 'Soru sürerken yeni soru eklenemez.';
+      const o = (m.o || []).map(x => clean(x, 60)).filter(Boolean);
+      const q = clean(m.q, 160);
+      if(!q || o.length !== 4) return 'Soru ve 4 şık gerekli.';
+      const cc = m.c | 0; if(cc < 0 || cc > 3) return 'Doğru şık seç.';
+      quizNext(g, {q, o, c: cc}); return null;
+    }
+  }
+  return 'Bu komut şu an geçerli değil.';
+}
+
+/* ---------- Oyuncu eylemleri ---------- */
+export function playerAction(g, p, m){
+  if(p.spect) return 'Bu oyunu izliyorsun; sonraki oyunda katılacaksın.';
+  if(g.paused) return 'Oyun bekletiliyor.';
+  if(g.game === 'vk' && g.vk){
+    if(m.t === 'act') return vkAct(g, p, m.target);
+    if(m.t === 'vote') return vkVote(g, p, m.target);
+  }
+  if(g.game === 'kos' && g.kos){
+    const k = g.kos;
+    if(m.t === 'clue'){
+      if(g.phase !== 'clue' || !p.alive) return 'Şu an ipucu veremezsin.';
+      const t = clean(m.text, 24); if(!t) return 'İpucu boş olamaz.';
+      if(k.mode === 'bilmez' && !k.moles.includes(p.id) && norm(t) === norm(k.word)) return 'Kelimenin kendisini yazamazsın!';
+      k.clues[p.id] = t;
+      if(alivePlayers(g).every(x => k.clues[x.id])) kosShowClues(g);
+      return null;
+    }
+    if(m.t === 'vote'){
+      if(g.phase !== 'vote' || !p.alive) return 'Şu an oy veremezsin.';
+      if(m.target !== 'pas' && (!g.players[m.target] || !g.players[m.target].alive)) return 'Geçersiz seçim.';
+      if(m.target === p.id) return 'Kendine oy veremezsin.';
+      k.votes[p.id] = m.target; return null;
+    }
+    if(m.t === 'guess') return kosGuess(g, p, m.text);
+  }
+  if(g.game === 'quiz' && g.quiz && m.t === 'answer') return quizAnswer(g, p, m.i);
+  return 'Şu an bunu yapamazsın.';
+}
+
+/* =====================================================================
+   Görünüm: her bağlantıya yalnızca görmesi gerekeni gönder
+   ===================================================================== */
+export function view(g, me, isMod, online){
+  const vk = g.vk, kos = g.kos, z = g.quiz;
+  const pub = players(g).map(p => {
+    const o = {id: p.id, num: p.num, n: p.name, av: p.av, col: p.col, on: online.has(p.id), alive: p.alive, spect: p.spect};
+    if(vk && vk.revealed[p.id] !== undefined) o.role = vk.revealed[p.id];
+    else if(vk && !p.alive && !p.spect && vk.roles[p.id]) o.role = 'gizli';
+    if(isMod && vk) o.trueRole = vk.roles[p.id];
+    if(isMod && kos) o.mole = kos.moles.includes(p.id);
+    return o;
+  });
+  const s = {code: g.code, game: g.game, phase: g.phase, paused: g.paused, chatLock: g.chatLock, timer: g.timer, ann: g.ann, players: pub, srv: now(), isMod: !!isMod, tv: g.tv || {scene: 'auto'}};
+  if(me){ s.me = {id: me.id, num: me.num, n: me.name, av: me.av, col: me.col, alive: me.alive, spect: me.spect}; }
+  const acc = chatAccess(g, me || {}, isMod);
+  s.chat = acc;
+  if(isMod){ s.settings = g.settings; s.log = g.log.slice(-60); s.kosCats = kosCats(); }
+
+  if(g.game === 'vk' && vk){
+    const v = {night: vk.night, day: vk.day, result: vk.result, winner: vk.winner, counts: {}};
+    for(const r of Object.values(vk.roles)) v.counts[r] = (v.counts[r] || 0) + 1;
+    if(g.phase === 'vote' || g.phase === 'dusk'){ v.votes = vk.votes; }   // açık oylama: kim kime oy verdi herkes görür
+    if(me && vk.roles[me.id]){
+      const role = vk.roles[me.id];
+      v.myRole = role;
+      v.info = vk.info[me.id] || [];
+      v.opts = vkActOptions(g, me);
+      v.myAct = role === 'vampir' ? vk.vampVotes[me.id] : vk.acts[me.id];
+      if(role === 'vampir'){
+        v.team = Object.keys(vk.roles).filter(id => vk.roles[id] === 'vampir');
+        if(g.phase === 'night') v.vampVotes = vk.vampVotes;
+      }
+      if(role === 'doktor') v.lastDoc = vk.lastDoc;
+    }
+    if(isMod){
+      v.roles = vk.roles; v.acts = vk.acts; v.vampVotes = vk.vampVotes; v.lastDoc = vk.lastDoc;
+      v.preview = g.phase === 'night' ? vkResolve(g, true) : null;
+      v.tally = (g.phase === 'vote') ? vkTally(g) : null;
+      v.history = vk.history;
+      v.waiting = g.phase === 'night' ? alivePlayers(g).filter(p => vkActOptions(g, p) && (vk.roles[p.id] === 'vampir' ? !vk.vampVotes[p.id] : !vk.acts[p.id])).map(p => p.id) : [];
+    }
+    s.vk = v;
+  }
+  if(g.game === 'kos' && kos){
+    const k = {round: kos.round, mode: kos.mode, cat: kos.cat, n: kos.moles.length, out: kos.out, result: kos.result, guess: kos.guess, winner: kos.winner,
+      cluesIn: Object.keys(kos.clues), clues: kos.cluesShown ? kos.clues : null, history: kos.history};
+    if(g.phase === 'vote' || g.phase === 'result' || g.phase === 'guess') k.votes = kos.votes;
+    if(me && !me.spect){
+      const mole = kos.moles.includes(me.id);
+      if(kos.mode === 'bilmez') k.my = mole ? {mole: true} : {word: kos.word};
+      else k.my = {word: mole ? kos.alt : kos.word};
+      k.myClue = kos.clues[me.id] || null;
+    }
+    if(g.phase === 'end' || isMod){ k.word = kos.word; k.alt = kos.alt; k.moles = kos.moles; }
+    if(isMod){ k.allClues = kos.clues; }
+    s.kos = k;
+  }
+  if(g.game === 'quiz' && z){
+    const q = z.qi >= 0 ? z.qs[z.qi] : null;
+    const reveal = g.phase === 'reveal' || g.phase === 'end';
+    const zz = {qi: z.qi, total: z.qs.length, secs: z.secs, answered: Object.keys(z.answers).length, board: quizBoard(g).slice(0, isMod ? 100 : 10)};
+    if(q && g.phase !== 'ready') zz.q = {q: q.q, o: q.o};
+    if(q && (reveal || isMod)) zz.c = q.c;
+    if(reveal && q){ const d = [0, 0, 0, 0]; Object.values(z.answers).forEach(a => d[a.i]++); zz.dist = d; }
+    if(me){ zz.my = {a: z.answers[me.id] ? z.answers[me.id].i : null, score: z.score[me.id] || 0, gain: reveal ? (z.gain[me.id] || 0) : null,
+      rank: quizBoard(g).findIndex(b => b.id === me.id) + 1, streak: z.streak[me.id] || 0}; }
+    s.quiz = zz;
+  }
+  return s;
+}

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>Moderatör · Camino Etkinlik</title>
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ortak.css">
+<style>
+.login{max-width:440px;margin:0 auto;padding:calc(40px + var(--safe-t)) 20px 40px}
+.login .logo{display:block;height:46px;margin:0 auto 18px}
+.login h1{text-align:center;font-size:30px}
+.login p.sub{text-align:center;color:var(--muted);margin-top:6px}
+.login .row{display:flex;gap:10px;margin-top:12px}
+.login .err{color:var(--bad);text-align:center;margin-top:14px;min-height:22px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
+
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.top{display:flex;align-items:center;gap:14px;padding:calc(8px + var(--safe-t)) 16px 8px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.top .code{font-family:var(--serif);font-size:30px;letter-spacing:.12em}
+.top .sp{flex:1}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:280px 1fr 340px}
+@media (max-width:1199px){.cols{grid-template-columns:240px 1fr 300px}}
+.col{min-height:0;overflow-y:auto;border-right:1px solid var(--line)}
+.col:last-child{border-right:0;display:flex;flex-direction:column;overflow:hidden}
+.col h3{font-size:20px;margin-bottom:10px}
+.colpad{padding:16px}
+.mtabs{display:none}
+@media (max-width:979px){
+  .cols{grid-template-columns:1fr}
+  .col{display:none;border-right:0}
+  .col.show{display:block}
+  .col:last-child.show{display:flex}
+  .col:last-child:not(.show){display:none}
+  .mtabs{display:flex;border-top:1px solid var(--line);background:var(--bg2);padding-bottom:var(--safe-b);flex:none}
+  .mtabs button{flex:1;padding:12px 4px;font-size:14px;color:var(--muted)}
+  .mtabs button.on{color:var(--text)}
+}
+
+/* Oyuncu listesi */
+.pl{display:flex;flex-direction:column;gap:6px}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.pr.dead{opacity:.5} .pr.dead .av{filter:grayscale(1)}
+.pr .nm{flex:1;min-width:0}
+.pr .nm b{display:block;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .nm small{font-size:11px;color:var(--muted)}
+.pr .acts{display:flex;gap:4px}
+.pr .acts button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);font-size:13px;display:grid;place-items:center}
+.pr .acts button:hover{background:var(--bg4)}
+.rchip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid;margin-left:4px}
+
+/* Kontrol */
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gcard{padding:16px 10px;border-radius:18px;background:var(--bg2);border:2px solid var(--line);text-align:center;transition:.15s}
+.gcard .e{font-size:38px}
+.gcard b{display:block;font-family:var(--serif);font-size:18px;margin-top:4px}
+.gcard.on{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,var(--bg2))}
+.set{margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.step{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.step .ri{font-size:22px}
+.step .rn{flex:1;font-size:14px}
+.step button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);font-size:16px}
+.step b{width:20px;text-align:center}
+.phase-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.phase-head h2{font-size:28px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.box{margin-top:16px;padding:14px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.box h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:500}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t td:first-child{white-space:nowrap}
+.note{font-size:14px;padding:6px 10px;border-radius:10px;background:var(--bg3);margin-top:6px}
+.warn-txt{color:var(--warn)}
+.log{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.qopts div{padding:8px 10px;border-radius:10px;background:var(--bg3);font-size:14px}
+.qopts div.c{outline:2px solid var(--ok)}
+select.field{appearance:none}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline .field{flex:1;min-width:160px}
+
+/* TV / yansıtma */
+.tv{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 20%,#1c1416 0,#0a0a0a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:30px;text-align:center}
+.tv .logo{height:60px}
+.tv h1{font-size:clamp(28px,4vw,54px)}
+.tv .tcode{font-family:var(--serif);font-size:clamp(60px,10vw,140px);letter-spacing:.15em;line-height:1}
+.tv .qr{background:#fff;padding:14px;border-radius:18px}
+.tv .url{color:var(--muted);font-size:clamp(14px,1.6vw,20px)}
+.tv .ppl{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1100px}
+.tv .ppl div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;animation:tin .4s var(--ease)}
+.tv .ppl .av{--avs:54px}
+.tv .x{position:absolute;top:16px;right:16px}
+.tv .wrap{display:flex;gap:50px;align-items:center;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+
+<section class="login" id="login">
+  <img class="logo" src="../assets/logo.png" alt="Camino">
+  <h1>Moderatör girişi</h1>
+  <p class="sub">Oyun odasını açmak ve yönetmek için moderatör şifresini gir.</p>
+  <label class="lbl" for="l-key">Moderatör şifresi</label>
+  <input class="field" id="l-key" type="password" autocomplete="current-password">
+  <label class="chk"><input type="checkbox" id="l-rem"> Bu cihazda hatırla</label>
+  <button class="btn block" id="l-new" style="margin-top:20px">＋ Yeni oda aç</button>
+  <label class="lbl" for="l-code">ya da açık bir odaya dön</label>
+  <div class="row"><input class="field" id="l-code" inputmode="numeric" maxlength="4" placeholder="Oda kodu"><button class="btn ghost" id="l-join">Bağlan</button></div>
+  <p class="err" id="l-err"></p>
+</section>
+
+<section class="app" id="app" hidden>
+  <header class="top">
+    <div><div class="small muted">Oda kodu</div><div class="code" id="t-code">····</div></div>
+    <div><div class="small muted"><span class="dot" id="t-dot"></span> <span id="t-status">Bağlanıyor</span></div><div id="t-count" class="small"></div></div>
+    <span class="sp"></span>
+    <a class="btn acc sm" id="t-screen" target="_blank" rel="noopener">📺 TV ekranını aç</a>
+    <button class="btn ghost sm" id="t-tv">🔳 QR göster</button>
+    <button class="btn ghost sm" id="t-copy">🔗 Bağlantıyı kopyala</button>
+    <button class="btn ghost sm" id="t-out">Çıkış</button>
+  </header>
+  <div class="cols">
+    <section class="col" id="col-players"><div class="colpad"><h3>Oyuncular</h3><div class="pl" id="plist"></div></div></section>
+    <section class="col show" id="col-ctl"><div class="colpad" id="ctl"></div></section>
+    <section class="col chat" id="col-chat">
+      <div class="chat-tabs" id="c-tabs"></div>
+      <div class="msgs" id="c-msgs"></div>
+      <form class="chat-form" id="c-form" autocomplete="off">
+        <input class="field" id="c-in" maxlength="300" placeholder="Moderatör olarak yaz…">
+        <button class="btn" aria-label="Gönder">➤</button>
+      </form>
+    </section>
+  </div>
+  <nav class="mtabs" id="mtabs">
+    <button data-col="col-players">👥 Oyuncular</button>
+    <button data-col="col-ctl" class="on">🎛️ Yönetim</button>
+    <button data-col="col-chat">💬 Sohbet</button>
+  </nav>
+</section>
+
+<div class="tv" id="tv" hidden>
+  <button class="btn ghost sm x" id="tv-x">Kapat ✕</button>
+  <img class="logo" src="../assets/logo.png" alt="Camino">
+  <h1 id="tv-title">Oyuna katıl!</h1>
+  <div class="wrap">
+    <div class="qr" id="tv-qr"></div>
+    <div><div class="small muted" style="letter-spacing:.2em">ODA KODU</div><div class="tcode" id="tv-code"></div><div class="url" id="tv-url"></div></div>
+  </div>
+  <div class="ppl" id="tv-ppl"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="ortak.js"></script>
+<script>
+(function(){
+'use strict';
+const {ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, fmtTime, chatLine} = CE;
+
+/* ---------- Giriş ---------- */
+const keyIn = $('#l-key'), remIn = $('#l-rem');
+keyIn.value = localStorage.getItem('ce-modkey') || sessionStorage.getItem('ce-modkey') || '';
+remIn.checked = !!localStorage.getItem('ce-modkey');
+$('#l-code').value = localStorage.getItem('ce-modroom') || '';
+let net = null, S = null, code = null, mode = null, tries = 0;
+const randCode = () => String(1000 + Math.floor(Math.random() * 9000));
+
+function login(create){
+  const key = keyIn.value.trim();
+  if(!key) return $('#l-err').textContent = 'Şifreyi gir.';
+  if(remIn.checked) localStorage.setItem('ce-modkey', key); else { localStorage.removeItem('ce-modkey'); sessionStorage.setItem('ce-modkey', key); }
+  const c = create ? randCode() : $('#l-code').value.replace(/\D/g, '');
+  if(c.length !== 4) return $('#l-err').textContent = 'Oda kodu 4 haneli olmalı.';
+  $('#l-err').textContent = 'Bağlanıyor…';
+  open(c, create);
+}
+function open(c, create){
+  if(net) net.close();
+  code = c; mode = create ? 'create' : 'join';
+  net = connect(c, onMsg, onStatus);
+  net.hello(() => ({t: 'hello', mod: keyIn.value.trim(), create: mode === 'create', fresh: mode === 'create'}));
+}
+$('#l-new').onclick = () => { tries = 0; login(true); };
+$('#l-join').onclick = () => login(false);
+keyIn.addEventListener('keydown', e => { if(e.key === 'Enter') login(!$('#l-code').value); });
+$('#t-out').onclick = () => { if(!confirm('Moderatör ekranından çıkılsın mı? Oda açık kalır; aynı kodla geri dönebilirsin.')) return; net.close(); net = null; S = null; $('#app').hidden = true; $('#login').hidden = false; $('#l-err').textContent = ''; };
+
+function onStatus(st){
+  $('#t-dot').classList.toggle('on', st === 'open');
+  $('#t-status').textContent = st === 'open' ? 'Bağlı' : 'Yeniden bağlanıyor…';
+}
+let chatMsgs = [], curCh = 'all', unread = {};
+function onMsg(m){
+  if(m.t === 'auth'){
+    if(!m.ok){ net.close(); net = null; $('#l-err').textContent = m.text; return; }
+    mode = 'join';   // bundan sonraki yeniden bağlanmalar aynı odaya
+    localStorage.setItem('ce-modroom', code);
+    $('#login').hidden = true; $('#app').hidden = false; $('#t-code').textContent = code; $('#t-screen').href = screenUrl();
+    if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+  }
+  else if(m.t === 'busy'){ if(++tries > 8) return $('#l-err').textContent = 'Boş oda bulunamadı, tekrar dene.'; open(randCode(), true); }
+  else if(m.t === 'noroom'){ if(net) net.close(); net = null; $('#app').hidden = true; $('#login').hidden = false; $('#l-err').textContent = 'Bu kodla açık oda yok (12 saat kullanılmayan odalar kapanır). Yeni oda aç.'; }
+  else if(m.t === 'err') toast(m.text, 'err');
+  else if(m.t === 'chat'){
+    if(m.reset) chatMsgs = [];
+    const seen = new Set(chatMsgs.map(x => x.id));
+    for(const x of m.msgs){ if(seen.has(x.id)) continue; chatMsgs.push(x); if(!m.reset && x.ch !== curCh && !x.sys) unread[x.ch] = (unread[x.ch] || 0) + 1; }
+    if(chatMsgs.length > 400) chatMsgs = chatMsgs.slice(-400);
+    drawChat();
+  }
+  else if(m.t === 'state'){ S = m.s; render(); }
+}
+const send = o => { if(!net || !net.send(o)) toast('Bağlantı yok.', 'err'); };
+const M = (cmd, extra) => send(Object.assign({t: 'mod', cmd}, extra || {}));
+
+/* ---------- Sekmeler (tablet/telefon) ---------- */
+$('#mtabs').onclick = e => { const b = e.target.closest('[data-col]'); if(!b) return;
+  $$('.col').forEach(c => c.classList.toggle('show', c.id === b.dataset.col));
+  $$('#mtabs button').forEach(x => x.classList.toggle('on', x === b)); };
+
+/* ---------- Katılım bağlantısı, QR, TV ekranı ---------- */
+const joinUrl = () => new URL('oyna.html?oda=' + code, location.href).href;
+const screenUrl = () => new URL('ekran.html?oda=' + code, location.href).href;
+$('#t-copy').onclick = () => { navigator.clipboard.writeText(joinUrl()).then(() => toast('Katılım bağlantısı kopyalandı.')); };
+let qrFor = null;
+$('#t-tv').onclick = () => { $('#tv').hidden = false; drawTv(); };
+$('#tv-x').onclick = () => $('#tv').hidden = true;
+function drawTv(){
+  if($('#tv').hidden || !S) return;
+  if(qrFor !== code){
+    $('#tv-qr').innerHTML = '';
+    new QRCode($('#tv-qr'), {text: joinUrl(), width: 260, height: 260, colorDark: '#111', colorLight: '#fff', correctLevel: QRCode.CorrectLevel.M});
+    qrFor = code;
+  }
+  $('#tv-code').textContent = code;
+  $('#tv-url').textContent = joinUrl().replace(/^https?:\/\//, '').replace(/\?.*/, '') + '  →  kodu gir';
+  $('#tv-title').textContent = S.game ? GAMES[S.game].ico + ' ' + GAMES[S.game].n + ' · Oyuna katıl!' : 'Oyuna katıl!';
+  $('#tv-ppl').innerHTML = S.players.map(p => '<div>' + avatar(p) + '<span>' + esc(p.n) + '</span></div>').join('');
+}
+
+/* ---------- Oyuncular ---------- */
+const P = id => S.players.find(p => p.id === id);
+const pn = id => { const p = P(id); return p ? esc(p.n) : '?'; };
+const rchip = r => { const R = ROLES[r]; return R ? '<span class="rchip" style="color:' + R.c + ';border-color:' + R.c + '">' + R.ico + ' ' + R.n + '</span>' : ''; };
+function drawPlayers(){
+  const on = S.players.filter(p => p.on).length;
+  $('#t-count').textContent = S.players.length + ' oyuncu · ' + on + ' çevrimiçi';
+  const list = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.num - b.num);
+  $('#plist').innerHTML = list.map(p => {
+    let extra = '';
+    if(S.vk && p.trueRole) extra = rchip(p.trueRole);
+    if(S.kos && p.mole) extra = '<span class="rchip" style="color:#d9a441;border-color:#d9a441">🕳️ köstebek</span>';
+    const inGame = S.phase !== 'lobby' && !p.spect;
+    return '<div class="pr' + (p.alive || p.spect ? '' : ' dead') + '">' + avatar(p) +
+      '<div class="nm"><b>' + esc(p.n) + ' <span class="faint">#' + p.num + '</span></b><small><span class="dot' + (p.on ? ' on' : '') + '"></span> ' + (p.spect ? 'izleyici' : p.alive ? 'oyunda' : 'öldü/elendi') + extra + '</small></div>' +
+      '<div class="acts">' + (inGame ? (p.alive ? '<button title="Oyundan çıkar (öldür)" data-kill="' + p.id + '">☠</button>' : '<button title="Geri getir" data-revive="' + p.id + '">↺</button>') : '') +
+      '<button title="Odadan at" data-kick="' + p.id + '">✕</button></div></div>';
+  }).join('') || '<p class="muted small">Henüz kimse yok. "📺 Katılım ekranı"nı açıp QR kodu göster.</p>';
+}
+$('#plist').onclick = e => {
+  let b;
+  if((b = e.target.closest('[data-kick]'))){ if(confirm(pn(b.dataset.kick) + ' odadan atılsın mı?')) M('kick', {id: b.dataset.kick}); }
+  else if((b = e.target.closest('[data-kill]'))){ const rev = S.vk ? confirm(pn(b.dataset.kill) + ' oyundan çıkarılıyor. Rolü herkese açıklansın mı? (İptal = gizli kalsın)') : false; M('kill', {id: b.dataset.kill, reveal: rev}); }
+  else if((b = e.target.closest('[data-revive]'))) M('revive', {id: b.dataset.revive});
+};
+
+/* ---------- Kontrol paneli ---------- */
+const SPECIAL = ['vampir', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz'];
+const suggest = CE.suggest;
+let lastCtl = '';
+function render(){
+  drawPlayers(); drawChat(); drawTv();
+  const g = S.game ? GAMES[S.game] : null;
+  document.documentElement.style.setProperty('--acc', g ? g.c : '#c2273b');
+  const keep = {}, act = document.activeElement;
+  $$('#ctl input, #ctl select').forEach(i => { if(i.id) keep[i.id] = i.value; });
+  const h = S.phase === 'lobby' ? lobbyCtl() : gameCtl();
+  if(h !== lastCtl){
+    $('#ctl').innerHTML = h; lastCtl = h;
+    for(const [id, v] of Object.entries(keep)){ const el = document.getElementById(id); if(el && el.dataset.keep !== 'no') el.value = v; }
+    if(act && act.id && document.getElementById(act.id)) document.getElementById(act.id).focus();
+  }
+  tick();
+}
+
+function lobbyCtl(){
+  const n = S.players.length, st = S.settings;
+  let h = '<div class="phase-head"><h2>Lobi</h2><span class="pill">' + n + ' oyuncu hazır</span></div>';
+  h += '<div class="games">' + Object.entries(GAMES).map(([k, g]) => '<button class="gcard' + (S.game === k ? ' on' : '') + '" style="--gc:' + g.c + '" data-game="' + k + '"><div class="e">' + g.ico + '</div><b>' + g.n + '</b></button>').join('') + '</div>';
+  if(S.game === 'vk'){
+    const r = st.vk.roles || {}, sum = SPECIAL.reduce((a, k) => a + (r[k] || 0), 0), koy = n - sum;
+    h += '<div class="set box"><h4>Roller (' + n + ' oyuncu)</h4><div class="steps">' + SPECIAL.map(k => '<div class="step"><span class="ri">' + ROLES[k].ico + '</span><span class="rn">' + ROLES[k].n + '</span><button data-rm="' + k + '">−</button><b>' + (r[k] || 0) + '</b><button data-rp="' + k + '">+</button></div>').join('') +
+      '<div class="step"><span class="ri">🌾</span><span class="rn">Köylü (kalanlar)</span><b style="width:auto;padding:0 8px" class="' + (koy < 0 ? 'warn-txt' : '') + '">' + koy + '</b></div></div>' +
+      '<div class="ctl"><button class="btn ghost sm" id="sug">✨ ' + n + ' kişi için önerilen dağılım</button></div>' +
+      (koy < 0 ? '<p class="note warn-txt">Seçilen rol sayısı oyuncu sayısından fazla.</p>' : '') +
+      '<p class="small muted" style="margin-top:8px">Kural: vampir sayısı ≈ oyuncu sayısı ÷ 4. Vampirler + tarafsızlar, köylülerin yarısını geçmesin.</p></div>';
+  }
+  if(S.game === 'kos'){
+    const k = st.kos;
+    h += '<div class="set box"><h4>Köstebek ayarları</h4><div class="inline">' +
+      '<label>Köstebek sayısı <select class="field" id="k-moles" style="width:90px;min-height:40px;display:inline-block">' + [1, 2, 3].map(x => '<option' + (k.moles === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+      '<label>Mod <select class="field" id="k-mode" style="min-height:40px;display:inline-block;width:auto"><option value="bilmez"' + (k.mode === 'bilmez' ? ' selected' : '') + '>Klasik: köstebek kelimeyi bilmez</option><option value="gizli"' + (k.mode === 'gizli' ? ' selected' : '') + '>Gizli: köstebeğe benzer kelime gider</option></select></label>' +
+      '<label>Kategori <select class="field" id="k-cat" style="min-height:40px;display:inline-block;width:auto"><option value="">Karışık</option>' + (S.kosCats || []).map(c => '<option' + (k.cat === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label></div>' +
+      '<p class="small muted" style="margin-top:8px">Öneri: 3–8 kişiye 1, 9–14 kişiye 2, 15+ kişiye 3 köstebek.</p></div>';
+  }
+  if(S.game === 'quiz'){
+    const q = st.quiz;
+    h += '<div class="set box"><h4>Yarışma ayarları</h4><div class="inline">' +
+      '<label>Soru sayısı <select class="field" id="q-count" style="width:100px;min-height:40px;display:inline-block">' + [5, 10, 15, 20, 25].map(x => '<option' + (q.count === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+      '<label>Süre (sn) <select class="field" id="q-secs" style="width:100px;min-height:40px;display:inline-block">' + [10, 15, 20, 30, 45].map(x => '<option' + (q.secs === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div>' +
+      '<p class="small muted" style="margin-top:8px">Sorular hazır bankadan rastgele gelir; oyun sırasında kendi sorunu da ekleyebilirsin.</p></div>';
+  }
+  h += '<div class="ctl" style="margin-top:18px"><button class="btn acc" id="go"' + (!S.game ? ' disabled' : '') + '>▶ Oyunu başlat</button></div>';
+  h += commonTools(true);
+  return h;
+}
+
+function tvTools(){
+  const sc = (S.tv && S.tv.scene) || 'auto';
+  const B = (k, t) => '<button class="btn sm ' + (sc === k ? 'acc' : 'ghost') + '" data-tv="' + k + '">' + t + '</button>';
+  return '<div class="box"><h4>📺 TV ekranı sahnesi</h4><div class="ctl" style="margin-top:0">' + B('auto', '▶ Oyunu göster (otomatik)') + B('join', '🔳 Katılım / QR') + B('intro', '📖 Kurallar') + B('board', '🏅 Sıralama / oyuncular') + B('break', '🍻 Mola') + '</div>' +
+    '<form class="inline" id="tvmsg-form" style="margin-top:10px"><input class="field" id="tvmsg-in" data-keep="no" maxlength="140" placeholder="TV\'de büyük yazı göster…"><button class="btn sm">🖥️ Ekrana yaz</button></form>' +
+    '<p class="small muted" style="margin-top:8px">TV linki: <a href="' + esc(screenUrl()) + '" target="_blank" rel="noopener">' + esc(screenUrl().replace(/^https?:\/\//, '')) + '</a> · Ölüm, asılma ve kazanan duyuruları TV\'de kendiliğinden çıkar. "📢 Duyur" ile yazdığın duyuru TV\'de büyük görünür.</p></div>';
+}
+function commonTools(lobby){
+  let h = tvTools() + '<div class="box"><h4>Araçlar</h4><div class="ctl">';
+  if(!lobby) h += S.paused ? '<button class="btn ok sm" data-c="resume">▶ Devam ettir</button>' : '<button class="btn warn sm" data-c="pause">⏸ Beklet</button>';
+  h += S.chatLock ? '<button class="btn ghost sm" data-c="chatOn">💬 Sohbeti aç</button>' : '<button class="btn ghost sm" data-c="chatOff">🔇 Sohbeti kapat</button>';
+  h += '</div><div class="ctl"><span class="small muted" style="align-self:center">Süre:</span>' + [1, 2, 3, 5].map(m => '<button class="btn ghost sm" data-timer="' + m * 60 + '">' + m + ' dk</button>').join('') + '<button class="btn ghost sm" data-timer="0">Durdur</button><span class="timer-txt" id="ctl-t"></span></div>' +
+    '<form class="inline" id="ann-form" style="margin-top:10px"><input class="field" id="ann-in" data-keep="no" maxlength="200" placeholder="Herkese duyuru…"><button class="btn sm">📢 Duyur</button></form>';
+  if(!lobby) h += '<div class="ctl" style="margin-top:12px"><button class="btn ghost sm" data-c="end">🏁 Oyunu bitir</button><button class="btn ghost sm" data-c="lobby">↩ Lobiye dön</button></div>';
+  h += '</div>';
+  if(S.log && S.log.length) h += '<div class="box"><h4>Moderatör günlüğü</h4><div class="log">' + S.log.slice().reverse().map(l => '<div>' + CE.timeHM(l.ts) + ' · ' + esc(l.text) + '</div>').join('') + '</div></div>';
+  return h;
+}
+
+function gameCtl(){
+  const g = GAMES[S.game];
+  let h = '<div class="phase-head"><h2>' + g.ico + ' ' + (PHASES[S.phase] || S.phase) + (S.vk && ['night', 'day', 'vote', 'dusk'].includes(S.phase) ? ' ' + S.vk.night : '') + '</h2>' + (S.paused ? '<span class="pill warn-txt">⏸ Bekletiliyor</span>' : '') + '</div>';
+  if(S.game === 'vk') h += vkCtl();
+  if(S.game === 'kos') h += kosCtl();
+  if(S.game === 'quiz') h += quizCtl();
+  return h + commonTools(false);
+}
+
+function vkCtl(){
+  const v = S.vk; let h = '<div class="ctl">';
+  if(S.phase === 'night') h += '<button class="btn acc" data-c="morning">☀️ Sabahı getir</button>';
+  if(S.phase === 'day') h += '<button class="btn acc" data-c="vote">🗳️ Oylamayı aç</button><button class="btn ghost" data-c="night">🌙 Oylamasız geceye geç</button>';
+  if(S.phase === 'vote') h += '<button class="btn acc" data-c="endVote">⚖️ Oylamayı bitir</button><button class="btn ghost" data-c="discuss">🗣️ Tartışmaya dön</button>';
+  if(S.phase === 'dusk') h += '<button class="btn acc" data-c="night">🌙 Geceye geç</button><button class="btn ghost" data-c="discuss">🗣️ Tartışmayı sürdür</button>';
+  if(S.phase === 'end') h += '<button class="btn acc" data-c="lobby">↩ Lobiye dön</button>';
+  h += '</div>';
+  if(S.phase === 'night'){
+    if(v.waiting && v.waiting.length) h += '<p class="note">⏳ Seçim bekleniyor: ' + v.waiting.map(id => pn(id) + ' (' + ROLES[v.roles[id]].n + ')').join(', ') + '</p>';
+    else h += '<p class="note" style="color:var(--ok)">✓ Herkes gece seçimini yaptı.</p>';
+    h += '<div class="box"><h4>Gece seçimleri</h4><table class="t">';
+    Object.entries(v.vampVotes || {}).forEach(([a, b]) => h += '<tr><td>' + rchip('vampir') + '</td><td>' + pn(a) + '</td><td>→ ' + pn(b) + '</td></tr>');
+    Object.entries(v.acts || {}).forEach(([a, b]) => h += '<tr><td>' + rchip(v.roles[a]) + '</td><td>' + pn(a) + '</td><td>→ ' + pn(b) + '</td></tr>');
+    h += '</table>' + (!Object.keys(v.acts || {}).length && !Object.keys(v.vampVotes || {}).length ? '<p class="small muted">Henüz seçim yok.</p>' : '') + '</div>';
+    const pv = v.preview;
+    if(pv) h += '<div class="box"><h4>Sabah olursa…</h4>' + (pv.deaths.length ? pv.deaths.map(d => '<div class="note">💀 ' + pn(d.id) + ' ölecek (' + esc(d.why) + ')' + (d.hidden ? ' · rolü gizli kalacak' : '') + '</div>').join('') : '<div class="note">Kimse ölmeyecek.</div>') + pv.notes.map(n => '<div class="note">' + esc(n) + '</div>').join('') + '</div>';
+  }
+  if(S.phase === 'vote' && v.tally){
+    const t = v.tally;
+    h += '<div class="box"><h4>Oy durumu (Muhtar oyu 2 sayılır)</h4><table class="t">' + Object.entries(t.cnt).sort((a, b) => b[1] - a[1]).map(([id, c]) => '<tr><td>' + pn(id) + '</td><td>' + c + ' oy</td></tr>').join('') + '</table>' +
+      '<p class="note">' + (t.lynch ? 'Şu an asılacak: <b>' + pn(t.lynch) + '</b>' + (t.by ? ' (Muhtar eşitliği bozdu)' : '') : t.tie ? 'Eşitlik var: ' + t.tie.map(pn).join(', ') + ' → kimse asılmaz' : 'Henüz oy yok') + '</p>' +
+      '<div class="votes-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + Object.entries(v.votes || {}).map(([a, b]) => '<span class="pill">' + pn(a) + ' → ' + (b === 'pas' ? 'pas' : pn(b)) + '</span>').join('') + '</div>' +
+      '<p class="small muted" style="margin-top:8px">Oy vermeyenler: ' + (S.players.filter(p => p.alive && !p.spect && !(v.votes || {})[p.id]).map(p => esc(p.n)).join(', ') || '—') + '</p></div>';
+  }
+  const cnt = v.counts || {};
+  h += '<div class="box"><h4>Oyundaki roller</h4><div style="display:flex;flex-wrap:wrap;gap:6px">' + Object.entries(cnt).map(([r, c]) => rchip(r) + (c > 1 ? ' ×' + c : '')).join(' ') + '</div>' +
+    '<p class="small muted" style="margin-top:8px">Yaşayan: ' + S.players.filter(p => p.alive && !p.spect).length + ' · Vampir: ' + S.players.filter(p => p.alive && p.trueRole === 'vampir').length + '</p></div>';
+  if(v.history && v.history.length) h += '<div class="box"><h4>Geceler</h4>' + v.history.map(x => '<div class="note"><b>Gece ' + x.night + ':</b> ' + (x.deaths.map(pn).join(', ') || 'ölen yok') + (x.notes.length ? ' · ' + x.notes.map(esc).join(' ') : '') + '</div>').join('') + '</div>';
+  return h;
+}
+
+function kosCtl(){
+  const k = S.kos; let h = '<div class="box" style="margin-top:0"><h4>Gizli bilgi (yalnız sen görürsün)</h4><p>Kategori: <b>' + esc(k.cat) + '</b> · Kelime: <b style="font-family:var(--serif);font-size:22px">' + esc(k.word) + '</b>' + (k.mode === 'gizli' ? ' · Köstebeğin kelimesi: <b>' + esc(k.alt) + '</b>' : '') + '</p><p>Köstebek: ' + (k.moles || []).map(pn).join(', ') + '</p></div><div class="ctl">';
+  if(S.phase === 'clue') h += '<button class="btn acc" data-c="showClues">👀 İpuçlarını aç (' + k.cluesIn.length + ' geldi)</button><button class="btn ghost" data-c="vote">🗳️ Doğrudan oylama</button>';
+  if(S.phase === 'discuss') h += '<button class="btn acc" data-c="vote">🗳️ Oylamayı aç</button><button class="btn ghost" data-c="nextRound">🔁 Yeni ipucu turu</button>';
+  if(S.phase === 'vote') h += '<button class="btn acc" data-c="endVote">⚖️ Oylamayı bitir</button>';
+  if(S.phase === 'result') h += '<button class="btn acc" data-c="nextRound">🔁 Yeni tur</button>' + (k.guess && !k.guess.ok ? '<button class="btn ghost" data-judge="1">✓ Tahmini doğru say</button>' : '');
+  if(S.phase === 'end') h += '<button class="btn acc" data-c="lobby">↩ Lobiye dön</button><button class="btn ghost" data-again="kos">🔁 Aynı ayarlarla yeni kelime</button>';
+  h += '</div>';
+  if(S.phase === 'guess') h += '<p class="note">⏳ ' + pn(k.result.out) + ' kelimeyi tahmin ediyor…</p>';
+  const clues = k.allClues || {};
+  if(Object.keys(clues).length) h += '<div class="box"><h4>Tur ' + k.round + ' ipuçları</h4><table class="t">' + Object.entries(clues).map(([id, c]) => '<tr><td>' + pn(id) + ((k.moles || []).includes(id) ? ' 🕳️' : '') + '</td><td><b>' + esc(c) + '</b></td></tr>').join('') + '</table></div>';
+  if(k.votes && Object.keys(k.votes).length){
+    const cnt = {}; Object.values(k.votes).forEach(t => cnt[t] = (cnt[t] || 0) + 1);
+    h += '<div class="box"><h4>Oylar</h4><table class="t">' + Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([id, c]) => '<tr><td>' + (id === 'pas' ? 'pas' : pn(id)) + '</td><td>' + c + ' oy</td></tr>').join('') + '</table></div>';
+  }
+  return h;
+}
+
+function quizCtl(){
+  const z = S.quiz; let h = '<div class="ctl">';
+  if(S.phase === 'ready' || S.phase === 'reveal') h += '<button class="btn acc" data-c="next">' + (z.qi + 1 >= z.total ? '🏆 Sonuçları göster' : '➡ ' + (z.qi < 0 ? 'İlk soru' : 'Sonraki soru')) + '</button>';
+  if(S.phase === 'question') h += '<button class="btn acc" data-c="reveal">⏹ Süreyi bitir, cevabı göster</button>';
+  if(S.phase === 'end') h += '<button class="btn acc" data-c="lobby">↩ Lobiye dön</button><button class="btn ghost" data-again="quiz">🔁 Yeni yarışma</button>';
+  h += '</div>';
+  if(z.q){
+    h += '<div class="box"><h4>Soru ' + (z.qi + 1) + ' / ' + z.total + ' · ' + z.answered + ' cevap</h4><p style="font-family:var(--serif);font-size:20px">' + esc(z.q.q) + '</p><div class="qopts">' + z.q.o.map((o, i) => '<div class="' + (i === z.c ? 'c' : '') + '">' + ['▲', '◆', '●', '■'][i] + ' ' + esc(o) + (z.dist ? ' · <b>' + z.dist[i] + '</b>' : '') + '</div>').join('') + '</div></div>';
+  }
+  if(S.phase === 'ready' || S.phase === 'reveal'){
+    h += '<div class="box"><h4>Kendi sorunu ekle (sıradaki soru olur)</h4><input class="field" id="cq-q" maxlength="160" placeholder="Soru">' +
+      '<div class="qopts">' + [0, 1, 2, 3].map(i => '<input class="field" id="cq-o' + i + '" maxlength="60" placeholder="' + ['▲', '◆', '●', '■'][i] + ' Şık ' + (i + 1) + '">').join('') + '</div>' +
+      '<div class="inline" style="margin-top:8px"><label class="small">Doğru şık <select class="field" id="cq-c" style="width:110px;min-height:40px;display:inline-block">' + [0, 1, 2, 3].map(i => '<option value="' + i + '">' + ['▲', '◆', '●', '■'][i] + ' ' + (i + 1) + '</option>').join('') + '</select></label><button class="btn sm" id="cq-go">Soruyu sor</button></div></div>';
+  }
+  if(z.board && z.board.length) h += '<div class="box"><h4>Sıralama</h4><table class="t">' + z.board.map((b, i) => '<tr><td>' + (i + 1) + '.</td><td>' + pn(b.id) + '</td><td style="text-align:right"><b>' + b.s + '</b></td></tr>').join('') + '</table></div>';
+  return h;
+}
+
+/* ---------- Kontrol tıklamaları ---------- */
+$('#ctl').addEventListener('click', e => {
+  let b;
+  if((b = e.target.closest('[data-game]'))) M('setGame', {game: b.dataset.game});
+  else if((b = e.target.closest('[data-rp]')) || (b = e.target.closest('[data-rm]'))){
+    const k = b.dataset.rp || b.dataset.rm, r = Object.assign({}, S.settings.vk.roles || {});
+    r[k] = Math.max(0, (r[k] || 0) + (b.dataset.rp ? 1 : -1));
+    M('settings', {vk: {roles: r}});
+  }
+  else if(e.target.closest('#sug')) M('settings', {vk: {roles: suggest(S.players.length)}});
+  else if(e.target.closest('#go')){ saveSelects(); setTimeout(() => M('start'), 60); }
+  else if((b = e.target.closest('[data-timer]'))) M('timer', {secs: +b.dataset.timer});
+  else if((b = e.target.closest('[data-tv]'))) M('tv', {scene: b.dataset.tv});
+  else if((b = e.target.closest('[data-judge]'))){ if(confirm('Köstebeğin tahmini doğru sayılsın mı? Köstebek kazanır.')) M('guessJudge', {ok: true}); }
+  else if((b = e.target.closest('[data-again]'))){ M('lobby'); M('setGame', {game: b.dataset.again}); M('start'); }
+  else if(e.target.closest('#cq-go')){
+    M('custom', {q: $('#cq-q').value, o: [0, 1, 2, 3].map(i => $('#cq-o' + i).value), c: +$('#cq-c').value});
+    ['#cq-q', '#cq-o0', '#cq-o1', '#cq-o2', '#cq-o3'].forEach(s => $(s).value = '');
+  }
+  else if((b = e.target.closest('[data-c]'))){
+    const c = b.dataset.c;
+    if(c === 'chatOn') return M('chatLock', {on: false});
+    if(c === 'chatOff') return M('chatLock', {on: true});
+    if(c === 'end' && !confirm('Oyun şimdi bitirilsin mi? Herkesin rolü açıklanır.')) return;
+    if(c === 'lobby' && S.phase !== 'end' && !confirm('Oyun yarıda bırakılıp lobiye dönülsün mü?')) return;
+    if(c === 'endVote' && S.vk && S.vk.tally && S.vk.tally.lynch && !confirm(pn(S.vk.tally.lynch) + ' asılacak. Onaylıyor musun?')) return;
+    M(c);
+  }
+});
+$('#ctl').addEventListener('change', e => { if(['k-moles', 'k-mode', 'k-cat', 'q-count', 'q-secs'].includes(e.target.id)) saveSelects(); });
+function saveSelects(){
+  if(S.game === 'kos' && $('#k-moles')) M('settings', {kos: {moles: +$('#k-moles').value, mode: $('#k-mode').value, cat: $('#k-cat').value}});
+  if(S.game === 'quiz' && $('#q-count')) M('settings', {quiz: {count: +$('#q-count').value, secs: +$('#q-secs').value}});
+}
+$('#ctl').addEventListener('submit', e => {
+  e.preventDefault();
+  if(e.target.id === 'tvmsg-form'){ const t = $('#tvmsg-in').value.trim(); if(t){ M('tv', {scene: 'message', text: t}); $('#tvmsg-in').value = ''; } }
+  if(e.target.id === 'ann-form'){ const t = $('#ann-in').value.trim(); if(t){ M('announce', {text: t}); $('#ann-in').value = ''; } }
+});
+
+/* ---------- Sohbet ---------- */
+function drawChat(){
+  if(!S) return;
+  const read = S.chat.read.filter(ch => ch === 'all' || (ch === 'vamp' && S.vk) || (ch === 'dead' && S.vk));
+  if(!read.includes(curCh)) curCh = 'all';
+  unread[curCh] = 0;
+  $('#c-tabs').innerHTML = read.map(ch => '<button data-ch="' + ch + '" class="' + (ch === curCh ? 'on' : '') + '">' + CH_NAMES[ch] + (unread[ch] ? '<span class="badge">' + unread[ch] + '</span>' : '') + '</button>').join('');
+  const box = $('#c-msgs'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = chatMsgs.filter(x => x.ch === curCh).map(x => chatLine(x, null)).join('') || '<div class="msg sys"><span>Henüz mesaj yok.</span></div>';
+  if(atBottom) box.scrollTop = box.scrollHeight;
+}
+$('#c-tabs').onclick = e => { const b = e.target.closest('[data-ch]'); if(b){ curCh = b.dataset.ch; drawChat(); $('#c-msgs').scrollTop = 1e9; } };
+$('#c-form').onsubmit = e => { e.preventDefault(); const t = $('#c-in').value.trim(); if(t){ send({t: 'chat', ch: curCh, text: t}); $('#c-in').value = ''; } };
+
+/* ---------- Süre ---------- */
+let beeped = null;
+function tick(){
+  if(!S || !net) return;
+  const t = S.timer, el = $('#ctl-t');
+  if(!el) return;
+  if(!t){ el.textContent = ''; return; }
+  const left = t.end ? t.end - net.now() : (t.left || 0);
+  el.textContent = '⏱ ' + fmtTime(left) + (S.paused ? ' (durdu)' : '');
+  if(left <= 0 && t.end && beeped !== t.end){ beeped = t.end; beep(880, .3); setTimeout(() => beep(660, .4), 300); toast('⏰ Süre doldu!'); }
+}
+setInterval(tick, 250);
+
+// Kayıtlı oda varsa ve şifre hatırlanıyorsa otomatik bağlan
+if(keyIn.value && $('#l-code').value && localStorage.getItem('ce-modkey')) login(false);
+})();
+</script>
+</body>
+</html>

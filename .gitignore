@@ -1,1 +1,27 @@
 /guncel.html
+node_modules/
+.wrangler/
+.dev.vars
+.claude/
+# Video çalışma dosyaları (siteye yüklenmez)
+/camino_logo.png
+/chars/
+/duzenlenmis-fotograflar/
+/kaliteli-duzenleme/
+/sefin-en-iyi-kareleri/
+/story-tasarimlari/
+/ornek/
+/preview/
+/preview_fx/
+/preview_story/
+/fx.py
+/make_story*.py
+/make_video*.py
+/karakterler_yeni.png
+/*.mp4
+/*.log
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

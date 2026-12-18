@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=4">
+<link rel="stylesheet" href="ortak.css?v=5">
 <style>
 /* ---------- Katılma ekranı ---------- */
 .join{max-width:520px;margin:0 auto;padding:calc(24px + var(--safe-t)) 20px calc(40px + var(--safe-b))}
@@ -222,7 +222,7 @@
 
 <div class="pause-veil" id="veil" hidden><div><div class="big">⏸</div><h2>Oyun bekletiliyor</h2><p>Moderatör oyunu kısa bir süre durdurdu.</p></div></div>
 
-<script src="ortak.js?v=4"></script>
+<script src="ortak.js?v=5"></script>
 <script>
 (function(){
 'use strict';
@@ -296,6 +296,7 @@ function onMsg(m){
   }
   else if(m.t === 'need'){ localStorage.removeItem(tokKey(code)); backToJoin(pendingHello ? '' : 'Bu odaya yeniden katılman gerekiyor.'); }
   else if(m.t === 'noroom'){ localStorage.removeItem(tokKey(code)); backToJoin('Bu kodla açık bir oda yok. Kodu moderatöre sor.'); }
+  else if(m.t === 'closed'){ localStorage.removeItem(tokKey(code)); backToJoin('🔒 Oda kapandı. ' + (m.text || '')); }
   else if(m.t === 'kicked'){ localStorage.removeItem(tokKey(code)); backToJoin('Moderatör seni odadan çıkardı.'); }
   else if(m.t === 'err'){ toast(m.text, 'err'); }
   else if(m.t === 'chat'){

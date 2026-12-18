@@ -10,6 +10,14 @@ ALLOWED_ORIGINS = "https://lacaminosocialmedia.github.io,http://localhost:8080,h
 name = "ROOMS"
 class_name = "Room"
 
+[[durable_objects.bindings]]
+name = "REG"
+class_name = "Registry"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Registry"]

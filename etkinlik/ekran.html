@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=4">
+<link rel="stylesheet" href="ortak.css?v=5">
 <style>
 html,body{height:100%;overflow:hidden;background:#000}
 body{user-select:none;-webkit-user-select:none}
@@ -347,7 +347,7 @@ body:not(.idle) .corner{opacity:1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=4"></script>
+<script src="ortak.js?v=5"></script>
 <script>
 (function(){
 'use strict';
@@ -401,9 +401,10 @@ function start(){
   net.hello(() => ({t: 'hello', screen: true}));
 }
 function onMsg(m){
-  if(m.t === 'noroom'){ $('#scene').innerHTML = '<div class="center"><div class="bigmsg">Oda ' + esc(code) + ' henüz açık değil</div><p class="muted" style="font-size:34px;margin-top:20px">Moderatör odayı açınca ekran kendiliğinden başlar.</p></div>'; setTimeout(() => net && net.reconnect(), 5000); return; }
+  if(m.t === 'closed'){ closedMsg = m.text || ''; S = null; sceneKey = ''; }
+  if(m.t === 'closed' || m.t === 'noroom'){ $('#scene').innerHTML = '<div class="center"><div class="bigmsg">' + (closedMsg !== null ? '🔒 Oda ' + esc(code) + ' kapandı' : 'Oda ' + esc(code) + ' henüz açık değil') + '</div><p class="muted" style="font-size:34px;margin-top:20px">' + (closedMsg ? esc(closedMsg) + '<br>' : '') + 'Moderatör odayı açınca ekran kendiliğinden başlar.</p></div>'; if(m.t === 'closed') return; setTimeout(() => net && net.reconnect(), 5000); return; }
   if(m.t === 'chat'){ if(m.reset) chat = []; chat.push(...m.msgs.filter(x => !x.sys && x.ch === 'all')); chat = chat.slice(-12); drawFeed(); return; }
-  if(m.t === 'state'){ P0 = S; S = m.s; $('#conn').hidden = true; events(P0, S); render(); }
+  if(m.t === 'state'){ closedMsg = null; P0 = S; S = m.s; $('#conn').hidden = true; events(P0, S); render(); }
 }
 const P = id => S.players.find(p => p.id === id) || {};
 const pname = id => esc(P(id).n || '?');
@@ -415,7 +416,7 @@ function drawFeed(){
 }
 
 /* ---------- Sahne seçimi ---------- */
-let sceneKey = '';
+let sceneKey = '', closedMsg = null;
 function render(){
   const g = S.game ? GAMES[S.game] : null;
   const st = $('#stage');

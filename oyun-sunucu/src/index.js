@@ -12,9 +12,15 @@
 import {DurableObject} from 'cloudflare:workers';
 import * as G from './game.js';
 
-const VERSION = '1.3';
-const ROOM_TTL = 12 * 3600e3;
-const MAX_PLAYERS = 100;        // bir odada en çok oyuncu (yük testi: KURULUM.md)   // 12 saat hareketsiz kalan oda silinir
+const VERSION = '1.4';
+const ROOM_TTL = 30 * 60e3;     // 30 dakika kimse bir şey yapmazsa oda kapanır (test oyuncuları ve TV ekranı sayılmaz)
+const WARN_AT = 25 * 60e3;      // kapanmadan 5 dakika önce odaya uyarı
+const MAX_PLAYERS = 100;        // bir odada en çok oyuncu (yük testi: KURULUM.md)
+const REPORT_EVERY = 60e3;      // oda listesi en çok dakikada bir güncellenir (durum değişince hemen)
+
+const json = (obj, status, origin) => new Response(JSON.stringify(obj), {status: status || 200, headers: {'content-type': 'application/json; charset=utf-8', ...cors(origin)}});
+const cors = origin => origin ? {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Vary': 'Origin'} : {};
+const registry = env => env.REG.get(env.REG.idFromName('odalar'));
 
 export default {
   async fetch(req, env){
@@ -28,6 +34,22 @@ export default {
       const code = (url.searchParams.get('oda') || '').replace(/\D/g, '');
       if(code.length !== 4) return new Response('Oda kodu 4 haneli olmalı', {status: 400});
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
+    }
+    // Moderatör: açık odaları listele / bir odayı kapat (şifre gövdede gelir)
+    if(url.pathname === '/odalar'){
+      if(!okOrigin) return new Response('Bu siteden bağlanılamaz', {status: 403});
+      if(req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors(origin)});
+      if(req.method !== 'POST') return json({ok: false, text: 'POST bekleniyor'}, 405, origin);
+      let b; try{ b = await req.json(); }catch(e){ return json({ok: false, text: 'Geçersiz istek'}, 400, origin); }
+      if(!env.MOD_KEY || !safeEqual(b.key || '', env.MOD_KEY)){ await new Promise(r => setTimeout(r, 800)); return json({ok: false, text: 'Moderatör şifresi yanlış.'}, 401, origin); }
+      if(b.action === 'close'){
+        const code = String(b.code || '').replace(/\D/g, '');
+        if(code.length !== 4) return json({ok: false, text: 'Oda kodu 4 haneli olmalı'}, 400, origin);
+        await env.ROOMS.get(env.ROOMS.idFromName(code)).fetch('https://oda/kapat', {method: 'POST'});
+        return json({ok: true}, 200, origin);
+      }
+      const r = await registry(env).fetch('https://kayit/liste');
+      return json({ok: true, rooms: await r.json(), ttl: ROOM_TTL, now: Date.now()}, 200, origin);
     }
     return new Response('Camino oyun sunucusu çalışıyor. (sürüm ' + VERSION + ')', {headers: {'content-type': 'text/plain; charset=utf-8'}});
   }
@@ -51,6 +73,7 @@ export class Room extends DurableObject {
   }
 
   async fetch(req){
+    if(new URL(req.url).pathname === '/kapat'){ await this.closeRoom('Moderatör odayı kapattı.'); return new Response('ok'); }
     const code = (new URL(req.url).searchParams.get('oda') || '').replace(/\D/g, '');
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
@@ -68,8 +91,8 @@ export class Room extends DurableObject {
   async save(now){
     const g = this.g;
     const msgs = g._newMsgs || []; delete g._newMsgs;
-    g.active = Date.now();
     await this.ctx.storage.put('g', g);
+    this.report();
     await this.schedule();
     // Kalabalıkta (ör. 80 kişi aynı anda cevap verirken) her hamlede herkese ayrı durum göndermek yerine
     // kısa bir pencerede (80 ms) biriken değişiklikleri tek seferde gönder.
@@ -92,7 +115,7 @@ export class Room extends DurableObject {
   flush(){
     if(this.bt){ clearTimeout(this.bt); this.bt = null; }
     const msgs = this.pend || []; this.pend = [];
-    if(this.g) this.broadcast(msgs);
+    if(this.g){ this.broadcast(msgs); this.report(); }
   }
   broadcast(msgs){
     const g = this.g, on = this.online();
@@ -108,19 +131,45 @@ export class Room extends DurableObject {
       if(vis.length) this.send(ws, {t: 'chat', msgs: vis});
     }
   }
+  // Gerçek bir kişi (oyuncu ya da moderatör) bir şey yaptı: hareketsizlik sayacı sıfırlanır
+  touch(){ if(this.g){ this.g.active = Date.now(); this.g.warned = null; } }
+  // Oda listesine bilgi ver (Registry). Sık yazmamak için durum değişmedikçe dakikada bir.
+  report(force){
+    const g = this.g; if(!g) return;
+    const ps = Object.values(g.players).filter(p => !p.kicked);
+    const info = {code: g.code, game: g.game, phase: g.phase, paused: g.paused, players: ps.filter(p => !p.bot).length, bots: ps.filter(p => p.bot).length,
+      online: this.online().size, created: g.created, active: g.active};
+    const sig = [info.game, info.phase, info.players, info.bots, info.online, info.paused].join('|');
+    if(!force && sig === this.lastSig && Date.now() - (this.lastRep || 0) < REPORT_EVERY) return;
+    this.lastSig = sig; this.lastRep = Date.now();
+    this.ctx.waitUntil(registry(this.env).fetch('https://kayit/yaz', {method: 'POST', body: JSON.stringify(info)}).catch(() => {}));
+  }
+  async closeRoom(text){
+    const g = this.g;
+    for(const ws of this.ctx.getWebSockets()){ this.send(ws, {t: 'closed', text}); try{ ws.close(4004, 'oda kapandı'); }catch(e){} }
+    if(this.bt){ clearTimeout(this.bt); this.bt = null; }
+    if(this.botT){ clearTimeout(this.botT); this.botT = null; }
+    this.g = null; this.pend = [];
+    await this.ctx.storage.deleteAll();
+    const code = g ? g.code : null;
+    if(code) await registry(this.env).fetch('https://kayit/sil', {method: 'POST', body: JSON.stringify({code})}).catch(() => {});
+  }
   async schedule(){
     const g = this.g; if(!g) return;
     const dl = G.nextDeadline(g);
-    const t = dl && !g.paused ? Math.min(dl, g.active + ROOM_TTL) : g.active + ROOM_TTL;
+    let t = g.active + (g.warned === g.active ? ROOM_TTL : WARN_AT);
+    if(dl && !g.paused) t = Math.min(dl, t);
     await this.ctx.storage.setAlarm(t);
   }
   async alarm(){
     const g = this.g; if(!g) return;
-    if(Date.now() >= g.active + ROOM_TTL - 1000){
-      for(const ws of this.ctx.getWebSockets()){ try{ ws.close(4004, 'oda kapandı'); }catch(e){} }
-      this.g = null;
-      await this.ctx.storage.deleteAll();
-      return;
+    const idle = Date.now() - g.active;
+    if(idle >= ROOM_TTL - 1000){ await this.closeRoom('30 dakika boyunca hiçbir işlem yapılmadığı için oda kapandı.'); return; }
+    if(idle >= WARN_AT - 1000 && g.warned !== g.active){
+      g.warned = g.active;
+      g.ann = {text: '⏳ 25 dakikadır işlem yok. Oda 5 dakika içinde kapanacak; devam etmek için herhangi bir şey yap (mesaj yazmak da yeter).', kind: 'info', ts: Date.now()};
+      G.sysChat(g, g.ann.text, 'all');
+      await this.save(true); return;
     }
     if(G.quizTick(g)){ await this.save(true); return; }
     await this.schedule();
@@ -153,6 +202,7 @@ export class Room extends DurableObject {
           return this.send(ws, {t: 'busy'});   // bu kod kullanımda, istemci başka kod dener
         }
         a.mod = true; a.pid = null; ws.serializeAttachment(a);
+        this.touch();
         this.send(ws, {t: 'auth', ok: true, code: this.g.code});
         await this.save(true);
         this.history(ws, G.view(this.g, null, true, this.online()));
@@ -178,6 +228,7 @@ export class Room extends DurableObject {
         p = G.join(g, m.name, m.av, m.col);
       }
       a.pid = p.id; a.mod = false; ws.serializeAttachment(a);
+      this.touch();
       this.send(ws, {t: 'welcome', id: p.id, token: p.token, code: g.code});
       await this.save(true);
       this.history(ws, G.view(g, p, false, this.online()));
@@ -191,6 +242,7 @@ export class Room extends DurableObject {
     if(a.pid && (!me || me.kicked)) return this.send(ws, {t: 'kicked'});
     for(const p of Object.values(g.players)) p.online = false;
     for(const id of this.online()) if(g.players[id]) g.players[id].online = true;
+    this.touch();
 
     let e = null;
     if(m.t === 'chat'){
@@ -216,4 +268,19 @@ export class Room extends DurableObject {
     }
   }
   async webSocketError(ws){ try{ ws.close(); }catch(e){} }
+}
+
+/* Açık odaların listesi (tek bir kayıt nesnesi). Odalar durumlarını buraya yazar, kapanınca silinir. */
+export class Registry extends DurableObject {
+  async fetch(req){
+    const path = new URL(req.url).pathname;
+    if(path === '/yaz'){ const i = await req.json(); await this.ctx.storage.put('r:' + i.code, i); return new Response('ok'); }
+    if(path === '/sil'){ const {code} = await req.json(); await this.ctx.storage.delete('r:' + code); return new Response('ok'); }
+    const all = await this.ctx.storage.list({prefix: 'r:'});
+    const out = [], old = [];
+    for(const [k, v] of all){ if(Date.now() - v.active > ROOM_TTL + 10 * 60e3) old.push(k); else out.push(v); }   // kapanışı kaçırılmış kayıtları temizle
+    if(old.length) await this.ctx.storage.delete(old);
+    out.sort((a, b) => b.active - a.active);
+    return new Response(JSON.stringify(out), {headers: {'content-type': 'application/json'}});
+  }
 }

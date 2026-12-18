@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=4">
+<link rel="stylesheet" href="ortak.css?v=5">
 <style>
 .login{max-width:440px;margin:0 auto;padding:calc(40px + var(--safe-t)) 20px 40px}
 .login .logo{display:block;height:46px;margin:0 auto 18px}
@@ -127,6 +127,7 @@ select.field{appearance:none}
   <label class="lbl" for="l-code">ya da açık bir odaya dön</label>
   <div class="row"><input class="field" id="l-code" inputmode="numeric" maxlength="4" placeholder="Oda kodu"><button class="btn ghost" id="l-join">Bağlan</button></div>
   <p class="err" id="l-err"></p>
+  <button class="btn ghost block" id="l-rooms" style="margin-top:14px">🗂 Açık odaları gör / kapat</button>
 </section>
 
 <section class="app" id="app" hidden>
@@ -138,6 +139,7 @@ select.field{appearance:none}
     <button class="btn ghost sm" id="t-score">🏆 Puan tablosu</button>
     <button class="btn ghost sm" id="t-tv">🔳 QR göster</button>
     <button class="btn ghost sm" id="t-copy">🔗 Bağlantıyı kopyala</button>
+    <button class="btn ghost sm" id="t-rooms">🗂 Açık odalar</button>
     <button class="btn ghost sm" id="t-out">Çıkış</button>
   </header>
   <div class="cols">
@@ -160,6 +162,7 @@ select.field{appearance:none}
 </section>
 
 <div class="sb" id="sb" hidden><div class="in" id="sb-in"></div></div>
+<div class="sb" id="rm" hidden><div class="in" id="rm-in"></div></div>
 
 <div class="tv" id="tv" hidden>
   <button class="btn ghost sm x" id="tv-x">Kapat ✕</button>
@@ -173,7 +176,7 @@ select.field{appearance:none}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=4"></script>
+<script src="ortak.js?v=5"></script>
 <script>
 (function(){
 'use strict';
@@ -221,7 +224,8 @@ function onMsg(m){
     if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
   }
   else if(m.t === 'busy'){ if(++tries > 8) return $('#l-err').textContent = 'Boş oda bulunamadı, tekrar dene.'; open(randCode(), true); }
-  else if(m.t === 'noroom'){ if(net) net.close(); net = null; $('#app').hidden = true; $('#login').hidden = false; $('#l-err').textContent = 'Bu kodla açık oda yok (12 saat kullanılmayan odalar kapanır). Yeni oda aç.'; }
+  else if(m.t === 'noroom'){ if(net) net.close(); net = null; $('#app').hidden = true; $('#login').hidden = false; $('#l-err').textContent = 'Bu kodla açık oda yok (30 dakika işlem yapılmayan odalar kapanır). Yeni oda aç.'; }
+  else if(m.t === 'closed'){ if(net) net.close(); net = null; S = null; $('#app').hidden = true; $('#login').hidden = false; $('#l-err').textContent = '🔒 Oda ' + code + ' kapandı: ' + m.text; }
   else if(m.t === 'err') toast(m.text, 'err');
   else if(m.t === 'chat'){
     if(m.reset) chatMsgs = [];
@@ -417,6 +421,52 @@ function csv(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'camino-puanlar-' + new Date().toISOString().slice(0, 10) + '-oda' + code + '.csv'; a.click();
 }
 $('#t-score').onclick = () => { $('#sb').hidden = false; drawScore(); };
+
+/* ---------- Açık odalar ---------- */
+const HTTP = CE.SERVER.replace(/^ws/, 'http');
+async function roomsApi(body){
+  const key = keyIn.value.trim();
+  if(!key) throw new Error('Önce moderatör şifresini gir.');
+  const r = await fetch(HTTP + '/odalar', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({key, ...body})});
+  const d = await r.json().catch(() => ({ok: false, text: 'Sunucu yanıt vermedi.'}));
+  if(!d.ok) throw new Error(d.text || 'Hata');
+  return d;
+}
+const ago = ms => { const m = Math.floor(ms / 60e3); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk önce'; };
+async function drawRooms(){
+  const box = $('#rm-in');
+  box.innerHTML = '<div class="hd"><h2>🗂 Açık odalar</h2><button class="btn ghost sm" id="rm-re">↻ Yenile</button><button class="btn sm" id="rm-x">Kapat ✕</button></div><p class="small muted" style="margin-top:6px">Yükleniyor…</p>';
+  let d; try{ d = await roomsApi({action: 'list'}); }catch(e){ box.querySelector('p').textContent = e.message; return; }
+  const L = d.rooms;
+  let h = '<div class="hd"><h2>🗂 Açık odalar (' + L.length + ')</h2><button class="btn ghost sm" id="rm-re">↻ Yenile</button>' + (L.length > 1 ? '<button class="btn ghost sm warn-txt" id="rm-all">Hepsini kapat</button>' : '') + '<button class="btn sm" id="rm-x">Kapat ✕</button></div>' +
+    '<p class="small muted" style="margin:6px 0 10px">30 dakika boyunca kimse bir şey yapmayan oda kendiliğinden kapanır (25. dakikada odaya uyarı gider). Test oyuncuları ve açık TV ekranı odayı açık tutmaz. Kapanan odanın puanları da silinir.</p>';
+  if(!L.length) h += '<div class="box"><p>Şu an açık oda yok.</p></div>';
+  else h += '<div class="box"><table class="t"><tr><th class="l">Oda</th><th class="l">Oyun</th><th>Oyuncu</th><th>Son işlem</th><th>Kapanmasına</th><th></th></tr>' + L.map(r => {
+    const g = GAMES[r.game], left = Math.max(0, d.ttl - (d.now - r.active));
+    return '<tr><td class="l"><b style="font-family:var(--serif);font-size:22px">' + esc(r.code) + '</b>' + (r.code === code && S ? ' <span class="pill">şu an buradasın</span>' : '') + '</td>' +
+      '<td class="l">' + (g ? g.ico + ' ' + g.n : 'Oyun seçilmedi') + '<div class="why">' + (PHASES[r.phase] || r.phase) + (r.paused ? ' · ⏸ bekletiliyor' : '') + '</div></td>' +
+      '<td>' + r.players + (r.bots ? ' <span class="why">+' + r.bots + ' test</span>' : '') + '<div class="why">' + r.online + ' bağlı</div></td>' +
+      '<td>' + ago(d.now - r.active) + '</td><td' + (left < 5 * 60e3 ? ' class="warn-txt"' : '') + '>' + Math.ceil(left / 60e3) + ' dk</td>' +
+      '<td style="white-space:nowrap">' + (r.code === code && S ? '' : '<button class="btn ghost sm" data-rgo="' + esc(r.code) + '">Bağlan</button> ') + '<button class="btn warn sm" data-rclose="' + esc(r.code) + '">Kapat</button></td></tr>';
+  }).join('') + '</table></div>';
+  box.innerHTML = h;
+  box.dataset.codes = L.map(r => r.code).join(',');
+}
+function showRooms(){ if(!keyIn.value.trim()) return $('#l-err').textContent = 'Önce moderatör şifresini gir.'; $('#rm').hidden = false; drawRooms(); }
+$('#l-rooms').onclick = showRooms;
+$('#t-rooms').onclick = showRooms;
+$('#rm').addEventListener('click', async e => {
+  const t = e.target;
+  if(t.id === 'rm' || t.id === 'rm-x'){ $('#rm').hidden = true; return; }
+  if(t.id === 'rm-re') return drawRooms();
+  let b;
+  if((b = t.closest('[data-rgo]'))){ $('#rm').hidden = true; $('#l-code').value = b.dataset.rgo; tries = 0; login(false); return; }
+  const codes = t.id === 'rm-all' ? ($('#rm-in').dataset.codes || '').split(',').filter(Boolean) : (b = t.closest('[data-rclose]')) ? [b.dataset.rclose] : null;
+  if(!codes) return;
+  if(!confirm((codes.length > 1 ? codes.length + ' oda' : 'Oda ' + codes[0]) + ' kapatılsın mı?\nİçerideki herkes çıkarılır, oyun ve puanlar silinir. Geri alınamaz.')) return;
+  try{ for(const c of codes) await roomsApi({action: 'close', code: c}); toast(codes.length > 1 ? codes.length + ' oda kapatıldı' : 'Oda ' + codes[0] + ' kapatıldı'); }catch(err){ toast(err.message, 'err'); }
+  drawRooms();
+});
 $('#sb').addEventListener('click', e => {
   let b;
   if(e.target.id === 'sb' || e.target.id === 'sb-x') $('#sb').hidden = true;

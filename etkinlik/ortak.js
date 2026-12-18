@@ -30,9 +30,29 @@
     medyum:    {n:'Medyum', team:'koy', ico:'🕯️', c:'#8f7bd6', d:'Ölülerle konuşabilirsin: geceleri mezarlık sohbetinde ölülerle yazışırsın. Onlardan ipucu topla ama kim olduğunu belli etme!'},
     lanetli:   {n:'Lanetli', team:'koy', ico:'🌑', c:'#6b6b8a', d:'Köylü olarak başlarsın. Vampirler seni ısırırsa ölmezsin, vampire dönüşürsün ve onların takımına geçersin. Kâhin seni köylü görür.'},
     cirak:     {n:'Çırak Kâhin', team:'koy', ico:'📖', c:'#b48ad6', d:'Kâhinin çırağısın. Kâhin ölürse onun yerine geçersin ve her gece birine bakabilirsin.'},
+    alfa:      {n:'Alfa Vampir', team:'vamp', ico:'🐺', c:'#a3132a', d:'Vampirlerin lideri. Gece kurban oylamasında senin oyun 2 sayılır.', act:'Bu gece kimi ısıracaksınız?'},
+    genc:      {n:'Genç Vampir', team:'vamp', ico:'🦇', c:'#d0465c', d:'Vampirlerle birlikte kurban seçersin. Ayrıca her gece bir intikam hedefi belirlersin: ölürsen (asılarak bile) o kişi de seninle ölür.', act:'Bu gece kimi ısıracaksınız?'},
+    vkahin:    {n:'Vampir Kâhini', team:'vamp', ico:'👁️', c:'#7a1f3d', d:'Vampir takımındasın ama ısırmazsın. Her gece birinin rolünü tam olarak görürsün ve vampirlere söylersin. Tüm vampirler ölürse sen vampire dönüşürsün.', act:'Bu gece kimin rolüne bakacaksın?'},
+    nine:      {n:'Huysuz Nine', team:'koy', ico:'👵', c:'#c98a5a', d:'Her gece birini seçersin; o kişi ertesi gün oy veremez. Herkes kimin susturulduğunu görür.', act:'Yarın kim sussun?'},
+    gardiyan:  {n:'Gardiyan', team:'koy', ico:'⛓️', c:'#5f7a8a', d:'Her gece birini hapse atarsın: o gece saldırılardan korunur ama gücünü de kullanamaz. Aynı kişiyi üst üste iki gece hapsedemezsin.', act:'Bu gece kimi hapse atacaksın?'},
+    saglam:    {n:'Sağlam Adam', team:'koy', ico:'💪', c:'#8a6a3a', d:'Bir kez ölümden dönersin: ilk gece saldırısına (ya da zehre) dayanırsın. İkincisinde ölürsün.'},
+    aptal:     {n:'Köy Aptalı', team:'koy', ico:'🤪', c:'#d9c241', d:'Köy seni asmaya kalkarsa ilk seferde ölmezsin: rolün açıklanır ama bundan sonra oy veremezsin.'},
+    silahsor:  {n:'Silahşör', team:'koy', ico:'🔫', c:'#9a9a9a', d:'2 kurşunun var. Gündüz (günde bir kez) birini vurabilirsin; ama ateş edince kim olduğun herkese açıklanır.'},
+    kardes:    {n:'Kardeş', team:'koy', ico:'👫', c:'#6aa0d8', d:'Oyunda iki kardeş vardır ve birbirinizi bilirsiniz. İkiniz de köylüsünüz; birbirinize güvenebilirsiniz.'},
+    kizil:     {n:'Kızıl Kadın', team:'koy', ico:'💋', c:'#e04a6a', d:'Her gece birine misafir gidersin. Senin evine saldırı olursa evde olmadığın için kurtulursun. Ama misafir gittiğin evde saldırı olursa ya da bir katile gidersen ölürsün.', act:'Bu gece kime misafir gideceksin?'},
+    kundakci:  {n:'Kundakçı', team:'tarafsiz', ico:'🔥', c:'#ff7a1a', d:'Her gece bir evi benzinle ıslatırsın ya da ateşi yakarsın: ateşleyince ıslattığın herkes yanar. Son 2 kişiden biri olursan tek başına kazanırsın.', act:'Kimin evini ıslatacaksın, ya da ateşi yakacak mısın?'},
+    kelle:     {n:'Kelle Avcısı', team:'tarafsiz', ico:'🎯', c:'#b0603a', d:'Oyun başında bir hedefin olur. Onu gündüz oylamada astırırsan tek başına kazanırsın. Hedefin başka şekilde ölürse sıradan bir Köylüye dönersin.'},
   };
   // Rollerin ayar ekranındaki sırası
-  const ROLE_ORDER = ['vampir', 'temizlikci', 'serikatil', 'deli', 'doktor', 'kahin', 'cirak', 'dedektif', 'muhtar', 'imam', 'muhafiz', 'cadi', 'avci', 'copcatan', 'barmen', 'medyum', 'lanetli'];
+  const ROLE_ORDER = ['vampir', 'alfa', 'genc', 'vkahin', 'temizlikci', 'serikatil', 'kundakci', 'deli', 'kelle', 'doktor', 'kahin', 'cirak', 'dedektif', 'muhtar', 'imam', 'muhafiz',
+    'gardiyan', 'cadi', 'avci', 'silahsor', 'kizil', 'nine', 'saglam', 'aptal', 'kardes', 'copcatan', 'barmen', 'medyum', 'lanetli'];
+  // Rollerin güç değeri (dengeli dağılım; sunucudaki ile aynı)
+  const ROLE_VALUE = {koylu: 1, doktor: 4, kahin: 7, cirak: 3, dedektif: 6, muhtar: 3, imam: 4, muhafiz: 3, cadi: 5, avci: 3, copcatan: 1, barmen: 2, medyum: 2,
+    lanetli: -2, kardes: 2, nine: 3, gardiyan: 4, saglam: 3, aptal: 2, silahsor: 4, kizil: 3,
+    vampir: -6, alfa: -8, genc: -7, vkahin: -6, temizlikci: -5, serikatil: -7, kundakci: -7, deli: -2, kelle: -3};
+  const WINNERS = {koy: ['🌾', 'Köylüler kazandı!'], vamp: ['🧛', 'Vampirler kazandı!'], serikatil: ['🔪', 'Seri Katil kazandı!'], kundakci: ['🔥', 'Kundakçı kazandı!'],
+    deli: ['🃏', 'Deli kazandı!'], kelle: ['🎯', 'Kelle Avcısı kazandı!']};
+  const BITERS = ['vampir', 'alfa', 'genc'];
   const TEAMS = {koy:'Köylüler', vamp:'Vampirler', tarafsiz:'Tarafsız'};
   const GAMES = {
     vk:   {n:'Vampir Köylü', ico:'🧛', c:'#c2273b'},
@@ -162,5 +182,5 @@
     if(HAS_IMG.includes(r)) return '<img class="' + (cls || 'rimg') + '" src="img/' + r + '.webp" alt="">';
     return '<div class="' + (cls || 'rimg') + ' rbadge" style="--rc:' + R.c + '"><span>' + R.ico + '</span></div>';
   }
-  global.CE = {roleArt, ROLE_ORDER, ranks, SCHEDULE, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
+  global.CE = {roleArt, ROLE_ORDER, ROLE_VALUE, WINNERS, BITERS, ranks, SCHEDULE, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
 })(window);

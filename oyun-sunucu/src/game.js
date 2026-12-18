@@ -20,8 +20,21 @@ export const ROLES = {
   medyum:    {name: 'Medyum',     team: 'koy',  night: false},
   lanetli:   {name: 'Lanetli',    team: 'koy',  night: false},
   cirak:     {name: 'Çırak Kâhin', team: 'koy', night: false},
+  alfa:      {name: 'Alfa Vampir', team: 'vamp', night: true},
+  genc:      {name: 'Genç Vampir', team: 'vamp', night: true},
+  vkahin:    {name: 'Vampir Kâhini', team: 'vamp', night: true},
+  nine:      {name: 'Huysuz Nine', team: 'koy', night: true},
+  gardiyan:  {name: 'Gardiyan',   team: 'koy',  night: true},
+  saglam:    {name: 'Sağlam Adam', team: 'koy', night: false},
+  aptal:     {name: 'Köy Aptalı', team: 'koy',  night: false},
+  silahsor:  {name: 'Silahşör',   team: 'koy',  night: false},
+  kardes:    {name: 'Kardeş',     team: 'koy',  night: false},
+  kizil:     {name: 'Kızıl Kadın', team: 'koy', night: true},
+  kundakci:  {name: 'Kundakçı',   team: 'tarafsiz', night: true},
+  kelle:     {name: 'Kelle Avcısı', team: 'tarafsiz', night: false},
 };
-const SPECIAL = ['vampir', 'temizlikci', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz', 'cadi', 'avci', 'copcatan', 'barmen', 'medyum', 'lanetli', 'cirak'];
+const SPECIAL = ['vampir', 'alfa', 'genc', 'vkahin', 'temizlikci', 'serikatil', 'kundakci', 'deli', 'kelle', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz', 'cadi', 'avci',
+  'copcatan', 'barmen', 'medyum', 'lanetli', 'cirak', 'nine', 'gardiyan', 'saglam', 'aptal', 'silahsor', 'kardes', 'kizil'];
 export const AVATAR_COUNT = 24, COLOR_COUNT = 10;
 
 /* ---------- Köstebek kelime bankası: [kategori, kelime, benzer kelime] ---------- */
@@ -137,7 +150,8 @@ export function upgrade(g){
   if(!g) return g;
   g.score = g.score || {}; g.awards = g.awards || []; g.teams = g.teams || []; g.teamTotals = g.teamTotals || {};
   g.settings.quiz.teamMode = g.settings.quiz.teamMode || 'ort';
-  if(g.vk){ const v = g.vk; v.bonus = v.bonus || {}; v.found = v.found || {}; v.start = v.start || {...v.roles}; v.potions = v.potions || {}; v.witch = v.witch || {}; v.janUses = v.janUses || {}; v.lovers = v.lovers || null; v.hunt = v.hunt || null; }
+  if(g.vk){ const v = g.vk; v.bonus = v.bonus || {}; v.found = v.found || {}; v.start = v.start || {...v.roles}; v.potions = v.potions || {}; v.witch = v.witch || {}; v.janUses = v.janUses || {}; v.lovers = v.lovers || null; v.hunt = v.hunt || null;
+    for(const k of ['marks', 'lives', 'bullets', 'gunDay', 'noVote', 'idiot', 'kelle']) v[k] = v[k] || {}; v.doused = v.doused || []; }
   if(g.kos){ g.kos.goodVotes = g.kos.goodVotes || {}; g.kos.ids = g.kos.ids || Object.keys(g.players); }
   return g;
 }
@@ -270,36 +284,110 @@ export function suggestRoles(n){
   for(const [min, k] of add) if(n >= min) r[k] = 1;
   return r;
 }
+
+/* ---------- Dengeli rastgele dağılım ----------
+   Her rolün bir güç değeri var (köy için +, kötüler için −). Vampir takımı ≈ kişi/4.5, kalabalıkta 1–2 tarafsız.
+   Köyün özel rolleri rastgele seçilir; yüzlerce deneme arasından toplam gücü dengeye en yakın olan seçilir. */
+export const ROLE_VALUE = {
+  koylu: 1, doktor: 4, kahin: 7, cirak: 3, dedektif: 6, muhtar: 3, imam: 4, muhafiz: 3, cadi: 5, avci: 3, copcatan: 1, barmen: 2, medyum: 2,
+  lanetli: -2, kardes: 2, nine: 3, gardiyan: 4, saglam: 3, aptal: 2, silahsor: 4, kizil: 3,
+  vampir: -6, alfa: -8, genc: -7, vkahin: -6, temizlikci: -5, serikatil: -7, kundakci: -7, deli: -2, kelle: -3,
+};
+const VILLAGE_POOL = {kahin: 5, doktor: 5, avci: 3, cadi: 3, muhtar: 2, dedektif: 2, gardiyan: 2, muhafiz: 2, imam: 2, saglam: 2, silahsor: 2,
+  kizil: 2, nine: 2, aptal: 2, barmen: 1, medyum: 1, copcatan: 1, lanetli: 1, kardes: 1, cirak: 1};
+const VAMP_POOL = {vampir: 4, alfa: 1, genc: 1, temizlikci: 1, vkahin: 1};
+const SOLO_POOL = {serikatil: 3, kundakci: 2, deli: 2, kelle: 2};
+function wpick(pool, skip){
+  const ks = Object.keys(pool).filter(k => !skip(k)); if(!ks.length) return null;
+  let t = Math.random() * ks.reduce((a, k) => a + pool[k], 0);
+  for(const k of ks){ t -= pool[k]; if(t <= 0) return k; }
+  return ks[ks.length - 1];
+}
+export function drawRoles(n){
+  let best = null, bestD = 1e9;
+  for(let tries = 0; tries < 400; tries++){
+    const r = {}, add = (k, c) => r[k] = (r[k] || 0) + (c || 1);
+    // Vampir takımı: en az yarısı ısıran vampir olsun
+    const vt = Math.max(1, Math.round(n / 4.5));
+    add('vampir');
+    for(let i = 1; i < vt; i++){
+      const biters = (r.vampir || 0) + (r.alfa || 0) + (r.genc || 0);
+      let k = wpick(VAMP_POOL, k => k !== 'vampir' && r[k]);
+      if((k === 'temizlikci' || k === 'vkahin') && biters < Math.ceil(vt * .6)) k = 'vampir';
+      add(k);
+    }
+    // Tarafsızlar
+    const ns = n >= 18 ? 2 : n >= 9 ? 1 : n >= 7 && Math.random() < .4 ? 1 : 0;
+    for(let i = 0; i < ns; i++) add(wpick(SOLO_POOL, k => r[k]));
+    // Köy
+    let free = n - vt - ns;
+    let specials = Math.max(1, Math.round(free * (.5 + Math.random() * .2)));
+    while(specials > 0 && free > 0){
+      const k = wpick(VILLAGE_POOL, k => r[k] || (k === 'cirak' && !r.kahin) || (k === 'kardes' && (specials < 2 || free < 2)));
+      if(!k) break;
+      const c = k === 'kardes' ? 2 : 1;
+      add(k, c); specials -= c; free -= c;
+    }
+    if(free > 0) add('koylu', free);
+    const score = Object.entries(r).reduce((a, [k, c]) => a + (ROLE_VALUE[k] || 0) * c, 0);
+    const d = Math.abs(score - 1);   // köy hafifçe önde olsun
+    if(d < bestD){ best = r; bestD = d; if(d <= 1) break; }
+  }
+  return best;
+}
+export function roleBalance(r){ return Object.entries(r || {}).reduce((a, [k, c]) => a + (ROLE_VALUE[k] || 0) * c, 0); }
+
+const BITERS = ['vampir', 'alfa', 'genc'];           // gece kurban oylamasına katılan vampirler
 const isVampTeam = r => !!ROLES[r] && ROLES[r].team === 'vamp';
-const isBad = r => isVampTeam(r) || r === 'serikatil';
+const isBad = r => isVampTeam(r) || r === 'serikatil' || r === 'kundakci';
+const isKiller = r => BITERS.includes(r) || r === 'serikatil' || r === 'kundakci';
+const SEERS = ['kahin', 'dedektif', 'vkahin'];        // gece bir kez bakar, seçim kilitlenir
+const SOLO_WIN = ['serikatil', 'kundakci', 'deli', 'kelle'];
+
 function vkStart(g){
   const ps = shuffle(players(g));
-  const cfg = g.settings.vk.roles || {};
+  const n = ps.length;
+  if(n < 4) return 'Vampir Köylü için en az 4 oyuncu gerekir. Tek başına denemek için "🤖 Test oyuncusu ekle"yi kullan.';
+  if(n > 30) return 'Vampir Köylü en çok 30 kişiyle oynanır (şu an ' + n + '). Fazlasını izleyici yapmak için odadan çıkarabilir ya da iki grup yapabilirsin.';
+  const random = !!g.settings.vk.random;
+  const cfg = random ? drawRoles(n) : (g.settings.vk.roles || {});
   const deck = [];
-  for(const k of SPECIAL){ const c = Math.max(0, Math.min(k === 'vampir' ? 8 : 1, cfg[k] | 0)); for(let i = 0; i < c; i++) deck.push(k); }
-  if(ps.length < 4) return 'Vampir Köylü için en az 4 oyuncu gerekir. Tek başına denemek için "🤖 Test oyuncusu ekle"yi kullan.';
-  if(!deck.includes('vampir')) return 'En az 1 vampir seçmelisin.';
-  if(ps.length > 30) return 'Vampir Köylü en çok 30 kişiyle oynanır (şu an ' + ps.length + '). Fazlasını izleyici yapmak için odadan çıkarabilir ya da iki grup yapabilirsin.';
-  if(deck.length > ps.length) return 'Seçilen rol sayısı (' + deck.length + ') oyuncu sayısından (' + ps.length + ') fazla.';
+  for(const k of SPECIAL){ const c = Math.max(0, Math.min(roleCap(k), cfg[k] | 0)); for(let i = 0; i < c; i++) deck.push(k); }
+  if(!deck.some(k => BITERS.includes(k))) return 'En az 1 vampir (Vampir, Alfa Vampir ya da Genç Vampir) seçmelisin.';
+  if(deck.length > n) return 'Seçilen rol sayısı (' + deck.length + ') oyuncu sayısından (' + n + ') fazla.';
   if(deck.includes('cirak') && !deck.includes('kahin')) return 'Çırak Kâhin için oyunda Kâhin de olmalı.';
-  while(deck.length < ps.length) deck.push('koylu');
+  if(deck.filter(k => k === 'kardes').length === 1) return 'Kardeşler ikili oynanır: 0 ya da 2 seç.';
+  while(deck.length < n) deck.push('koylu');
   shuffle(deck);
   const roles = {};
   ps.forEach((p, i) => { roles[p.id] = deck[i]; p.alive = true; p.spect = false; });
-  g.vk = {roles, start: {...roles}, night: 0, day: 0, acts: {}, vampVotes: {}, info: {}, revealed: {}, votes: {}, lastDoc: null, result: null, winner: null,
-    history: [], bonus: {}, found: {}, lovers: null, potions: {}, witch: {}, janUses: {}, hunt: null};
+  const v = g.vk = {roles, start: {...roles}, random, night: 0, day: 0, acts: {}, vampVotes: {}, info: {}, revealed: {}, votes: {}, lastDoc: null, lastJail: null,
+    result: null, winner: null, history: [], bonus: {}, found: {}, lovers: null, potions: {}, witch: {}, janUses: {}, hunt: null,
+    marks: {}, lives: {}, bullets: {}, gunDay: {}, doused: [], silenced: null, noVote: {}, idiot: {}, kelle: {}};
   ps.forEach(p => {
-    g.vk.info[p.id] = [];
-    if(roles[p.id] === 'cadi') g.vk.potions[p.id] = {heal: 1, poison: 1};
-    if(roles[p.id] === 'temizlikci') g.vk.janUses[p.id] = 2;
+    const r = roles[p.id];
+    v.info[p.id] = [];
+    if(r === 'cadi') v.potions[p.id] = {heal: 1, poison: 1};
+    if(r === 'temizlikci') v.janUses[p.id] = 2;
+    if(r === 'saglam') v.lives[p.id] = 1;
+    if(r === 'silahsor') v.bullets[p.id] = 2;
   });
-  logm(g, 'Vampir Köylü başladı: ' + ps.map(p => p.name + '=' + ROLES[roles[p.id]].name).join(', '));
+  const sibs = ps.filter(p => roles[p.id] === 'kardes');
+  sibs.forEach(p => v.info[p.id].push({night: 0, text: '👫 Kardeşin: ' + sibs.filter(x => x !== p).map(x => x.name).join(', ') + '. İkiniz de köylüsünüz, birbirinize güvenebilirsiniz.'}));
+  ps.filter(p => roles[p.id] === 'kelle').forEach(p => {
+    const c = ps.filter(x => x !== p && ROLES[roles[x.id]].team === 'koy');
+    if(!c.length) return;
+    const t = pick(c); v.kelle[p.id] = t.id;
+    v.info[p.id].push({night: 0, text: '🎯 Hedefin: ' + t.name + '. Onu gündüz oylamada astırırsan tek başına kazanırsın.'});
+  });
+  logm(g, 'Vampir Köylü başladı' + (random ? ' (rastgele dengeli dağılım, güç: ' + roleBalance(cfg) + ')' : '') + ': ' + ps.map(p => p.name + '=' + ROLES[roles[p.id]].name).join(', '));
   vkNight(g);
   return null;
 }
+const roleCap = k => k === 'vampir' ? 8 : k === 'kardes' ? 2 : 1;
 function vkNight(g){
   const v = g.vk;
-  v.night++; v.acts = {}; v.vampVotes = {}; v.votes = {}; v.witch = {};
+  v.night++; v.acts = {}; v.vampVotes = {}; v.votes = {}; v.witch = {}; v.silenced = null;
   g.phase = 'night'; g.timer = null;
   announce(g, 'Gece ' + v.night + ' başladı. Köy uyuyor… Gece görevi olanlar telefonundan seçimini yapsın.', 'night');
 }
@@ -307,37 +395,53 @@ export function vkActOptions(g, p){
   // Bu oyuncu gece kimi seçebilir? (null = bu gece görevi yok)
   const v = g.vk; if(!v || g.phase !== 'night' || !p.alive) return null;
   const role = v.roles[p.id]; if(!role || !ROLES[role].night) return null;
-  let opts = alivePlayers(g).map(x => x.id);
+  const opts = alivePlayers(g).map(x => x.id);
   const notMe = () => opts.filter(id => id !== p.id);
-  if(role === 'vampir') return opts.filter(id => !isVampTeam(v.roles[id]));
+  if(BITERS.includes(role)) return opts.filter(id => !isVampTeam(v.roles[id]));
+  if(role === 'vkahin') return opts.filter(id => !isVampTeam(v.roles[id]));
   if(role === 'temizlikci') return (v.janUses[p.id] || 0) > 0 ? notMe() : null;
   if(role === 'copcatan') return v.night === 1 ? opts : null;
   if(role === 'cadi'){ const pt = v.potions[p.id] || {}; return (pt.heal || pt.poison) ? notMe() : null; }
   if(role === 'doktor') return v.lastDoc ? opts.filter(id => id !== v.lastDoc) : opts;
+  if(role === 'gardiyan') return notMe().filter(id => id !== v.lastJail);
+  if(role === 'kundakci') return notMe().filter(id => !v.doused.includes(id));
   if(role === 'imam') return opts;
-  return notMe();   // serikatil, kahin, dedektif, muhafiz, barmen
+  return notMe();   // serikatil, kahin, dedektif, muhafiz, barmen, nine, kizil
 }
 function vkAct(g, p, target, target2){
   const v = g.vk, role = v.roles[p.id];
   const opts = vkActOptions(g, p);
   if(!opts) return 'Şu an gece görevin yok.';
-  if(target === 'pas' && (role === 'temizlikci' || role === 'barmen')){ v.acts[p.id] = 'pas'; return null; }
+  if(target === 'pas' && ['temizlikci', 'barmen', 'gardiyan', 'nine', 'kizil', 'kundakci'].includes(role)){ v.acts[p.id] = 'pas'; return null; }
+  if(target === 'ates' && role === 'kundakci'){
+    if(!v.doused.some(id => g.players[id] && g.players[id].alive)) return 'Önce birilerini benzinle ıslatmalısın.';
+    v.acts[p.id] = 'ates'; return null;
+  }
   if(!opts.includes(target)) return 'Bu kişiyi seçemezsin.';
-  if(role === 'vampir'){ v.vampVotes[p.id] = target; return null; }
-  if((role === 'kahin' || role === 'dedektif') && v.acts[p.id]) return 'Bu gece bakacağın kişiyi zaten seçtin.';
+  if(BITERS.includes(role)){ v.vampVotes[p.id] = target; return null; }
+  if(SEERS.includes(role) && v.acts[p.id]) return 'Bu gece bakacağın kişiyi zaten seçtin.';
   if(role === 'copcatan'){
     if(!target2 || target2 === target || !opts.includes(target2)) return 'Birbirine âşık olacak iki farklı kişi seç.';
     v.acts[p.id] = [target, target2]; return null;
   }
   v.acts[p.id] = target;
-  if((role === 'kahin' || role === 'dedektif') && !roleHolder(g, 'barmen')) seerInfo(g, p.id, role, target);   // Barmen yoksa sonuç hemen gelir
+  if(SEERS.includes(role) && !blockerInGame(g)) seerInfo(g, p.id, role, target);   // gücü engelleyen rol yoksa sonuç hemen gelir
   return null;
 }
+const blockerInGame = g => !!(roleHolder(g, 'barmen') || roleHolder(g, 'gardiyan'));
 function seerInfo(g, by, role, t){
   const v = g.vk, tr = v.roles[t], nm = nameOf(g, t);
-  if(isBad(tr) && !(v.found[by] || []).includes(t)) (v.found[by] = v.found[by] || []).push(t);
+  if(ROLES[v.roles[by]].team === 'koy' && isBad(tr) && !(v.found[by] || []).includes(t)) (v.found[by] = v.found[by] || []).push(t);
   if(role === 'kahin'){ const ok = ROLES[tr].team === 'koy'; v.info[by].push({night: v.night, text: nm + (ok ? ' → KÖYLÜ 👍' : ' → KÖYLÜ DEĞİL 👎'), good: ok}); }
   else v.info[by].push({night: v.night, text: nm + ' → ' + ROLES[tr].name, role: tr});
+}
+// Genç Vampir: öldüğünde yanında götüreceği kişi
+function vkMark(g, p, target){
+  const v = g.vk;
+  if(g.phase !== 'night' || !p.alive || v.roles[p.id] !== 'genc') return 'Şu an intikam hedefi seçemezsin.';
+  const opts = vkActOptions(g, p) || [];
+  if(!opts.includes(target)) return 'Bu kişiyi seçemezsin.';
+  v.marks[p.id] = target; return null;
 }
 function vkWitch(g, p, m){
   const v = g.vk;
@@ -355,7 +459,7 @@ function vampTarget(g, dry, blocked){
   for(const [vid, t] of Object.entries(v.vampVotes)){
     if(!g.players[vid] || !g.players[vid].alive || !g.players[t] || !g.players[t].alive) continue;
     if(blocked && blocked.has(vid)) continue;
-    cnt[t] = (cnt[t] || 0) + 1;
+    cnt[t] = (cnt[t] || 0) + (v.roles[vid] === 'alfa' ? 2 : 1);   // Alfa Vampirin oyu 2 sayılır
   }
   const max = Math.max(0, ...Object.values(cnt));
   if(!max) return null;
@@ -369,48 +473,73 @@ function roleHolder(g, role){ return alivePlayers(g).find(p => g.vk.roles[p.id] 
 export function vkResolve(g, dry){
   // Gece sonucu. dry: yalnızca önizleme (moderatör için), hiçbir şeyi değiştirmez.
   const v = g.vk, notes = [], nm = id => nameOf(g, id);
-  // Barmen: seçtiği kişiyi sarhoş eder, o kişinin bu geceki gücü çalışmaz
-  const bh = roleHolder(g, 'barmen'), bt = bh && v.acts[bh.id] && v.acts[bh.id] !== 'pas' ? v.acts[bh.id] : null;
-  const blocked = new Set(bt ? [bt] : []);
-  if(bt) notes.push('Barmen, ' + nm(bt) + ' kişisini sarhoş etti: bu gece gücü çalışmaz.');
-  const act = role => { const h = roleHolder(g, role); if(!h) return {by: null, t: null}; const t = v.acts[h.id]; return blocked.has(h.id) ? {by: h.id, t: null, blocked: true} : {by: h.id, t: t && t !== 'pas' ? t : null}; };
+  const raw = role => { const h = roleHolder(g, role); if(!h) return {by: null, t: null}; const t = v.acts[h.id]; return {by: h.id, t: t && t !== 'pas' ? t : null}; };
+  // Engelleyenler: Barmen sarhoş eder, Gardiyan hapse atar (hapisteki korunur da)
+  const bar = raw('barmen'), jail = raw('gardiyan');
+  const blocked = new Set([bar.t, jail.t].filter(Boolean));
+  if(bar.t) notes.push('Barmen, ' + nm(bar.t) + ' kişisini sarhoş etti: bu gece gücü çalışmaz.');
+  if(jail.t) notes.push('Gardiyan, ' + nm(jail.t) + ' kişisini hapse attı: bu gece korunuyor ve gücünü kullanamaz.');
+  const act = role => { const a = raw(role); return a.by && blocked.has(a.by) ? {by: a.by, t: null, blocked: true} : a; };
   let vt = vampTarget(g, dry, blocked);
   if(vt && vt.tie){ notes.push('Vampir oyları eşit: ' + vt.tie.map(nm).join(' / ') + ' (sabah rastgele biri seçilir)'); vt = null; }
   const sk = act('serikatil'), doc = act('doktor'), guard = act('muhafiz'), imam = act('imam'), jan = act('temizlikci'), cup = act('copcatan');
+  const kz = act('kizil'), nine = act('nine'), kund = act('kundakci');
   const wh = roleHolder(g, 'cadi'), wa = wh && !blocked.has(wh.id) ? (v.witch[wh.id] || null) : null;
   const dead = new Map();   // id -> {hidden, why}
   const kill = (id, hidden, why) => { if(id && !dead.has(id)) dead.set(id, {hidden, why}); };
-  const converts = [];
+  const converts = [], tough = [];
+  function survive(t){
+    if(v.roles[t] === 'saglam' && (v.lives[t] || 0) > 0 && !tough.includes(t)){ tough.push(t); notes.push('Sağlam Adam ' + nm(t) + ' saldırıya dayandı (son canı gitti).'); return true; }
+    return false;
+  }
   function attack(t, by){
     if(!t) return;
-    const tn = nm(t);
+    const tn = nm(t), who = by === 'vamp' ? 'vampir' : 'seri katil';
+    if(jail.t === t){ notes.push('Gardiyan, hapisteki ' + tn + ' kişisini ' + who + ' saldırısından korudu.'); return; }
+    if(kz.by === t && kz.t){ notes.push('Kızıl Kadın ' + tn + ' evde değildi; ' + who + ' saldırısı boşa gitti.'); return; }
     if(by === 'vamp' && v.roles[t] === 'serikatil'){ notes.push('Vampirler Seri Katil ' + tn + ' üzerine gitti ama ona işlemez.'); return; }
     if(by === 'vamp' && imam.t === t){
       const burners = Object.keys(v.vampVotes).filter(id => v.vampVotes[id] === t && g.players[id].alive && !blocked.has(id));
       const b = burners.length ? (dry ? burners[0] : pick(burners)) : null;
-      notes.push('İmam, ' + tn + ' kişisini kutsamıştı: vampir saldırısı boşa gitti' + (b ? ', vampir ' + nm(b) + ' yanarak öldü' : '') + '.');
+      notes.push('İmam, ' + tn + ' kişisini kutsamıştı: vampir saldırısı boşa gitti' + (b ? ', ' + ROLES[v.roles[b]].name + ' ' + nm(b) + ' yanarak öldü' : '') + '.');
       if(b) kill(b, false, 'yandı (İmam)');
       return;
     }
     if(by === 'vamp' && wa && wa.heal){ notes.push('Cadı, iyileştirme iksiriyle ' + tn + ' kişisini kurtardı.'); return; }
-    if(doc.t === t){ notes.push('Doktor, ' + tn + ' kişisini ' + (by === 'vamp' ? 'vampir' : 'seri katil') + ' saldırısından kurtardı.'); return; }
+    if(doc.t === t){ notes.push('Doktor, ' + tn + ' kişisini ' + who + ' saldırısından kurtardı.'); return; }
     if(guard.t === t && guard.by && guard.by !== t){
       notes.push('Muhafız ' + nm(guard.by) + ', korumasındaki ' + tn + ' yerine öldü.');
       kill(guard.by, by === 'sk', 'muhafız olarak öldü'); return;
     }
     if(by === 'vamp' && v.roles[t] === 'lanetli'){ notes.push('Vampirler Lanetli ' + tn + ' kişisini ısırdı: ölmedi, vampire dönüştü!'); converts.push(t); return; }
+    if(survive(t)) return;
     kill(t, by === 'sk', by === 'vamp' ? 'vampir saldırısı' : 'seri katil');
   }
   attack(vt, 'vamp');
   attack(sk.t, 'sk');
-  if(wa && wa.poison){ notes.push('Cadı, ' + nm(wa.poison) + ' kişisini zehirledi.'); kill(wa.poison, false, 'zehir (Cadı)'); }
+  // Kundakçı: ateşlerse benzinle ıslattığı herkes yanar
+  let fire = false;
+  if(kund.by && v.acts[kund.by] === 'ates' && !blocked.has(kund.by)){
+    fire = true;
+    const burn = v.doused.filter(id => g.players[id] && g.players[id].alive && id !== jail.t);
+    notes.push('🔥 Kundakçı ateşi yaktı! Yananlar: ' + (burn.map(nm).join(', ') || 'kimse'));
+    burn.forEach(id => kill(id, false, 'yangın (Kundakçı)'));
+  }
+  if(wa && wa.poison){ notes.push('Cadı, ' + nm(wa.poison) + ' kişisini zehirledi.'); if(!survive(wa.poison)) kill(wa.poison, false, 'zehir (Cadı)'); }
+  // Kızıl Kadın: ziyaret ettiği evde saldırı olursa ya da bir katili ziyaret ederse ölür
+  if(kz.by && kz.t && !dead.has(kz.by)){
+    if(dead.has(kz.t) && ['vampir saldırısı', 'seri katil'].includes(dead.get(kz.t).why)){ notes.push('Kızıl Kadın ' + nm(kz.by) + ', ziyaret ettiği ' + nm(kz.t) + ' ile birlikte öldü.'); kill(kz.by, false, 'ziyaret ettiği evde öldü'); }
+    else if(isKiller(v.roles[kz.t])){ notes.push('Kızıl Kadın ' + nm(kz.by) + ' bir katili (' + nm(kz.t) + ') ziyaret etti ve öldü.'); kill(kz.by, false, 'katili ziyaret etti'); }
+  }
   // Âşıklar: biri ölürse diğeri de aşk acısından ölür
   const lovers = v.lovers || (cup.t && Array.isArray(cup.t) ? cup.t : null);
   if(lovers){ for(let i = 0; i < 2; i++){ const [a, b] = i ? [lovers[1], lovers[0]] : lovers; if(dead.has(a) && !dead.has(b) && g.players[b] && g.players[b].alive){ notes.push(nm(b) + ', âşığı ' + nm(a) + ' ölünce aşk acısından öldü.'); kill(b, false, 'aşk acısı'); } } }
   // Temizlikçi: seçtiği kişi bu gece ölürse rolü kimseye açıklanmaz
   let cleaned = null;
   if(jan.t && dead.has(jan.t)){ cleaned = jan.t; dead.get(jan.t).hidden = true; notes.push('Temizlikçi, ' + nm(jan.t) + ' kişisinin cesedini temizledi: rolü gizli kalacak.'); }
-  if(dry) return {vt, sk: sk.t, doc: doc.t, guard: guard.t, imam: imam.t, bar: bt, witch: wa, jan: jan.t, deaths: [...dead].map(([id, d]) => ({id, ...d})), notes, converts};
+  if(nine.t) notes.push('Huysuz Nine, ' + nm(nine.t) + ' kişisini susturdu: yarın oy veremez.');
+  if(kund.t && !fire) notes.push('Kundakçı, ' + nm(kund.t) + ' kişisinin evini benzinle ıslattı.');
+  if(dry) return {vt, sk: sk.t, doc: doc.t, guard: guard.t, imam: imam.t, bar: bar.t, jail: jail.t, witch: wa, jan: jan.t, deaths: [...dead].map(([id, d]) => ({id, ...d})), notes, converts};
 
   // ---- Uygula ----
   const deaths = [];
@@ -420,8 +549,17 @@ export function vkResolve(g, dry){
     deaths.push({id, role: d.hidden ? null : v.roles[id]});
   }
   if(doc.by) v.lastDoc = doc.t || null;
+  if(jail.by) v.lastJail = jail.t || null;
+  if(jail.t && g.players[jail.t].alive) v.info[jail.t].push({night: v.night, text: '🔒 Geceyi Gardiyanın hapsinde geçirdin: korundun ama gücünü kullanamadın.'});
+  if(bar.t && g.players[bar.t].alive && !SEERS.includes(v.roles[bar.t])) v.info[bar.t].push({night: v.night, text: '🍺 Barmen seni sarhoş etti; bu gece gücün çalışmadı.'});
+  tough.forEach(id => { v.lives[id] = 0; v.info[id].push({night: v.night, text: '💪 Bu gece saldırıya uğradın ama dayandın! Bir daha dayanamazsın.'}); });
   if(wh && wa){ const pt = v.potions[wh.id]; if(wa.heal && vt) pt.heal = 0; if(wa.poison) pt.poison = 0; }
   if(cleaned){ v.janUses[jan.by]--; v.info[jan.by].push({night: v.night, text: nm(cleaned) + ' temizlendi → rolü: ' + ROLES[v.roles[cleaned]].name}); }
+  if(nine.t && g.players[nine.t].alive) v.silenced = nine.t;
+  if(kund.by){
+    if(fire) v.doused = [];
+    else if(kund.t && !v.doused.includes(kund.t)){ v.doused.push(kund.t); v.info[kund.by].push({night: v.night, text: '⛽ ' + nm(kund.t) + ' benzinle ıslatıldı.'}); }
+  }
   if(!v.lovers && cup.t && Array.isArray(cup.t)){
     v.lovers = cup.t.slice();
     const [a, b] = v.lovers;
@@ -429,60 +567,94 @@ export function vkResolve(g, dry){
     v.info[b].push({night: v.night, text: '💘 ' + nm(a) + ' ile âşık oldunuz! Biriniz ölürse diğeri de ölür.'});
     v.info[cup.by].push({night: v.night, text: '💘 ' + nm(a) + ' ve ' + nm(b) + ' artık âşık.'});
   }
-  // Barmen oyundaysa Kâhin ve Dedektif sonuçları sabah gelir (sarhoşsa sonuç yok). Dönüşümden önceki rol görünür.
-  if(bh) for(const role of ['kahin', 'dedektif']){
+  // Engelleyen bir rol oyundaysa bakıcıların sonuçları sabah gelir (engellendiyse sonuç yok). Dönüşümden önceki rol görünür.
+  if(bar.by || jail.by) for(const role of SEERS){
     const a = act(role); if(!a.by) continue;
     const t = v.acts[a.by]; if(!t || t === 'pas') continue;
-    if(a.blocked){ v.info[a.by].push({night: v.night, text: 'Barmen seni sarhoş etti; bu gece hiçbir şey göremedin. 🍺'}); continue; }
+    if(a.blocked){ v.info[a.by].push({night: v.night, text: 'Bu gece gücün engellendi (' + (bar.t === a.by ? 'Barmen seni sarhoş etti 🍺' : 'Gardiyanın hapsindeydin 🔒') + '); hiçbir şey göremedin.'}); continue; }
     seerInfo(g, a.by, role, t);
   }
   for(const id of converts){
     v.roles[id] = 'vampir';
     v.info[id].push({night: v.night, text: '🧛 Vampirler seni ısırdı. Artık VAMPİRSİN! Vampir takımıyla kazanırsın.'});
   }
-  vkAfterDeaths(g, deaths.map(d => d.id));
+  for(const x of vkCascade(g, deaths.map(d => d.id), notes)) deaths.push({id: x.id, role: x.role});
   v.history.push({night: v.night, deaths: deaths.map(d => d.id), notes});
   logm(g, 'Gece ' + v.night + ': ' + (notes.join(' ') || '') + ' Ölenler: ' + (deaths.map(d => nm(d.id)).join(', ') || 'yok'));
   return deaths;
 }
-// Ölümlerden sonra: Çırak Kâhin terfisi, Temizlikçinin vampire dönmesi, Avcının son atışı
-function vkAfterDeaths(g, ids){
-  const v = g.vk;
-  for(const id of ids){
-    if(v.roles[id] === 'kahin'){ const c = roleHolder(g, 'cirak'); if(c){ v.roles[c.id] = 'kahin'; v.info[c.id].push({night: v.night, text: '🔮 Kâhin öldü. Artık yeni Kâhin sensin! Her gece birine bakabilirsin.'}); } }
-    if(v.roles[id] === 'avci' && !v.hunt) v.hunt = {by: id};
+// Ölümlerin ardından olanlar: âşık, Genç Vampirin intikamı, Çırak Kâhin, Avcı, Kelle Avcısı, vampir varisi.
+// Yeni ölenleri döndürür ({id, role, why}); rolleri açıklanır.
+function vkCascade(g, ids, notes){
+  const v = g.vk, out = [], queue = ids.slice(), nm = id => nameOf(g, id);
+  const die = (id, why) => { g.players[id].alive = false; v.revealed[id] = v.roles[id]; out.push({id, role: v.roles[id], why}); queue.push(id); if(notes) notes.push(nm(id) + ' öldü (' + why + ').'); };
+  while(queue.length){
+    const id = queue.shift(), role = v.roles[id];
+    if(v.lovers && v.lovers.includes(id)){ const o = v.lovers.find(x => x !== id); if(g.players[o] && g.players[o].alive) die(o, 'aşk acısı'); }
+    if(role === 'genc' && v.marks[id] && g.players[v.marks[id]] && g.players[v.marks[id]].alive) die(v.marks[id], 'Genç Vampirin intikamı');
+    if(role === 'kahin'){ const c = roleHolder(g, 'cirak'); if(c){ v.roles[c.id] = 'kahin'; v.info[c.id].push({night: v.night, text: '🔮 Kâhin öldü. Artık yeni Kâhin sensin! Her gece birine bakabilirsin.'}); } }
+    if(role === 'avci' && !v.hunt && !v.hunted) v.hunt = {by: id};
+    for(const [kid, t] of Object.entries(v.kelle)) if(t === id && g.players[kid].alive && v.roles[kid] === 'kelle'){
+      v.roles[kid] = 'koylu'; v.info[kid].push({night: v.night, text: '🎯 Hedefin asılmadan öldü. Artık sıradan bir Köylüsün ve köyle birlikte kazanırsın.'});
+    }
   }
-  if(!alivePlayers(g).some(p => v.roles[p.id] === 'vampir')){
-    const j = roleHolder(g, 'temizlikci');
+  // Isıran vampir kalmadıysa yardımcılardan biri vampire dönüşür
+  if(!alivePlayers(g).some(p => BITERS.includes(v.roles[p.id]))){
+    const j = roleHolder(g, 'temizlikci') || roleHolder(g, 'vkahin');
     if(j){ v.roles[j.id] = 'vampir'; v.info[j.id].push({night: v.night, text: '🧛 Son vampir de öldü. Artık sen vampirsin: geceleri kurban seçersin.'}); }
   }
+  return out;
 }
 function vkMorning(g){
   const v = g.vk;
   const deaths = vkResolve(g, false);
   v.day = v.night;
-  v.result = {kind: 'night', night: v.night, deaths};
+  v.result = {kind: 'night', night: v.night, deaths, silenced: v.silenced};
   g.phase = 'day';
   if(!deaths.length) announce(g, 'Günaydın! Bu gece kimse ölmedi.', 'day');
   else announce(g, 'Günaydın! Bu gece ölenler: ' + deaths.map(d => nameOf(g, d.id) + ' (' + (d.role ? ROLES[d.role].name : 'rolü gizli') + ')').join(', ') + '.', 'day');
+  if(v.silenced) sysChat(g, '👵 Huysuz Nine ' + nameOf(g, v.silenced) + ' kişisini susturdu: bugün oy veremez.', 'all');
   if(v.hunt) return huntStart(g);
   vkCheckWin(g);
 }
 function huntStart(g){
   announce(g, '🏹 ' + nameOf(g, g.vk.hunt.by) + ' Avcıydı! Ölmeden önce son bir atış hakkı var… Kimi yanında götürecek?', 'hunt');
 }
+// Gündüz ölümü (Avcı ya da Silahşör vurdu): rol açıklanır, ardından zincirleme ölümler
+function dayKill(g, target){
+  const v = g.vk;
+  g.players[target].alive = false; v.revealed[target] = v.roles[target];
+  return vkCascade(g, [target]).map(x => x.id);
+}
 function vkShoot(g, p, target){
   const v = g.vk;
   if(!v.hunt || v.hunt.by !== p.id) return 'Şu an atış yapamazsın.';
   if(!g.players[target] || !g.players[target].alive || target === p.id) return 'Bu kişiyi vuramazsın.';
-  const killed = [target];
-  if(v.lovers && v.lovers.includes(target)){ const o = v.lovers.find(x => x !== target); if(g.players[o] && g.players[o].alive) killed.push(o); }
-  killed.forEach(id => { g.players[id].alive = false; v.revealed[id] = v.roles[id]; });
-  v.hunt = null;
-  v.shot = {by: p.id, target, role: v.roles[target], ts: now(), extra: killed.slice(1)};
+  v.hunt = null; v.hunted = true;
+  const extra = dayKill(g, target);
+  v.shot = {by: p.id, target, role: v.roles[target], ts: now(), extra, kind: 'avci'};
   logm(g, 'Avcı ' + p.name + ' vurdu: ' + nameOf(g, target) + ' (' + ROLES[v.roles[target]].name + ')');
-  announce(g, '🏹 Avcı ' + p.name + ', ' + nameOf(g, target) + ' kişisini vurdu! Rolü: ' + ROLES[v.roles[target]].name + (killed[1] ? '. Âşığı ' + nameOf(g, killed[1]) + ' da aşk acısından öldü.' : '.'), 'shot');
-  vkAfterDeaths(g, killed);
+  announce(g, '🏹 Avcı ' + p.name + ', ' + nameOf(g, target) + ' kişisini vurdu! Rolü: ' + ROLES[v.roles[target]].name + '.' + extraText(g, extra), 'shot');
+  if(v.hunt) return huntStart(g);
+  vkCheckWin(g);
+  return null;
+}
+const extraText = (g, ids) => ids.length ? ' Ardından ' + ids.map(id => nameOf(g, id) + ' (' + ROLES[g.vk.roles[id]].name + ')').join(', ') + ' de öldü.' : '';
+// Silahşör: gündüz 2 kurşun, günde bir atış; ateş edince kimliği herkese açıklanır
+function vkGun(g, p, target){
+  const v = g.vk;
+  if(!['day', 'vote'].includes(g.phase) || !p.alive || v.roles[p.id] !== 'silahsor') return 'Şu an ateş edemezsin.';
+  if(v.hunt) return 'Önce Avcının atışını bekle.';
+  if(!(v.bullets[p.id] > 0)) return 'Kurşunun kalmadı.';
+  if(v.gunDay[p.id] === v.day) return 'Bugün zaten ateş ettin.';
+  if(!g.players[target] || !g.players[target].alive || target === p.id) return 'Bu kişiyi vuramazsın.';
+  v.bullets[p.id]--; v.gunDay[p.id] = v.day; v.revealed[p.id] = 'silahsor';
+  delete v.votes[target];
+  const extra = dayKill(g, target);
+  v.shot = {by: p.id, target, role: v.roles[target], ts: now(), extra, kind: 'silahsor'};
+  if(isBad(v.roles[target])) (v.found[p.id] = v.found[p.id] || []).push(target);
+  logm(g, 'Silahşör ' + p.name + ' vurdu: ' + nameOf(g, target) + ' (' + ROLES[v.roles[target]].name + ')');
+  announce(g, '🔫 Silahşör ' + p.name + ', ' + nameOf(g, target) + ' kişisini vurdu! Rolü: ' + ROLES[v.roles[target]].name + '.' + extraText(g, extra), 'shot');
   if(v.hunt) return huntStart(g);
   vkCheckWin(g);
   return null;
@@ -491,8 +663,11 @@ function vkVoteStart(g){
   g.vk.votes = {}; g.phase = 'vote';
   announce(g, 'Oylama başladı! Asılmasını istediğin kişiyi seç.', 'vote');
 }
+const canVote = (g, id) => g.vk.silenced !== id && !g.vk.noVote[id];
 function vkVote(g, p, target){
   if(g.phase !== 'vote' || !p.alive || p.spect) return 'Şu an oy veremezsin.';
+  if(g.vk.silenced === p.id) return 'Huysuz Nine seni susturdu; bugün oy veremezsin. 👵';
+  if(g.vk.noVote[p.id]) return 'Köy Aptalı olarak açığa çıktın; artık oy veremezsin.';
   if(target !== 'pas' && (!g.players[target] || !g.players[target].alive)) return 'Geçersiz seçim.';
   if(target === p.id) return 'Kendine oy veremezsin.';
   g.vk.votes[p.id] = target;
@@ -501,7 +676,7 @@ function vkVote(g, p, target){
 export function vkTally(g){
   const v = g.vk, cnt = {};
   for(const [vid, t] of Object.entries(v.votes)){
-    if(!g.players[vid] || !g.players[vid].alive || t === 'pas') continue;
+    if(!g.players[vid] || !g.players[vid].alive || t === 'pas' || !canVote(g, vid) || !g.players[t] || !g.players[t].alive) continue;
     cnt[t] = (cnt[t] || 0) + (v.roles[vid] === 'muhtar' ? 2 : 1);
   }
   const max = Math.max(0, ...Object.values(cnt));
@@ -509,7 +684,7 @@ export function vkTally(g){
   let by = null;
   if(top.length > 1){
     const m = roleHolder(g, 'muhtar');
-    if(m && top.includes(v.votes[m.id])){ top = [v.votes[m.id]]; by = 'muhtar'; }
+    if(m && canVote(g, m.id) && top.includes(v.votes[m.id])){ top = [v.votes[m.id]]; by = 'muhtar'; }
   }
   return {cnt, lynch: top.length === 1 ? top[0] : null, tie: top.length > 1 ? top : null, by};
 }
@@ -522,29 +697,37 @@ function vkEndVote(g){
     return;
   }
   const id = t.lynch, role = v.roles[id];
+  // Köy Aptalı: ilk asılışta ölmez, rolü açıklanır ve oy hakkını kaybeder
+  if(role === 'aptal' && !v.idiot[id]){
+    v.idiot[id] = true; v.noVote[id] = true; v.revealed[id] = 'aptal';
+    v.result = {kind: 'vote', lynch: null, idiot: id};
+    logm(g, 'Gün ' + v.day + ': ' + nameOf(g, id) + ' asılacaktı ama Köy Aptalı çıktı');
+    announce(g, '🤪 ' + nameOf(g, id) + ' asılacaktı ama Köy Aptalı olduğu ortaya çıktı! Köy ona acıdı: yaşıyor ama artık oy veremez.', 'dusk');
+    return;
+  }
   if(isBad(role)){
     v.goodVotes = v.goodVotes || {};
     for(const [vid, tg] of Object.entries(v.votes)) if(tg === id && ROLES[v.roles[vid]] && ROLES[v.roles[vid]].team === 'koy') bonus(v.goodVotes, vid, 1);
   }
   g.players[id].alive = false; v.revealed[id] = role;
-  const died = [id];
-  let lover = null;
-  if(v.lovers && v.lovers.includes(id)){ const o = v.lovers.find(x => x !== id); if(g.players[o] && g.players[o].alive){ lover = o; g.players[o].alive = false; v.revealed[o] = v.roles[o]; died.push(o); } }
-  v.result = {kind: 'vote', lynch: id, role, by: t.by, lover};
-  logm(g, 'Gün ' + v.day + ': ' + nameOf(g, id) + ' asıldı (' + ROLES[role].name + ')' + (lover ? '; âşığı ' + nameOf(g, lover) + ' de öldü' : ''));
-  announce(g, nameOf(g, id) + ' köy meydanında asıldı. Rolü: ' + ROLES[role].name + (t.by ? ' (eşitliği Muhtar bozdu)' : '') + '.' + (lover ? ' Âşığı ' + nameOf(g, lover) + ' (' + ROLES[v.roles[lover]].name + ') aşk acısından öldü.' : ''), 'dusk');
+  const kh = Object.keys(v.kelle).find(k => v.kelle[k] === id && g.players[k].alive && v.roles[k] === 'kelle');
+  const extra = kh ? [] : vkCascade(g, [id]);
+  const lover = (extra.find(x => x.why === 'aşk acısı') || {}).id || null;
+  v.result = {kind: 'vote', lynch: id, role, by: t.by, lover, extra: extra.map(x => x.id)};
+  logm(g, 'Gün ' + v.day + ': ' + nameOf(g, id) + ' asıldı (' + ROLES[role].name + ')' + (extra.length ? '; ardından ' + extra.map(x => nameOf(g, x.id)).join(', ') + ' öldü' : ''));
+  announce(g, nameOf(g, id) + ' köy meydanında asıldı. Rolü: ' + ROLES[role].name + (t.by ? ' (eşitliği Muhtar bozdu)' : '') + '.' + extraText(g, extra.map(x => x.id)), 'dusk');
   if(role === 'deli'){ vkEnd(g, 'deli', nameOf(g, id) + ' (Deli) asılarak tek başına kazandı!'); return; }
-  vkAfterDeaths(g, died);
+  if(kh){ vkEnd(g, 'kelle', nameOf(g, kh) + ' (Kelle Avcısı) hedefi ' + nameOf(g, id) + ' kişisini astırarak tek başına kazandı!'); return; }
   if(v.hunt) return huntStart(g);
   vkCheckWin(g);
 }
 function vkCheckWin(g){
   const v = g.vk; if(v.winner || v.hunt) return;
   const al = alivePlayers(g), V = al.filter(p => isVampTeam(v.roles[p.id])).length;
-  const S = al.some(p => v.roles[p.id] === 'serikatil');
-  if(!V && !S) return vkEnd(g, 'koy', 'Köylüler kazandı! Tüm tehlikeler yok edildi.');
-  if(S && al.length <= 2) return vkEnd(g, 'serikatil', 'Seri Katil kazandı! Son kalan o oldu.');
-  if(!S && V >= al.length - V) return vkEnd(g, 'vamp', 'Vampirler kazandı! Köy artık onların.');
+  const solo = al.filter(p => v.roles[p.id] === 'serikatil' || v.roles[p.id] === 'kundakci');
+  if(!V && !solo.length) return vkEnd(g, 'koy', 'Köylüler kazandı! Tüm tehlikeler yok edildi.');
+  if(solo.length && al.length <= 2){ const r = v.roles[solo[0].id]; return vkEnd(g, r, ROLES[r].name + ' kazandı! Son kalan o oldu.'); }
+  if(!solo.length && V >= al.length - V) return vkEnd(g, 'vamp', 'Vampirler kazandı! Köy artık onların.');
 }
 function vkEnd(g, winner, text){
   const v = g.vk;
@@ -558,12 +741,12 @@ function vkEnd(g, winner, text){
   });
   for(const id of winners){
     const r = v.roles[id];
-    if(r === 'serikatil' || r === 'deli') addPts(items, id, P.solo, ROLES[r].name + ' olarak tek başına kazandı');
+    if(SOLO_WIN.includes(r)) addPts(items, id, P.solo, ROLES[r].name + ' olarak tek başına kazandı');
     else addPts(items, id, isVampTeam(r) ? P.vampWin : P.win, 'Kazanan takım');
-    if(alive(id) && r !== 'serikatil') addPts(items, id, P.alive, 'Sona kadar hayatta');
+    if(alive(id) && r !== 'serikatil' && r !== 'kundakci') addPts(items, id, P.alive, 'Sona kadar hayatta');
   }
-  for(const [id, n] of Object.entries(v.goodVotes || {})) addPts(items, id, n * P.goodVote, 'Vampire / Seri Katil\'e doğru oy');
-  for(const [id, arr] of Object.entries(v.found || {})) addPts(items, id, arr.length * P.find, 'Gece kötü birini buldu');
+  for(const [id, n] of Object.entries(v.goodVotes || {})) addPts(items, id, n * P.goodVote, 'Vampire / katile doğru oy');
+  for(const [id, arr] of Object.entries(v.found || {})) if(Array.isArray(arr) && arr.length) addPts(items, id, arr.length * P.find, 'Kötü birini buldu');
   award(g, 'vk', ids, winners, items, 'Vampir Köylü');
 }
 
@@ -751,9 +934,15 @@ export function modCommand(g, m){
       if(g.phase !== 'lobby') return 'Önce mevcut oyunu bitir (Lobiye dön).';
       g.game = m.game; return null;
     }
+    case 'rollRoles': {
+      if(g.phase !== 'lobby') return 'Önce lobiye dön.';
+      const r = drawRoles(Math.max(4, players(g).length)); delete r.koylu;   // köylüler kalan yerleri doldurur
+      g.settings.vk.roles = r; g.settings.vk.random = false; return null;
+    }
     case 'settings': {
       const s = g.settings;
-      if(m.vk && m.vk.roles){ const r = {}; for(const k of SPECIAL){ const n = m.vk.roles[k] | 0; if(n > 0) r[k] = Math.min(k === 'vampir' ? 8 : 1, n); } s.vk.roles = r; }
+      if(m.vk && m.vk.roles){ const r = {}; for(const k of SPECIAL){ const n = m.vk.roles[k] | 0; if(n > 0) r[k] = Math.min(roleCap(k), n); } s.vk.roles = r; }
+      if(m.vk && m.vk.random !== undefined) s.vk.random = !!m.vk.random;
       if(m.kos){ s.kos.moles = Math.max(1, Math.min(3, m.kos.moles | 0 || 1)); s.kos.mode = m.kos.mode === 'gizli' ? 'gizli' : 'bilmez'; s.kos.cat = kosCats().includes(m.kos.cat) ? m.kos.cat : ''; }
       if(m.quiz){ s.quiz.count = Math.max(3, Math.min(30, m.quiz.count | 0 || 10)); s.quiz.secs = Math.max(10, Math.min(60, m.quiz.secs | 0 || 20)); if(m.quiz.teamMode) s.quiz.teamMode = m.quiz.teamMode === 'top' ? 'top' : 'ort'; }
       return null;
@@ -906,6 +1095,7 @@ export function botStep(g){
   for(const p of bots){
     if(g.teams.length && !p.team && g.game === 'quiz'){ p.team = pick(g.teams).id; acted = true; }
     if(p.spect || !go()) continue;
+    if(g.game === 'vk' && g.vk && g.vk.roles[p.id] === 'silahsor' && p.alive && g.phase === 'day' && Math.random() < .08){ const o = others(p); if(o.length && !vkGun(g, p, pick(o).id)){ acted = true; continue; } }
     if(g.game === 'vk' && g.vk && g.vk.hunt && g.vk.hunt.by === p.id){ const o = others(p); if(o.length){ vkShoot(g, p, pick(o).id); acted = true; } continue; }
     if(g.game === 'vk' && g.vk && p.alive){
       const v = g.vk, role = v.roles[p.id];
@@ -918,11 +1108,15 @@ export function botStep(g){
       }
       else if(g.phase === 'night' && role !== 'cadi' && role !== 'copcatan'){
         const opts = vkActOptions(g, p);
-        const done = role === 'vampir' ? v.vampVotes[p.id] : v.acts[p.id];
+        const biter = BITERS.includes(role);
+        const done = biter ? v.vampVotes[p.id] : v.acts[p.id];
         if(opts && opts.length && !done){
           // vampirler çoğunlukla takım arkadaşının seçtiği kişiye gider
           const mate = Object.values(v.vampVotes).find(t => opts.includes(t));
-          vkAct(g, p, role === 'vampir' && mate && Math.random() < .8 ? mate : pick(opts)); acted = true;
+          if(role === 'kundakci' && v.doused.length >= 2 && Math.random() < .4) vkAct(g, p, 'ates');
+          else vkAct(g, p, biter && mate && Math.random() < .8 ? mate : pick(opts));
+          if(role === 'genc' && !v.marks[p.id]) vkMark(g, p, pick(opts));
+          acted = true;
         }
       }
       if(g.phase === 'vote' && !v.votes[p.id]){ const o = others(p); if(o.length){ vkVote(g, p, pick(o).id); acted = true; } }
@@ -953,6 +1147,8 @@ export function playerAction(g, p, m){
   if(g.paused) return 'Oyun bekletiliyor.';
   if(g.game === 'vk' && g.vk){
     if(m.t === 'act') return vkAct(g, p, m.target, m.target2);
+    if(m.t === 'mark') return vkMark(g, p, m.target);
+    if(m.t === 'gun') return vkGun(g, p, m.target);
     if(m.t === 'witch') return vkWitch(g, p, m);
     if(m.t === 'shoot') return vkShoot(g, p, m.target);
     if(m.t === 'vote') return vkVote(g, p, m.target);
@@ -1006,15 +1202,23 @@ export function view(g, me, isMod, online){
   if(isMod){ s.settings = g.settings; s.log = g.log.slice(-60); s.kosCats = kosCats(); }
 
   if(g.game === 'vk' && vk){
-    const v = {night: vk.night, day: vk.day, result: vk.result, winner: vk.winner, counts: {}, hunt: vk.hunt, shot: vk.shot || null};
-    for(const r of Object.values(vk.start || vk.roles)) v.counts[r] = (v.counts[r] || 0) + 1;   // başlangıç dağılımı (dönüşümler gizli kalsın)
+    const v = {night: vk.night, day: vk.day, result: vk.result, winner: vk.winner, counts: {}, hunt: vk.hunt, shot: vk.shot || null,
+      silenced: vk.silenced, noVote: Object.keys(vk.noVote || {}), random: !!vk.random, teamCounts: {koy: 0, vamp: 0, tarafsiz: 0}};
+    for(const r of Object.values(vk.start || vk.roles)){ v.counts[r] = (v.counts[r] || 0) + 1; v.teamCounts[ROLES[r].team]++; }   // başlangıç dağılımı (dönüşümler gizli kalsın)
+    if(vk.random && !isMod && g.phase !== 'end') v.counts = null;   // rastgele dağılımda oyuncular yalnızca takım sayılarını görür
     if(g.phase === 'vote' || g.phase === 'dusk'){ v.votes = vk.votes; }   // açık oylama: kim kime oy verdi herkes görür
     if(me && vk.roles[me.id]){
       const role = vk.roles[me.id];
       v.myRole = role;
       v.info = vk.info[me.id] || [];
       v.opts = vkActOptions(g, me);
-      v.myAct = role === 'vampir' ? vk.vampVotes[me.id] : vk.acts[me.id];
+      v.myAct = BITERS.includes(role) ? vk.vampVotes[me.id] : vk.acts[me.id];
+      if(role === 'genc') v.mark = vk.marks[me.id] || null;
+      if(role === 'kardes') v.siblings = Object.keys(vk.start).filter(id => vk.start[id] === 'kardes' && id !== me.id);
+      if(vk.kelle[me.id] && role === 'kelle') v.kelleTarget = vk.kelle[me.id];
+      if(role === 'silahsor'){ v.bullets = vk.bullets[me.id] || 0; v.canGun = ['day', 'vote'].includes(g.phase) && v.bullets > 0 && vk.gunDay[me.id] !== vk.day && !vk.hunt; }
+      if(role === 'kundakci') v.doused = vk.doused.filter(id => g.players[id] && g.players[id].alive);
+      if(role === 'saglam') v.lives = vk.lives[me.id] || 0;
       if(isVampTeam(role)){
         v.team = Object.keys(vk.roles).filter(id => isVampTeam(vk.roles[id]));
         v.teamRoles = Object.fromEntries(v.team.map(id => [id, vk.roles[id]]));
@@ -1036,7 +1240,8 @@ export function view(g, me, isMod, online){
       v.tally = (g.phase === 'vote') ? vkTally(g) : null;
       v.history = vk.history;
       v.waiting = g.phase === 'night' ? alivePlayers(g).filter(p => { const r = vk.roles[p.id]; if(!vkActOptions(g, p)) return false;
-        return r === 'vampir' ? !vk.vampVotes[p.id] : r === 'cadi' ? !vk.witch[p.id] : !vk.acts[p.id]; }).map(p => p.id) : [];
+        return BITERS.includes(r) ? !vk.vampVotes[p.id] : r === 'cadi' ? !vk.witch[p.id] : !vk.acts[p.id]; }).map(p => p.id) : [];
+      v.marks = vk.marks; v.doused = vk.doused; v.lives = vk.lives; v.bullets = vk.bullets; v.kelle = vk.kelle; v.balance = roleBalance(Object.values(vk.start).reduce((a, r) => (a[r] = (a[r] || 0) + 1, a), {}));
       v.lovers = vk.lovers; v.potions = vk.potions; v.witch = vk.witch; v.janUses = vk.janUses; v.start = vk.start;
     }
     s.vk = v;

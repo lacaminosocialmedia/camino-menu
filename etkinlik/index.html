@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=5">
+<link rel="stylesheet" href="ortak.css?v=6">
 <style>
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--safe-t)) 20px 10px;background:rgba(10,10,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top img{height:34px}
@@ -202,8 +202,10 @@ footer a{color:var(--muted)}
       <div style="border-color:#d14f9b"><b>🃏 Deli</b><span>Gündüz oylamasıyla asıldığında.</span></div>
     </div>
 
-    <h3 class="t rv">Kişi sayısına göre dağılım</h3>
-    <p class="prose rv" style="margin-bottom:14px">Temel kural: <b>vampir sayısı ≈ oyuncu sayısı ÷ 4</b>. Moderatör panelindeki "önerilen dağılım" düğmesi bu tabloyu kullanır; istersen değiştirebilirsin.</p>
+    <h3 class="t rv">🎲 Rastgele dengeli dağılım</h3>
+    <p class="prose rv" style="margin-bottom:14px">Çoğu gece roller <b>rastgele ama dengeli</b> dağıtılır: her rolün bir güç puanı vardır (Kâhin güçlü bir köylü, Alfa Vampir güçlü bir kötü gibi). Sistem kişi sayısına göre vampir takımını (≈ kişi ÷ 4.5) ve kalabalıkta 1–2 tarafsızı seçer, köyün özel rollerini rastgele çeker ve yüzlerce deneme arasından iki tarafın gücü birbirine en yakın olanı kullanır. Böylece her oyun farklı ama adil olur. Bu modda oyuncular hangi rollerin oyunda olduğunu bilmez; sadece kaç kişinin köyde, kaçının vampir takımında olduğunu görür.</p>
+    <h3 class="t rv">Elle seçilecekse önerilen dağılım</h3>
+    <p class="prose rv" style="margin-bottom:14px">Moderatör rolleri elle de seçebilir. Temel kural: <b>vampir sayısı ≈ oyuncu sayısı ÷ 4.5</b>. Paneldeki "önerilen dağılım" düğmesi bu tabloyu kullanır.</p>
     <div class="tblwrap rv"><table class="dist" id="dist"></table></div>
 
     <div class="cta-row rv"><a class="btn acc" href="oyna.html">🧛 Oyuna katıl</a></div>
@@ -305,14 +307,15 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="ortak.js?v=5"></script>
+<script src="ortak.js?v=6"></script>
 <script>
 (function(){
   const {ROLES, TEAMS, esc, $} = CE;
-  const order = ['koylu', 'vampir', 'temizlikci', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'cirak', 'dedektif', 'imam', 'muhafiz', 'cadi', 'avci', 'copcatan', 'barmen', 'medyum', 'lanetli'];
+  const order = ['koylu'].concat(CE.ROLE_ORDER);
   const when = {koylu:'gündüz', vampir:'gece', serikatil:'gece', deli:'gündüz', muhtar:'gündüz', doktor:'gece', kahin:'gece', dedektif:'gece', imam:'gece', muhafiz:'gece',
-    temizlikci:'gece', cadi:'gece', avci:'ölünce', copcatan:'ilk gece', barmen:'gece', medyum:'gece sohbeti', lanetli:'pasif', cirak:'pasif'};
-  const whenTxt = w => w === 'gece' ? '🌙 gece görevi' : w === 'gündüz' ? '☀️ gündüz' : w === 'ölünce' ? '🏹 ölünce atış' : w === 'ilk gece' ? '💘 sadece ilk gece' : w === 'gece sohbeti' ? '🕯️ geceleri ölülerle konuşur' : '🌑 kendiliğinden';
+    temizlikci:'gece', cadi:'gece', avci:'ölünce', copcatan:'ilk gece', barmen:'gece', medyum:'gece sohbeti', lanetli:'pasif', cirak:'pasif',
+    alfa:'gece', genc:'gece', vkahin:'gece', nine:'gece', gardiyan:'gece', kizil:'gece', kundakci:'gece', saglam:'pasif', aptal:'pasif', kardes:'pasif', kelle:'pasif', silahsor:'gündüz silahı'};
+  const whenTxt = w => w === 'gece' ? '🌙 gece görevi' : w === 'gündüz' ? '☀️ gündüz' : w === 'ölünce' ? '🏹 ölünce atış' : w === 'ilk gece' ? '💘 sadece ilk gece' : w === 'gece sohbeti' ? '🕯️ geceleri ölülerle konuşur' : w === 'gündüz silahı' ? '🔫 gündüz ateş eder' : '🌑 kendiliğinden';
   $('#roles').innerHTML = order.map(k => { const r = ROLES[k];
     return '<article class="role rv" style="--rc:' + r.c + '"><div class="pic">' + CE.roleArt(k, 'rart') + '</div><div class="bd"><h4>' + r.ico + ' ' + r.n + '</h4>' +
       '<span class="tm" style="color:' + r.c + '">' + TEAMS[r.team] + '</span><span class="wh">' + whenTxt(when[k]) + '</span><p>' + esc(r.d) + '</p></div></article>'; }).join('');

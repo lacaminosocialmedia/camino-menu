@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=5">
+<link rel="stylesheet" href="ortak.css?v=6">
 <style>
 html,body{height:100%;overflow:hidden;background:#000}
 body{user-select:none;-webkit-user-select:none}
@@ -347,7 +347,7 @@ body:not(.idle) .corner{opacity:1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=5"></script>
+<script src="ortak.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -523,7 +523,7 @@ function drawIntro(){
   }[G];
   const g = GAMES[G];
   let right = '';
-  if(G === 'vk') right = '<div class="chars">' + ['vampir', 'koylu', 'doktor', 'kahin', 'serikatil', 'deli', 'muhtar', 'imam', 'dedektif', 'muhafiz', 'temizlikci', 'cadi', 'avci', 'copcatan', 'barmen', 'medyum', 'lanetli', 'cirak'].map((k, i) => '<div style="animation-delay:' + (i * .08) + 's">' + CE.roleArt(k, 'ca') + '<span>' + ROLES[k].n + '</span></div>').join('') + '</div>';
+  if(G === 'vk') right = '<div class="chars">' + ['vampir', 'koylu', 'doktor', 'kahin', 'serikatil', 'deli', 'muhtar', 'imam', 'dedektif', 'muhafiz'].concat(CE.ROLE_ORDER.filter(k => !['vampir', 'doktor', 'kahin', 'serikatil', 'deli', 'muhtar', 'imam', 'dedektif', 'muhafiz'].includes(k)).sort(() => Math.random() - .5).slice(0, 8)).map((k, i) => '<div style="animation-delay:' + (i * .08) + 's">' + CE.roleArt(k, 'ca') + '<span>' + ROLES[k].n + '</span></div>').join('') + '</div>';
   else right = '<div class="center" style="position:relative"><div style="font-size:300px;line-height:1">' + g.ico + '</div></div>';
   $('#scene').innerHTML = '<div class="intro"><div><div class="eyb">Nasıl oynanır?</div><h1>' + ({vk: 'Vampir Köylü', kos: 'Köstebek Kim?', quiz: 'Quiz Night'}[G]) + '</h1><ul>' + R.map((t, i) => '<li data-i="' + (i + 1) + '">' + t + '</li>').join('') + '</ul></div>' + right + '</div>';
 }
@@ -605,8 +605,8 @@ function drawVillage(fresh){
     const role = p.role && p.role !== 'gizli' ? ROLES[p.role] : null;
     h.classList.toggle('revealed', !!role);
     const tag = h.querySelector('.tag');
-    if(dead || (S.phase === 'end' && role)){ tag.textContent = role ? role.ico + ' ' + role.n : '🔒 rolü gizli'; h.style.setProperty('--rc', role ? role.c : '#666'); }
-    h.classList.toggle('showrole', S.phase === 'end' && !!role);
+    if(dead || role){ tag.textContent = role ? role.ico + ' ' + role.n : '🔒 rolü gizli'; h.style.setProperty('--rc', role ? role.c : '#666'); }
+    h.classList.toggle('showrole', !!role);
     const vb = h.querySelector('.votes');
     const c = S.phase === 'vote' || S.phase === 'dusk' ? (cnt[p.id] || 0) : 0;
     vb.textContent = c; vb.classList.toggle('on', c > 0);
@@ -614,8 +614,11 @@ function drawVillage(fresh){
   }
   // Alt bilgi
   const alive = list.filter(p => p.alive).length;
-  const comp = Object.entries(v.counts || {}).map(([r, c]) => '<span>' + ROLES[r].ico + ' ' + ROLES[r].n + (c > 1 ? ' ×' + c : '') + '</span>').join('');
-  $('#vinfo').innerHTML = '<span>🏠 Yaşayan: <b>' + alive + '</b></span><span>🪦 Ölen: <b>' + (n - alive) + '</b></span>' + (S.phase === 'vote' ? '<span>🗳️ Oy veren: <b>' + Object.keys(v.votes || {}).length + '/' + alive + '</b></span>' : '') + comp;
+  const tc = v.teamCounts || {};
+  const comp = v.counts ? Object.entries(v.counts).map(([r, c]) => '<span>' + ROLES[r].ico + ' ' + ROLES[r].n + (c > 1 ? ' ×' + c : '') + '</span>').join('')
+    : '<span>🎲 Gizli roller:</span><span>🌾 Köy ' + (tc.koy || 0) + '</span><span>🧛 Vampir takımı ' + (tc.vamp || 0) + '</span>' + (tc.tarafsiz ? '<span>⚖️ Tarafsız ' + tc.tarafsiz + '</span>' : '');
+  const silent = v.silenced && S.phase !== 'night' ? '<span>👵 Susturulan: <b>' + pname(v.silenced) + '</b></span>' : '';
+  $('#vinfo').innerHTML = '<span>🏠 Yaşayan: <b>' + alive + '</b></span><span>🪦 Ölen: <b>' + (n - alive) + '</b></span>' + (S.phase === 'vote' ? '<span>🗳️ Oy veren: <b>' + Object.keys(v.votes || {}).length + '/' + alive + '</b></span>' : '') + silent + comp;
 }
 
 /* ---------- BİLGİ YARIŞMASI ---------- */
@@ -738,7 +741,7 @@ function events(a, b){
     if(v.hunt && (!a.vk || !a.vk.hunt)){ sfx('vote'); overlay('<div class="k">Son nefes…</div><h1>🏹 ' + esc(pl(v.hunt.by).n || '?') + ' bir Avcıydı!</h1><p>Yere düşmeden önce son bir ok atacak. Kimi yanında götürecek?</p>', 6000); }
     if(v.shot && (!a.vk || !a.vk.shot || a.vk.shot.ts !== v.shot.ts)){
       sfx('death'); setTimeout(flash, 300);
-      overlay('<div class="k">🏹 Avcının oku</div><div class="who"><div class="victim">' + avatar(pl(v.shot.target)) + '<b>' + esc(pl(v.shot.target).n || '?') + ' vuruldu!</b>' + roleFlip(v.shot.role, 1.6) + '</div></div>' + (v.shot.extra && v.shot.extra.length ? '<p>💔 Âşığı ' + esc(pl(v.shot.extra[0]).n || '?') + ' da aşk acısından öldü.</p>' : ''), 7000);
+      overlay('<div class="k">' + (v.shot.kind === 'silahsor' ? '🔫 Silahşör ' + esc(pl(v.shot.by).n || '?') + ' ateş etti!' : '🏹 Avcının oku') + '</div><div class="who"><div class="victim">' + avatar(pl(v.shot.target)) + '<b>' + esc(pl(v.shot.target).n || '?') + ' vuruldu!</b>' + roleFlip(v.shot.role, 1.6) + '</div></div>' + (v.shot.extra && v.shot.extra.length ? '<p>☠️ Ardından ' + v.shot.extra.map(id => esc(pl(id).n || '?')).join(', ') + ' de öldü.</p>' : ''), 7000);
     }
   }
   if(a.game !== b.game || a.phase === b.phase && !(b.vk && a.vk && b.vk.night !== a.vk.night) && !(b.quiz && a.quiz && b.quiz.qi !== a.quiz.qi) && !(b.kos && a.kos && b.kos.round !== a.kos.round)) return;
@@ -751,6 +754,7 @@ function events(a, b){
     if(ph === 'day' && v.result && v.result.kind === 'night'){
       sfx('morning');
       overlay('<div class="k">Gün ' + v.day + '</div><h1>☀️ Günaydın köy!</h1><p>Bakalım bu gece neler oldu…</p>', 3200, 'minor');
+      if(v.result.silenced){ const q = b.players.find(x => x.id === v.result.silenced) || {}; setTimeout(() => overlay('<div class="k">👵 Huysuz Nine</div><h1>' + esc(q.n || '?') + ' sustu!</h1><p>Bugün oy veremez.</p>', 4000, 'minor'), 0); }
       if(!v.result.deaths.length) overlay('<h1>🎉 Bu gece kimse ölmedi!</h1><p>Köy derin bir nefes aldı… ama tehlike geçmedi.</p>', 5000);
       if(v.result.deaths.length) setTimeout(flash, 3400);
       v.result.deaths.forEach(d => {
@@ -766,11 +770,12 @@ function events(a, b){
         const p = b.players.find(x => x.id === v.result.lynch) || {};
         sfx('death');
         overlay('<div class="k">Köy kararını verdi</div><div class="who"><div class="victim">' + avatar(p) + '<b>' + esc(p.n || '?') + ' asıldı</b>' + roleFlip(v.result.role, 1.8) + '</div></div>' + (v.result.by ? '<p>Eşitliği Muhtar bozdu.</p>' : ''), 7000);
-        if(v.result.lover){ const q = b.players.find(x => x.id === v.result.lover) || {}; overlay('<div class="k">💔 Aşk acısı</div><div class="who"><div class="victim">' + avatar(q) + '<b>' + esc(q.n || '?') + '</b>' + roleFlip(q.role && q.role !== 'gizli' ? q.role : null, 1.4) + '</div></div><p>Âşığını kaybetmeye dayanamadı…</p>', 6500); }
-      } else overlay('<h1>🤝 Kimse asılmadı</h1><p>' + (v.result.tie ? 'Oylar eşit çıktı.' : 'Kimse oy vermedi.') + '</p>', 5000);
+        (v.result.extra || (v.result.lover ? [v.result.lover] : [])).forEach(id => { const q = b.players.find(x => x.id === id) || {}, love = id === v.result.lover; overlay('<div class="k">' + (love ? '💔 Aşk acısı' : '☠️ Zincirleme ölüm') + '</div><div class="who"><div class="victim">' + avatar(q) + '<b>' + esc(q.n || '?') + '</b>' + roleFlip(q.role && q.role !== 'gizli' ? q.role : null, 1.4) + '</div></div><p>' + (love ? 'Âşığını kaybetmeye dayanamadı…' : 'Bir ölüm diğerini getirdi…') + '</p>', 6500); });
+      } else if(v.result.idiot){ const q = b.players.find(x => x.id === v.result.idiot) || {}; sfx('wrong'); overlay('<div class="k">İp koptu!</div><div class="who"><div class="victim">' + avatar(q) + '<b>' + esc(q.n || '?') + '</b>' + roleFlip('aptal', 1.4) + '</div></div><p>🤪 Köy Aptalıymış! Köy ona acıdı: yaşıyor ama artık oy veremez.</p>', 7000); }
+      else overlay('<h1>🤝 Kimse asılmadı</h1><p>' + (v.result.tie ? 'Oylar eşit çıktı.' : 'Kimse oy vermedi.') + '</p>', 5000);
     }
     if(ph === 'end'){
-      const W = {koy: ['🌾', 'Köylüler kazandı!'], vamp: ['🧛', 'Vampirler kazandı!'], serikatil: ['🔪', 'Seri Katil kazandı!'], deli: ['🃏', 'Deli kazandı!']}[v.winner] || ['🏁', 'Oyun bitti'];
+      const W = CE.WINNERS[v.winner] || ['🏁', 'Oyun bitti'];
       sfx('win'); setTimeout(confetti, 600);
       overlay('<div class="k">Oyun bitti</div><h1>' + W[0] + ' ' + W[1] + '</h1><p>' + esc((b.ann ? b.ann.text : '').replace('🏆 ', '')) + '</p>', 9000);
       pointsOverlay(b);

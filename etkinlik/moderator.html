@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=5">
+<link rel="stylesheet" href="ortak.css?v=6">
 <style>
 .login{max-width:440px;margin:0 auto;padding:calc(40px + var(--safe-t)) 20px 40px}
 .login .logo{display:block;height:46px;margin:0 auto 18px}
@@ -62,6 +62,7 @@
 .gcard.on{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,var(--bg2))}
 .set{margin-top:16px}
 .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mode{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;background:var(--bg2);border:2px solid var(--line);color:#fff;cursor:pointer}.mode b{font-size:16px}.mode small{color:var(--muted);font-size:12px;line-height:1.4}.mode.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg2))}
 .step{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
 .step .ri{font-size:22px}
 .step .rn{flex:1;font-size:14px}
@@ -176,7 +177,7 @@ select.field{appearance:none}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=5"></script>
+<script src="ortak.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -297,6 +298,8 @@ $('#plist').onclick = e => {
 /* ---------- Kontrol paneli ---------- */
 const SPECIAL = CE.ROLE_ORDER;
 const suggest = CE.suggest;
+const balance = (r, koy) => Object.entries(r || {}).reduce((a, [k, c]) => a + (CE.ROLE_VALUE[k] || 0) * c, 0) + Math.max(0, koy || 0) * CE.ROLE_VALUE.koylu;
+const fmtBal = b => (b > 0 ? '+' : '') + b + (Math.abs(b - 1) <= 2 ? ' ✓ dengeli' : b > 3 ? ' (köy güçlü)' : b < -1 ? ' (kötüler güçlü)' : '');
 let lastCtl = '';
 function render(){
   drawPlayers(); drawChat(); drawTv(); drawScore();
@@ -319,11 +322,15 @@ function lobbyCtl(){
   h += '<div class="games">' + Object.entries(GAMES).map(([k, g]) => '<button class="gcard' + (S.game === k ? ' on' : '') + '" style="--gc:' + g.c + '" data-game="' + k + '"><div class="e">' + g.ico + '</div><b>' + g.n + '</b></button>').join('') + '</div>';
   if(S.game === 'vk'){
     const r = st.vk.roles || {}, sum = SPECIAL.reduce((a, k) => a + (r[k] || 0), 0), koy = n - sum;
-    h += '<div class="set box"><h4>Roller (' + n + ' oyuncu)</h4><div class="steps">' + SPECIAL.map(k => '<div class="step"><span class="ri">' + ROLES[k].ico + '</span><span class="rn">' + ROLES[k].n + '</span><button data-rm="' + k + '">−</button><b>' + (r[k] || 0) + '</b><button data-rp="' + k + '">+</button></div>').join('') +
+    const rnd = !!st.vk.random;
+    h += '<div class="set box"><h4>Rol dağıtımı</h4><div class="modes"><button class="mode' + (rnd ? ' on' : '') + '" data-rmode="1"><b>🎲 Rastgele dengeli</b><small>Roller oyun başlarken gizlice ve dengeli çekilir. Oyuncular sadece takım sayılarını görür; sen tümünü görürsün.</small></button>' +
+      '<button class="mode' + (rnd ? '' : ' on') + '" data-rmode="0"><b>✋ Elle seç</b><small>Rolleri sen belirlersin; herkes oyundaki rol listesini görür.</small></button></div>' +
+      (rnd ? '<p class="small muted" style="margin-top:10px">' + n + ' kişiyle yaklaşık: 🧛 ' + Math.max(1, Math.round(Math.max(n, 4) / 4.5)) + ' vampir takımı' + (n >= 9 ? ' · ⚖️ ' + (n >= 18 ? 2 : 1) + ' tarafsız' : n >= 7 ? ' · belki 1 tarafsız' : '') + ' · gerisi köy (yarısı kadarı özel rollü). ' + CE.ROLE_ORDER.length + ' rol havuzundan çekilir.</p></div>' : '</div>');
+    if(!rnd) h += '<div class="set box"><h4>Roller (' + n + ' oyuncu) · güç dengesi: <span class="' + (Math.abs(balance(r, koy) - 1) > 4 ? 'warn-txt' : '') + '">' + fmtBal(balance(r, koy)) + '</span></h4><div class="steps">' + SPECIAL.map(k => '<div class="step"><span class="ri">' + ROLES[k].ico + '</span><span class="rn">' + ROLES[k].n + '</span><button data-rm="' + k + '">−</button><b>' + (r[k] || 0) + '</b><button data-rp="' + k + '">+</button></div>').join('') +
       '<div class="step"><span class="ri">🌾</span><span class="rn">Köylü (kalanlar)</span><b style="width:auto;padding:0 8px" class="' + (koy < 0 ? 'warn-txt' : '') + '">' + koy + '</b></div></div>' +
-      '<div class="ctl"><button class="btn ghost sm" id="sug">✨ ' + n + ' kişi için önerilen dağılım</button></div>' +
+      '<div class="ctl"><button class="btn ghost sm" id="sug">✨ ' + n + ' kişi için önerilen dağılım</button><button class="btn ghost sm" data-c="rollRoles">🎲 Dengeli rastgele doldur</button></div>' +
       (koy < 0 ? '<p class="note warn-txt">Seçilen rol sayısı oyuncu sayısından fazla.</p>' : '') +
-      '<p class="small muted" style="margin-top:8px">Kural: vampir sayısı ≈ oyuncu sayısı ÷ 4. Vampirler + tarafsızlar, köylülerin yarısını geçmesin.</p></div>';
+      '<p class="small muted" style="margin-top:8px">Güç dengesi: 0 civarı = dengeli, + köyün lehine, − kötülerin lehine. Kural: vampir sayısı ≈ oyuncu sayısı ÷ 4.5. Kardeş 0 ya da 2 olur.</p></div>';
   }
   if(S.game === 'kos'){
     const k = st.kos;
@@ -525,7 +532,8 @@ function vkCtl(){
     else h += '<p class="note" style="color:var(--ok)">✓ Herkes gece seçimini yaptı.</p>';
     h += '<div class="box"><h4>Gece seçimleri</h4><table class="t">';
     Object.entries(v.vampVotes || {}).forEach(([a, b]) => h += '<tr><td>' + rchip('vampir') + '</td><td>' + pn(a) + '</td><td>→ ' + pn(b) + '</td></tr>');
-    Object.entries(v.acts || {}).forEach(([a, b]) => h += '<tr><td>' + rchip(v.roles[a]) + '</td><td>' + pn(a) + '</td><td>→ ' + (b === 'pas' ? 'pas' : Array.isArray(b) ? pn(b[0]) + ' 💘 ' + pn(b[1]) : pn(b)) + '</td></tr>');
+    Object.entries(v.acts || {}).forEach(([a, b]) => h += '<tr><td>' + rchip(v.roles[a]) + '</td><td>' + pn(a) + '</td><td>→ ' + (b === 'pas' ? 'pas' : b === 'ates' ? '🔥 ATEŞ' : Array.isArray(b) ? pn(b[0]) + ' 💘 ' + pn(b[1]) : pn(b)) + '</td></tr>');
+    Object.entries(v.marks || {}).forEach(([a, b]) => { if(S.players.find(p => p.id === a && p.alive)) h += '<tr><td>' + rchip('genc') + '</td><td>' + pn(a) + '</td><td>🎯 intikam: ' + pn(b) + '</td></tr>'; });
     Object.entries(v.witch || {}).forEach(([a, w]) => h += '<tr><td>' + rchip('cadi') + '</td><td>' + pn(a) + '</td><td>→ ' + ([w.heal ? '💚 iyileştir' : '', w.poison ? '☠️ ' + pn(w.poison) : ''].filter(Boolean).join(' + ') || 'iksir yok') + '</td></tr>');
     h += '</table>' + (!Object.keys(v.acts || {}).length && !Object.keys(v.vampVotes || {}).length && !Object.keys(v.witch || {}).length ? '<p class="small muted">Henüz seçim yok.</p>' : '') + '</div>';
     const pv = v.preview;
@@ -547,6 +555,12 @@ function vkInfo(v){
   if(v.lovers) extra.push('💘 Âşıklar: ' + pn(v.lovers[0]) + ' & ' + pn(v.lovers[1]));
   Object.entries(v.potions || {}).forEach(([id, pt]) => extra.push('🧪 ' + pn(id) + ': ' + (pt.heal ? '💚' : '') + (pt.poison ? '☠️' : '') + (!pt.heal && !pt.poison ? 'iksir bitti' : '')));
   Object.entries(v.janUses || {}).forEach(([id, n]) => extra.push('🧹 ' + pn(id) + ': ' + n + ' temizlik hakkı'));
+  Object.entries(v.bullets || {}).forEach(([id, n]) => extra.push('🔫 ' + pn(id) + ': ' + n + ' kurşun'));
+  Object.entries(v.lives || {}).forEach(([id, n]) => extra.push('💪 ' + pn(id) + ': ' + (n ? 'fazladan canı var' : 'fazladan canı gitti')));
+  Object.entries(v.kelle || {}).forEach(([id, t]) => extra.push('🎯 ' + pn(id) + ' (Kelle Avcısı) hedefi: ' + pn(t)));
+  if(v.doused && v.doused.length) extra.push('⛽ Benzinle ıslatılanlar: ' + v.doused.map(pn).join(', '));
+  if(v.silenced) extra.push('👵 Bugün susturulan: ' + pn(v.silenced));
+  if(v.random && v.balance !== undefined) extra.push('🎲 Rastgele dağılım · güç dengesi: ' + fmtBal(v.balance));
   Object.keys(v.start || {}).filter(id => v.start[id] !== v.roles[id]).forEach(id => extra.push('🔁 ' + pn(id) + ': ' + ROLES[v.start[id]].n + ' → ' + ROLES[v.roles[id]].n));
   if(extra.length) h += '<div class="box"><h4>Özel durumlar</h4>' + extra.map(x => '<div class="note">' + x + '</div>').join('') + '</div>';
   h += '<div class="box"><h4>Oyundaki roller</h4><div style="display:flex;flex-wrap:wrap;gap:6px">' + Object.entries(cnt).map(([r, c]) => rchip(r) + (c > 1 ? ' ×' + c : '')).join(' ') + '</div>' +
@@ -604,6 +618,7 @@ $('#ctl').addEventListener('click', e => {
     M('settings', {vk: {roles: r}});
   }
   else if(e.target.closest('#sug')) M('settings', {vk: {roles: suggest(S.players.length)}});
+  else if((b = e.target.closest('[data-rmode]'))) M('settings', {vk: {random: b.dataset.rmode === '1'}});
   else if(e.target.closest('#go')){ saveSelects(); setTimeout(() => M('start'), 60); }
   else if((b = e.target.closest('[data-timer]'))) M('timer', {secs: +b.dataset.timer});
   else if((b = e.target.closest('[data-tv]'))) M('tv', {scene: b.dataset.tv});

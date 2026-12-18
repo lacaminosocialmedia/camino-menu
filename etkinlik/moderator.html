@@ -384,8 +384,10 @@ function kosCtl(){
   if(S.phase === 'clue') h += '<button class="btn acc" data-c="showClues">👀 İpuçlarını aç (' + k.cluesIn.length + ' geldi)</button><button class="btn ghost" data-c="vote">🗳️ Doğrudan oylama</button>';
   if(S.phase === 'discuss') h += '<button class="btn acc" data-c="vote">🗳️ Oylamayı aç</button><button class="btn ghost" data-c="nextRound">🔁 Yeni ipucu turu</button>';
   if(S.phase === 'vote') h += '<button class="btn acc" data-c="endVote">⚖️ Oylamayı bitir</button>';
-  if(S.phase === 'result') h += '<button class="btn acc" data-c="nextRound">🔁 Yeni tur</button>' + (k.guess && !k.guess.ok ? '<button class="btn ghost" data-judge="1">✓ Tahmini doğru say</button>' : '');
+  if(S.phase === 'guess') h += '<button class="btn ghost" data-judge="1">✓ Söyledi, doğru</button><button class="btn ghost" data-judge="0">✗ Bilemedi / cevap yok</button>';
+  if(S.phase === 'result') h += '<button class="btn acc" data-c="nextRound">🔁 Yeni tur</button>';
   if(S.phase === 'end') h += '<button class="btn acc" data-c="lobby">↩ Lobiye dön</button><button class="btn ghost" data-again="kos">🔁 Aynı ayarlarla yeni kelime</button>';
+  if((S.phase === 'result' || S.phase === 'end') && k.guess && !k.guess.ok && !k.guess.mod && k.winner !== 'mole') h += '<p class="note">Köstebeğin tahmini: <b>' + esc(k.guess.text) + '</b> <button class="btn ghost" data-judge="1">✓ Yine de doğru say</button></p>';
   h += '</div>';
   if(S.phase === 'guess') h += '<p class="note">⏳ ' + pn(k.result.out) + ' kelimeyi tahmin ediyor…</p>';
   const clues = k.allClues || {};
@@ -428,7 +430,7 @@ $('#ctl').addEventListener('click', e => {
   else if(e.target.closest('#go')){ saveSelects(); setTimeout(() => M('start'), 60); }
   else if((b = e.target.closest('[data-timer]'))) M('timer', {secs: +b.dataset.timer});
   else if((b = e.target.closest('[data-tv]'))) M('tv', {scene: b.dataset.tv});
-  else if((b = e.target.closest('[data-judge]'))){ if(confirm('Köstebeğin tahmini doğru sayılsın mı? Köstebek kazanır.')) M('guessJudge', {ok: true}); }
+  else if((b = e.target.closest('[data-judge]'))){ const ok = b.dataset.judge === '1'; if(confirm(ok ? 'Köstebeğin tahmini doğru sayılsın mı? Köstebek kazanır.' : 'Köstebek bilemedi sayılsın mı?')) M('guessJudge', {ok}); }
   else if((b = e.target.closest('[data-again]'))){ M('lobby'); M('setGame', {game: b.dataset.again}); M('start'); }
   else if(e.target.closest('#cq-go')){
     M('custom', {q: $('#cq-q').value, o: [0, 1, 2, 3].map(i => $('#cq-o' + i).value), c: +$('#cq-c').value});

@@ -108,7 +108,12 @@ const QUESTIONS = [
 const now = () => Date.now();
 const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const norm = s => String(s || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g, '');
+const norm = s => String(s || '').toLocaleLowerCase('tr').replace(/[^a-zçğıöşüâîû0-9]/g, '');
+const flat = s => norm(s).replace(/[çğıöşüâîû]/g, c => ({ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u'})[c]);
+function lev(a, b){ const d = Array.from({length: a.length + 1}, (_, i) => [i]); for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+// Tahmin eşleşmesi: büyük/küçük harf, Türkçe karakter (u/ü, s/ş…) ve uzun kelimelerde tek harf hatası sorun değil
+const sameWord = (a, b) => { const x = flat(a), y = flat(b); return !!x && (x === y || (y.length >= 6 && lev(x, y) <= 1)); };
 export const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
 
@@ -140,8 +145,9 @@ export function join(g, name, av, col){
   let n = name, k = 2;
   while(taken.has(n.toLocaleLowerCase('tr'))) n = name.slice(0, 13) + ' ' + (k++);
   const id = 'p' + (++g.seq);
-  const inGame = g.game && g.phase !== 'lobby';
+  const inGame = g.game && g.phase !== 'lobby' && g.game !== 'quiz';
   g.players[id] = {id, num: g.seq, name: n, av: avIdx(av), col: colIdx(col), token: rid(), joined: now(), alive: true, spect: !!inGame, kicked: false};
+  if(g.game === 'quiz' && g.quiz && g.quiz.score[id] === undefined) g.quiz.score[id] = 0;
   sysChat(g, n + ' odaya katıldı' + (inGame ? ' (oyun bitince katılacak)' : '') + '.', 'all');
   return g.players[id];
 }
@@ -439,7 +445,7 @@ function kosGuess(g, p, text){
   const k = g.kos;
   if(g.phase !== 'guess' || !k.result || k.result.out !== p.id) return 'Şu an tahmin edemezsin.';
   text = clean(text, 40); if(!text) return null;
-  const ok = norm(text) === norm(k.word);
+  const ok = sameWord(text, k.word);
   k.guess = {text, ok};
   g.phase = 'result';
   announce(g, 'Köstebeğin tahmini: "' + text + '" → ' + (ok ? 'DOĞRU!' : 'yanlış. Kelime: ' + k.word), 'result');
@@ -585,6 +591,7 @@ export function modCommand(g, m){
       if(g.vk && c === 'revive') delete g.vk.revealed[p.id];
       announce(g, p.name + (c === 'kill' ? ' oyundan çıktı (moderatör kararı).' : ' oyuna geri döndü (moderatör kararı).'), 'info');
       if(g.vk && g.phase !== 'end') vkCheckWin(g);
+      if(g.kos && g.phase !== 'end' && g.phase !== 'guess') kosCheckWin(g);
       return null;
     }
     case 'end': {
@@ -604,17 +611,26 @@ export function modCommand(g, m){
     if(c === 'vote'){ if(g.phase === 'night') return 'Önce sabahı getir.'; vkVoteStart(g); return null; }
     if(c === 'endVote'){ if(g.phase !== 'vote') return 'Oylama açık değil.'; vkEndVote(g); return null; }
   }
+  if(g.game === 'kos' && g.kos && c === 'guessJudge'){
+    // Moderatör köstebeğin tahminini elle değerlendirir (yazım hatası, ya da köstebek cevap vermiyorsa)
+    const k = g.kos;
+    if(g.phase === 'guess'){
+      k.guess = {text: m.ok ? '(moderatör: doğru)' : '(tahmin yok)', ok: !!m.ok, mod: true};
+      g.phase = 'result';
+      if(m.ok) return kosEnd(g, 'mole', 'Moderatör kararı: köstebek kelimeyi bildi ve kazandı!'), null;
+      announce(g, 'Köstebek kelimeyi bilemedi. Kelime: ' + k.word, 'result');
+      kosCheckWin(g); return null;
+    }
+    if(!k.guess || k.guess.ok || !m.ok) return 'Değerlendirilecek tahmin yok.';
+    k.guess.ok = true; k.winner = null;
+    return kosEnd(g, 'mole', 'Moderatör kararı: köstebeğin tahmini doğru, köstebek kazandı!'), null;
+  }
   if(g.game === 'kos' && g.kos){
     if(g.kos.winner) return 'Oyun bitti. Lobiye dönebilirsin.';
     if(c === 'showClues'){ if(g.phase !== 'clue') return 'İpucu turu açık değil.'; kosShowClues(g); return null; }
     if(c === 'vote'){ if(!['discuss', 'clue'].includes(g.phase)) return 'Şu an oylama açılamaz.'; if(g.phase === 'clue') kosShowClues(g); g.kos.votes = {}; g.phase = 'vote'; announce(g, 'Oylama! Köstebek olduğunu düşündüğün kişiyi seç.', 'vote'); return null; }
     if(c === 'endVote'){ if(g.phase !== 'vote') return 'Oylama açık değil.'; kosEndVote(g); return null; }
     if(c === 'nextRound'){ if(!['result', 'discuss'].includes(g.phase)) return 'Önce oylamayı bitir.'; kosClue(g); return null; }
-    if(c === 'guessJudge'){ // moderatör köstebeğin tahminini elle değerlendirir
-      const k = g.kos; if(!k.guess) return 'Tahmin yok.';
-      if(m.ok) kosEnd(g, 'mole', 'Moderatör kararı: köstebeğin tahmini doğru, köstebek kazandı!');
-      return null;
-    }
   }
   if(g.game === 'quiz' && g.quiz){
     if(c === 'next'){ if(!['ready', 'reveal'].includes(g.phase)) return 'Önce bu soruyu bitir.'; quizNext(g); return null; }
@@ -644,7 +660,8 @@ export function playerAction(g, p, m){
     if(m.t === 'clue'){
       if(g.phase !== 'clue' || !p.alive) return 'Şu an ipucu veremezsin.';
       const t = clean(m.text, 24); if(!t) return 'İpucu boş olamaz.';
-      if(k.mode === 'bilmez' && !k.moles.includes(p.id) && norm(t) === norm(k.word)) return 'Kelimenin kendisini yazamazsın!';
+      const own = k.moles.includes(p.id) ? (k.mode === 'gizli' ? k.alt : null) : k.word;
+      if(own && sameWord(t, own)) return 'Kelimenin kendisini yazamazsın!';
       k.clues[p.id] = t;
       if(alivePlayers(g).every(x => k.clues[x.id])) kosShowClues(g);
       return null;

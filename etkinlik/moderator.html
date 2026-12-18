@@ -273,6 +273,7 @@ function drawPlayers(){
     if(S.vk && p.trueRole) extra = rchip(p.trueRole);
     if(S.kos && p.mole) extra = '<span class="rchip" style="color:#d9a441;border-color:#d9a441">🕳️ köstebek</span>';
     const tm = p.team && (S.teams || []).find(t => t.id === p.team);
+    if(p.bot) extra += '<span class="rchip" style="color:#9ab;border-color:#9ab">🤖 test</span>';
     if(tm) extra += '<span class="tchip" style="background:' + CE.COLORS[tm.col] + '">' + esc(tm.name) + '</span>';
     else if((S.teams || []).length && S.game === 'quiz') extra += '<span class="rchip" style="color:#e88;border-color:#e88">takımsız</span>';
     const inGame = S.phase !== 'lobby' && !p.spect;
@@ -337,10 +338,27 @@ function lobbyCtl(){
     h += teamSetup();
   }
   h += '<div class="ctl" style="margin-top:18px"><button class="btn acc" id="go"' + (!S.game ? ' disabled' : '') + '>▶ Oyunu başlat</button></div>';
+  h += testTools() + standings();
   h += commonTools(true);
   return h;
 }
 
+function testTools(){
+  const nb = S.players.filter(p => p.bot).length;
+  return '<div class="box"><h4>🤖 Tek başına dene</h4><p class="small muted" style="margin-bottom:8px">Kendi kendine oynayan test oyuncuları ekle: gece seçimlerini, oyları, ipuçlarını ve quiz cevaplarını birkaç saniye içinde kendileri yapar. Sen fazları ilerletip TV\'yi ve puanları izlersin. Gerçek oyundan önce sil.</p><div class="ctl" style="margin-top:0">' +
+    [4, 8, 12, 20].map(n => '<button class="btn ghost sm" data-bots="' + n + '">+' + n + ' test oyuncusu</button>').join('') +
+    (nb ? '<button class="btn warn sm" data-c="botsClear">🗑 Test oyuncularını sil (' + nb + ')</button>' : '') + '</div></div>';
+}
+// Kontrol panelinde her zaman görünen kısa puan durumu
+function standings(){
+  const B = S.board; if(!B) return '';
+  const rows = B.rows.filter(r => r.games || r.adj), T = (S.quiz && S.quiz.teams) || (B.teams || []).filter(t => t.s || t.n);
+  if(!rows.length && !T.length) return '';
+  let h = '<div class="box"><h4>🏆 Puan durumu</h4>';
+  if(T.length){ const rk = CE.ranks(T, x => x.s); h += '<table class="t">' + T.slice(0, 5).map((t, i) => '<tr><td>' + medal(rk[i]) + '</td><td><b style="color:' + CE.COLORS[t.col] + '">' + esc(t.name) + '</b></td><td style="text-align:right"><b>' + t.s + '</b></td></tr>').join('') + '</table>'; }
+  if(rows.length){ const rk = CE.ranks(rows, x => x.t); h += '<table class="t" style="margin-top:6px">' + rows.slice(0, 5).map((r, i) => '<tr><td>' + medal(rk[i]) + '</td><td>' + pn(r.id) + '</td><td style="text-align:right"><b>' + r.t + '</b> <span class="faint">(' + r.wins + ' galibiyet)</span></td></tr>').join('') + '</table>'; }
+  return h + '<div class="ctl"><button class="btn ghost sm" data-open-score="1">Tüm tablo</button><button class="btn ghost sm" data-tv="board">📺 TV\'de göster</button></div></div>';
+}
 function teamSetup(){
   const T = S.teams || [], q = S.settings.quiz;
   let h = '<div class="set box"><h4>Takımlar (Quiz Night takımlı oynanır)</h4>' +
@@ -434,7 +452,9 @@ function gameCtl(){
   if(S.game === 'vk') h += vkCtl();
   if(S.game === 'kos') h += kosCtl();
   if(S.game === 'quiz') h += quizCtl();
-  if(S.phase === 'end') h += lastAward() + '<div class="ctl"><button class="btn ghost sm" data-open-score="1">🏆 Gecenin puan tablosunu aç</button><button class="btn ghost sm" data-tv="board">📺 TV\'de puan tablosu</button></div>';
+  if(S.phase === 'end') h += lastAward();
+  h += standings();
+  if(S.players.some(p => p.bot)) h += '<div class="ctl"><button class="btn warn sm" data-c="botsClear">🗑 Test oyuncularını sil ve lobiye dön</button></div>';
   return h + commonTools(false);
 }
 
@@ -522,6 +542,7 @@ $('#ctl').addEventListener('click', e => {
   else if(e.target.closest('#go')){ saveSelects(); setTimeout(() => M('start'), 60); }
   else if((b = e.target.closest('[data-timer]'))) M('timer', {secs: +b.dataset.timer});
   else if((b = e.target.closest('[data-tv]'))) M('tv', {scene: b.dataset.tv});
+  else if((b = e.target.closest('[data-bots]'))) M('bots', {n: +b.dataset.bots});
   else if(e.target.closest('[data-open-score]')){ $('#sb').hidden = false; drawScore(); }
   else if((b = e.target.closest('[data-tables]'))){ const n = +b.dataset.tables; M('teams', {names: Array.from({length: n}, (_, i) => 'Masa ' + (i + 1))}); }
   else if((b = e.target.closest('[data-judge]'))){ const ok = b.dataset.judge === '1'; if(confirm(ok ? 'Köstebeğin tahmini doğru sayılsın mı? Köstebek kazanır.' : 'Köstebek bilemedi sayılsın mı?')) M('guessJudge', {ok}); }
@@ -534,6 +555,7 @@ $('#ctl').addEventListener('click', e => {
     const c = b.dataset.c;
     if(c === 'chatOn') return M('chatLock', {on: false});
     if(c === 'chatOff') return M('chatLock', {on: true});
+    if(c === 'botsClear' && S.phase !== 'lobby' && !confirm('Test oyuncuları silinip lobiye dönülsün mü?')) return;
     if(c === 'end' && !confirm('Oyun şimdi bitirilsin mi? Herkesin rolü açıklanır.')) return;
     if(c === 'lobby' && S.phase !== 'end' && !confirm('Oyun yarıda bırakılıp lobiye dönülsün mü?')) return;
     if(c === 'endVote' && S.vk && S.vk.tally && S.vk.tally.lynch && !confirm(pn(S.vk.tally.lynch) + ' asılacak. Onaylıyor musun?')) return;

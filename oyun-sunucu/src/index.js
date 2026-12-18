@@ -12,7 +12,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import * as G from './game.js';
 
-const VERSION = '1.1';
+const VERSION = '1.2';
 const ROOM_TTL = 12 * 3600e3;
 const MAX_PLAYERS = 100;        // bir odada en çok oyuncu (yük testi: KURULUM.md)   // 12 saat hareketsiz kalan oda silinir
 
@@ -74,8 +74,20 @@ export class Room extends DurableObject {
     // Kalabalıkta (ör. 80 kişi aynı anda cevap verirken) her hamlede herkese ayrı durum göndermek yerine
     // kısa bir pencerede (80 ms) biriken değişiklikleri tek seferde gönder.
     this.pend = (this.pend || []).concat(msgs);
+    this.botTimer();
     if(now){ this.flush(); return; }
     if(!this.bt) this.bt = setTimeout(() => this.flush(), 80);
+  }
+  // Test oyuncuları varsa birkaç saniyede bir hamle yaptır
+  botTimer(){
+    const g = this.g;
+    if(this.botT || !g || !Object.values(g.players).some(p => p.bot && !p.kicked)) return;
+    this.botT = setTimeout(async () => {
+      this.botT = null;
+      if(!this.g) return;
+      if(G.botStep(this.g)) await this.save();
+      else if(!this.g.paused && !['lobby', 'end'].includes(this.g.phase)) this.botTimer();   // bekleyecek iş yoksa uyumaya devam etsin
+    }, 1200 + Math.random() * 1300);
   }
   flush(){
     if(this.bt){ clearTimeout(this.bt); this.bt = null; }

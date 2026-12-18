@@ -271,8 +271,8 @@ function vkStart(g){
   const cfg = g.settings.vk.roles || {};
   const deck = [];
   for(const k of SPECIAL){ const c = Math.max(0, Math.min(k === 'vampir' ? 8 : 1, cfg[k] | 0)); for(let i = 0; i < c; i++) deck.push(k); }
+  if(ps.length < 4) return 'Vampir Köylü için en az 4 oyuncu gerekir. Tek başına denemek için "🤖 Test oyuncusu ekle"yi kullan.';
   if(!deck.includes('vampir')) return 'En az 1 vampir seçmelisin.';
-  if(ps.length < 4) return 'Vampir Köylü için en az 4 oyuncu gerekir.';
   if(ps.length > 30) return 'Vampir Köylü en çok 30 kişiyle oynanır (şu an ' + ps.length + '). Fazlasını izleyici yapmak için odadan çıkarabilir ya da iki grup yapabilirsin.';
   if(deck.length > ps.length) return 'Seçilen rol sayısı (' + deck.length + ') oyuncu sayısından (' + ps.length + ') fazla.';
   while(deck.length < ps.length) deck.push('koylu');
@@ -467,7 +467,7 @@ function vkEnd(g, winner, text){
    ===================================================================== */
 function kosStart(g){
   const ps = shuffle(players(g));
-  if(ps.length < 3) return 'Köstebek için en az 3 oyuncu gerekir.';
+  if(ps.length < 3) return 'Köstebek için en az 3 oyuncu gerekir. Tek başına denemek için "🤖 Test oyuncusu ekle"yi kullan.';
   if(ps.length > 30) return 'Köstebek en çok 30 kişiyle oynanır (şu an ' + ps.length + ').';
   const s = g.settings.kos;
   const pool = s.cat ? WORDS.filter(w => w[0] === s.cat) : WORDS;
@@ -565,7 +565,6 @@ export function kosCats(){ return [...new Set(WORDS.map(w => w[0]))]; }
    BİLGİ YARIŞMASI
    ===================================================================== */
 function quizStart(g){
-  if(players(g).length < 1) return 'Önce oyuncular katılsın.';
   const s = g.settings.quiz;
   const count = Math.max(3, Math.min(30, s.count | 0 || 10));
   const used = g.quizUsed || [];
@@ -597,7 +596,7 @@ function quizAnswer(g, p, i){
   const left = g.timer && g.timer.end ? Math.max(0, g.timer.end - now()) : 0;
   z.answers[p.id] = {i, left};
   if(z.score[p.id] === undefined) z.score[p.id] = 0;
-  const active = players(g).filter(x => !x.spect && x.online).length;
+  const active = players(g).filter(x => !x.spect && (x.online || x.bot)).length;
   if(Object.keys(z.answers).length >= Math.max(1, active)) quizReveal(g);
   return null;
 }
@@ -697,6 +696,25 @@ export function modCommand(g, m){
       sc(g, p.id).adj += d; logm(g, 'Puan elle: ' + p.name + ' ' + (d > 0 ? '+' : '') + d);
       return null;
     }
+    case 'bots': {
+      // Test oyuncuları: moderatör tek başına oyunları deneyebilsin diye kendi kendine oynayan oyuncular
+      const n = Math.max(1, Math.min(30, m.n | 0 || 6));
+      const have = players(g).filter(p => p.bot).length;
+      for(let i = 0; i < n; i++){
+        const p = join(g, 'Test ' + (have + i + 1), Math.floor(Math.random() * AVATAR_COUNT), Math.floor(Math.random() * COLOR_COUNT));
+        p.bot = true;
+      }
+      return null;
+    }
+    case 'botsClear': {
+      const ids = Object.keys(g.players).filter(id => g.players[id].bot);
+      if(!ids.length) return 'Test oyuncusu yok.';
+      for(const id of ids){ delete g.players[id]; if(g.score) delete g.score[id]; }
+      (g.awards || []).forEach(a => a.items = a.items.filter(x => !ids.includes(x.id)));
+      sysChat(g, ids.length + ' test oyuncusu çıkarıldı.', 'all');
+      if(g.phase !== 'lobby'){ g.phase = 'lobby'; g.vk = null; g.kos = null; g.quiz = null; g.timer = null; g.paused = false; players(g).forEach(p => { p.alive = true; p.spect = false; }); sysChat(g, 'Oyun lobiye döndü.', 'all'); }
+      return null;
+    }
     case 'resetScores': { g.score = {}; g.awards = []; g.teamTotals = {}; sysChat(g, 'Puan tablosu sıfırlandı.', 'all'); return null; }
     case 'announce': { const t = clean(m.text, 200); if(t) announce(g, '📢 ' + t, 'mod'); return null; }
     case 'kick': {
@@ -768,6 +786,47 @@ export function modCommand(g, m){
   return 'Bu komut şu an geçerli değil.';
 }
 
+/* ---------- Test oyuncuları ----------
+   Sunucu birkaç saniyede bir çağırır; her çağrıda bekleyen test oyuncularından bir kısmı hamlesini yapar. */
+const BOT_CLUES = ['büyük', 'renkli', 'sıcak', 'eğlenceli', 'kalabalık', 'sessiz', 'hızlı', 'tatlı', 'eski', 'pahalı', 'yumuşak', 'parlak'];
+export function botStep(g){
+  if(g.paused || g.phase === 'lobby' || g.phase === 'end') return false;
+  const bots = players(g).filter(p => p.bot);
+  if(!bots.length) return false;
+  let acted = false;
+  const go = () => Math.random() < .6;
+  const others = p => alivePlayers(g).filter(x => x.id !== p.id);
+  for(const p of bots){
+    if(g.teams.length && !p.team && g.game === 'quiz'){ p.team = pick(g.teams).id; acted = true; }
+    if(p.spect || !go()) continue;
+    if(g.game === 'vk' && g.vk && p.alive){
+      const v = g.vk, role = v.roles[p.id];
+      if(g.phase === 'night'){
+        const opts = vkActOptions(g, p);
+        const done = role === 'vampir' ? v.vampVotes[p.id] : v.acts[p.id];
+        if(opts && opts.length && !done){
+          // vampirler çoğunlukla takım arkadaşının seçtiği kişiye gider
+          const mate = Object.values(v.vampVotes).find(t => opts.includes(t));
+          vkAct(g, p, role === 'vampir' && mate && Math.random() < .8 ? mate : pick(opts)); acted = true;
+        }
+      }
+      if(g.phase === 'vote' && !v.votes[p.id]){ const o = others(p); if(o.length){ vkVote(g, p, pick(o).id); acted = true; } }
+    }
+    if(g.game === 'kos' && g.kos){
+      const k = g.kos;
+      if(g.phase === 'clue' && p.alive && !k.clues[p.id]){ playerAction(g, p, {t: 'clue', text: pick(BOT_CLUES)}); acted = true; }
+      else if(g.phase === 'vote' && p.alive && !k.votes[p.id]){ const o = others(p); if(o.length){ k.votes[p.id] = pick(o).id; acted = true; } }
+      else if(g.phase === 'guess' && k.result && k.result.out === p.id){ const w = WORDS.filter(x => x[0] === k.cat); kosGuess(g, p, Math.random() < .3 ? k.word : pick(w)[1]); acted = true; }
+    }
+    if(g.game === 'quiz' && g.quiz && g.phase === 'question' && !g.quiz.answers[p.id]){
+      const c = g.quiz.qs[g.quiz.qi].c;
+      quizAnswer(g, p, Math.random() < .6 ? c : Math.floor(Math.random() * 4)); acted = true;
+      if(g.phase !== 'question') break;
+    }
+  }
+  return acted;
+}
+
 /* ---------- Oyuncu eylemleri ---------- */
 export function playerAction(g, p, m){
   if(m.t === 'team'){
@@ -810,7 +869,7 @@ export function playerAction(g, p, m){
 export function view(g, me, isMod, online){
   const vk = g.vk, kos = g.kos, z = g.quiz;
   const pub = players(g).map(p => {
-    const o = {id: p.id, num: p.num, n: p.name, av: p.av, col: p.col, on: online.has(p.id), alive: p.alive, spect: p.spect, team: p.team || null};
+    const o = {id: p.id, num: p.num, n: p.name, av: p.av, col: p.col, on: online.has(p.id) || !!p.bot, alive: p.alive, spect: p.spect, team: p.team || null, bot: !!p.bot};
     if(vk && vk.revealed[p.id] !== undefined) o.role = vk.revealed[p.id];
     else if(vk && !p.alive && !p.spect && vk.roles[p.id]) o.role = 'gizli';
     if(isMod && vk) o.trueRole = vk.roles[p.id];

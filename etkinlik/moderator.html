@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=3">
+<link rel="stylesheet" href="ortak.css?v=4">
 <style>
 .login{max-width:440px;margin:0 auto;padding:calc(40px + var(--safe-t)) 20px 40px}
 .login .logo{display:block;height:46px;margin:0 auto 18px}
@@ -173,7 +173,7 @@ select.field{appearance:none}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=3"></script>
+<script src="ortak.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -291,7 +291,7 @@ $('#plist').onclick = e => {
 };
 
 /* ---------- Kontrol paneli ---------- */
-const SPECIAL = ['vampir', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz'];
+const SPECIAL = CE.ROLE_ORDER;
 const suggest = CE.suggest;
 let lastCtl = '';
 function render(){
@@ -460,6 +460,10 @@ function gameCtl(){
 
 function vkCtl(){
   const v = S.vk; let h = '<div class="ctl">';
+  if(v.hunt){
+    return '<div class="box" style="border-color:#b5793a"><h4>🏹 Avcı atışı bekleniyor</h4><p>' + pn(v.hunt.by) + ' Avcıydı ve öldü. Telefonundan birini vurmasını bekle; oyun o atış yapana kadar ilerlemez.</p>' +
+      '<div class="ctl" style="margin-top:10px"><button class="btn ghost" data-c="huntSkip">⏭ Atışı atla (oyuncu yoksa)</button></div></div>' + vkInfo(v);
+  }
   if(S.phase === 'night') h += '<button class="btn acc" data-c="morning">☀️ Sabahı getir</button>';
   if(S.phase === 'day') h += '<button class="btn acc" data-c="vote">🗳️ Oylamayı aç</button><button class="btn ghost" data-c="night">🌙 Oylamasız geceye geç</button>';
   if(S.phase === 'vote') h += '<button class="btn acc" data-c="endVote">⚖️ Oylamayı bitir</button><button class="btn ghost" data-c="discuss">🗣️ Tartışmaya dön</button>';
@@ -471,8 +475,9 @@ function vkCtl(){
     else h += '<p class="note" style="color:var(--ok)">✓ Herkes gece seçimini yaptı.</p>';
     h += '<div class="box"><h4>Gece seçimleri</h4><table class="t">';
     Object.entries(v.vampVotes || {}).forEach(([a, b]) => h += '<tr><td>' + rchip('vampir') + '</td><td>' + pn(a) + '</td><td>→ ' + pn(b) + '</td></tr>');
-    Object.entries(v.acts || {}).forEach(([a, b]) => h += '<tr><td>' + rchip(v.roles[a]) + '</td><td>' + pn(a) + '</td><td>→ ' + pn(b) + '</td></tr>');
-    h += '</table>' + (!Object.keys(v.acts || {}).length && !Object.keys(v.vampVotes || {}).length ? '<p class="small muted">Henüz seçim yok.</p>' : '') + '</div>';
+    Object.entries(v.acts || {}).forEach(([a, b]) => h += '<tr><td>' + rchip(v.roles[a]) + '</td><td>' + pn(a) + '</td><td>→ ' + (b === 'pas' ? 'pas' : Array.isArray(b) ? pn(b[0]) + ' 💘 ' + pn(b[1]) : pn(b)) + '</td></tr>');
+    Object.entries(v.witch || {}).forEach(([a, w]) => h += '<tr><td>' + rchip('cadi') + '</td><td>' + pn(a) + '</td><td>→ ' + ([w.heal ? '💚 iyileştir' : '', w.poison ? '☠️ ' + pn(w.poison) : ''].filter(Boolean).join(' + ') || 'iksir yok') + '</td></tr>');
+    h += '</table>' + (!Object.keys(v.acts || {}).length && !Object.keys(v.vampVotes || {}).length && !Object.keys(v.witch || {}).length ? '<p class="small muted">Henüz seçim yok.</p>' : '') + '</div>';
     const pv = v.preview;
     if(pv) h += '<div class="box"><h4>Sabah olursa…</h4>' + (pv.deaths.length ? pv.deaths.map(d => '<div class="note">💀 ' + pn(d.id) + ' ölecek (' + esc(d.why) + ')' + (d.hidden ? ' · rolü gizli kalacak' : '') + '</div>').join('') : '<div class="note">Kimse ölmeyecek.</div>') + pv.notes.map(n => '<div class="note">' + esc(n) + '</div>').join('') + '</div>';
   }
@@ -483,9 +488,19 @@ function vkCtl(){
       '<div class="votes-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + Object.entries(v.votes || {}).map(([a, b]) => '<span class="pill">' + pn(a) + ' → ' + (b === 'pas' ? 'pas' : pn(b)) + '</span>').join('') + '</div>' +
       '<p class="small muted" style="margin-top:8px">Oy vermeyenler: ' + (S.players.filter(p => p.alive && !p.spect && !(v.votes || {})[p.id]).map(p => esc(p.n)).join(', ') || '—') + '</p></div>';
   }
+  return h + vkInfo(v);
+}
+function vkInfo(v){
+  let h = '';
   const cnt = v.counts || {};
+  const extra = [];
+  if(v.lovers) extra.push('💘 Âşıklar: ' + pn(v.lovers[0]) + ' & ' + pn(v.lovers[1]));
+  Object.entries(v.potions || {}).forEach(([id, pt]) => extra.push('🧪 ' + pn(id) + ': ' + (pt.heal ? '💚' : '') + (pt.poison ? '☠️' : '') + (!pt.heal && !pt.poison ? 'iksir bitti' : '')));
+  Object.entries(v.janUses || {}).forEach(([id, n]) => extra.push('🧹 ' + pn(id) + ': ' + n + ' temizlik hakkı'));
+  Object.keys(v.start || {}).filter(id => v.start[id] !== v.roles[id]).forEach(id => extra.push('🔁 ' + pn(id) + ': ' + ROLES[v.start[id]].n + ' → ' + ROLES[v.roles[id]].n));
+  if(extra.length) h += '<div class="box"><h4>Özel durumlar</h4>' + extra.map(x => '<div class="note">' + x + '</div>').join('') + '</div>';
   h += '<div class="box"><h4>Oyundaki roller</h4><div style="display:flex;flex-wrap:wrap;gap:6px">' + Object.entries(cnt).map(([r, c]) => rchip(r) + (c > 1 ? ' ×' + c : '')).join(' ') + '</div>' +
-    '<p class="small muted" style="margin-top:8px">Yaşayan: ' + S.players.filter(p => p.alive && !p.spect).length + ' · Vampir: ' + S.players.filter(p => p.alive && p.trueRole === 'vampir').length + '</p></div>';
+    '<p class="small muted" style="margin-top:8px">Yaşayan: ' + S.players.filter(p => p.alive && !p.spect).length + ' · Vampir: ' + S.players.filter(p => p.alive && ROLES[p.trueRole] && ROLES[p.trueRole].team === 'vamp').length + '</p></div>';
   if(v.history && v.history.length) h += '<div class="box"><h4>Geceler</h4>' + v.history.map(x => '<div class="note"><b>Gece ' + x.night + ':</b> ' + (x.deaths.map(pn).join(', ') || 'ölen yok') + (x.notes.length ? ' · ' + x.notes.map(esc).join(' ') : '') + '</div>').join('') + '</div>';
   return h;
 }

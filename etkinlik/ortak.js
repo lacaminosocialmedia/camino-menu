@@ -22,7 +22,17 @@
     muhtar:    {n:'Muhtar', team:'koy', ico:'🏛️', c:'#e0703a', d:'Gündüz oylamasında oyun 2 sayılır. Oylar eşit çıkarsa senin oy verdiğin kişi asılır.'},
     serikatil: {n:'Seri Katil', team:'tarafsiz', ico:'🔪', c:'#e5e5e5', d:'Her gece tek başına birini öldürürsün. Kurbanının rolü açıklanmaz. Vampirler sana işlemez. Son 2 kişiden biri olursan kazanırsın.', act:'Bu gece kimi öldüreceksin?'},
     deli:      {n:'Deli', team:'tarafsiz', ico:'🃏', c:'#d14f9b', d:'Amacın köyü seni asmaya ikna etmek. Gündüz oylamayla asılırsan tek başına kazanırsın.'},
+    temizlikci:{n:'Temizlikçi', team:'vamp', ico:'🧹', c:'#8f1d2c', d:'Vampirlerin yardakçısısın; onları tanırsın. Oyunda 2 kez, bir gece seçtiğin kişi ölürse cesedini temizlersin: rolü kimseye açıklanmaz, sadece sen öğrenirsin. Tüm vampirler ölünce sen vampire dönüşürsün.', act:'Bu gece kimin cesedini temizleyeceksin?'},
+    cadi:      {n:'Cadı', team:'koy', ico:'🧪', c:'#5aa84a', d:'İki iksirin var, her biri oyunda bir kez: İyileştirme iksiri vampirlerin o geceki kurbanını kurtarır; Zehir ise seçtiğin birini öldürür. Gece vampirlerin kimi seçtiğini görürsün.', act:'İksirlerini kullanacak mısın?'},
+    avci:      {n:'Avcı', team:'koy', ico:'🏹', c:'#b5793a', d:'Herhangi bir şekilde ölürsen (gece ya da asılarak) son bir atış yaparsın: seçtiğin kişi de seninle birlikte ölür. Akıllıca seç!'},
+    copcatan:  {n:'Çöpçatan', team:'koy', ico:'💘', c:'#e25c8a', d:'İlk gece iki kişiyi birbirine âşık edersin. Âşıklar birbirini öğrenir; biri ölürse diğeri de aşk acısından ölür.', act:'Kimleri birbirine âşık edeceksin? (2 kişi)'},
+    barmen:    {n:'Barmen', team:'koy', ico:'🍺', c:'#e0a040', d:'Her gece birini sarhoş edersin: o kişinin o geceki gücü çalışmaz (vampir saldıramaz, Doktor koruyamaz, Kâhin göremez…). Dikkat, köylüleri de sarhoş edebilirsin!', act:'Bu gece kimi sarhoş edeceksin?'},
+    medyum:    {n:'Medyum', team:'koy', ico:'🕯️', c:'#8f7bd6', d:'Ölülerle konuşabilirsin: geceleri mezarlık sohbetinde ölülerle yazışırsın. Onlardan ipucu topla ama kim olduğunu belli etme!'},
+    lanetli:   {n:'Lanetli', team:'koy', ico:'🌑', c:'#6b6b8a', d:'Köylü olarak başlarsın. Vampirler seni ısırırsa ölmezsin, vampire dönüşürsün ve onların takımına geçersin. Kâhin seni köylü görür.'},
+    cirak:     {n:'Çırak Kâhin', team:'koy', ico:'📖', c:'#b48ad6', d:'Kâhinin çırağısın. Kâhin ölürse onun yerine geçersin ve her gece birine bakabilirsin.'},
   };
+  // Rollerin ayar ekranındaki sırası
+  const ROLE_ORDER = ['vampir', 'temizlikci', 'serikatil', 'deli', 'doktor', 'kahin', 'cirak', 'dedektif', 'muhtar', 'imam', 'muhafiz', 'cadi', 'avci', 'copcatan', 'barmen', 'medyum', 'lanetli'];
   const TEAMS = {koy:'Köylüler', vamp:'Vampirler', tarafsiz:'Tarafsız'};
   const GAMES = {
     vk:   {n:'Vampir Köylü', ico:'🧛', c:'#c2273b'},
@@ -38,8 +48,9 @@
   // Kişi sayısına göre önerilen rol dağılımı (sunucudaki ile aynı)
   function suggest(n){
     const r = {vampir: Math.max(1, Math.round(n / 4.5))};
-    if(n >= 5) r.doktor = 1; if(n >= 6) r.kahin = 1; if(n >= 8) r.muhtar = 1; if(n >= 9) r.deli = 1;
-    if(n >= 10) r.serikatil = 1; if(n >= 11) r.muhafiz = 1; if(n >= 12) r.dedektif = 1; if(n >= 14) r.imam = 1;
+    const add = [[5, 'doktor'], [6, 'kahin'], [7, 'avci'], [8, 'muhtar'], [9, 'deli'], [10, 'serikatil'], [11, 'cadi'], [12, 'dedektif'],
+      [13, 'lanetli'], [14, 'imam'], [15, 'temizlikci'], [16, 'muhafiz'], [17, 'copcatan'], [18, 'barmen'], [19, 'medyum'], [20, 'cirak']];
+    for(const [min, k] of add) if(n >= min) r[k] = 1;
     return r;
   }
   // Bu haftanın oyun geceleri (tarih: YYYY-AA-GG). Etkinlik sayfası ve TV duyurusu buradan okur.
@@ -144,5 +155,12 @@
 
   // Eşit puanlılar aynı sırayı alır (1, 2, 2, 4…)
   function ranks(list, key){ const out = []; list.forEach((x, i) => out.push(i && key(x) === key(list[i - 1]) ? out[i - 1] : i + 1)); return out; }
-  global.CE = {ranks, SCHEDULE, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
+  // Rol görseli: çizilmiş karakteri olan rollerde resim, yenilerde renkli rozet
+  const HAS_IMG = ['koylu', 'vampir', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz', 'muhtar', 'serikatil', 'deli'];
+  function roleArt(r, cls){
+    const R = ROLES[r]; if(!R) return '';
+    if(HAS_IMG.includes(r)) return '<img class="' + (cls || 'rimg') + '" src="img/' + r + '.webp" alt="">';
+    return '<div class="' + (cls || 'rimg') + ' rbadge" style="--rc:' + R.c + '"><span>' + R.ico + '</span></div>';
+  }
+  global.CE = {roleArt, ROLE_ORDER, ranks, SCHEDULE, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
 })(window);

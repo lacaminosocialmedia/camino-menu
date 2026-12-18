@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=3">
+<link rel="stylesheet" href="ortak.css?v=4">
 <style>
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--safe-t)) 20px 10px;background:rgba(10,10,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top img{height:34px}
@@ -72,6 +72,8 @@ ol.steps li b{color:var(--text)}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .role{position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
 .role .pic{height:190px;display:grid;place-items:end center;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rc) 40%,transparent),transparent 70%)}
+.role .pic .rbadge{width:140px;height:140px;--rbs:140px;margin:0 auto 22px}
+table.dist{display:block;overflow-x:auto}
 .role .pic img{max-height:180px;max-width:90%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6));transition:transform .4s var(--ease)}
 .role:hover .pic img{transform:scale(1.05) translateY(-4px)}
 .role .bd{padding:14px 18px 18px}
@@ -303,19 +305,21 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="ortak.js?v=3"></script>
+<script src="ortak.js?v=4"></script>
 <script>
 (function(){
   const {ROLES, TEAMS, esc, $} = CE;
-  const order = ['koylu', 'vampir', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz'];
-  const when = {koylu:'gündüz', vampir:'gece', serikatil:'gece', deli:'gündüz', muhtar:'gündüz', doktor:'gece', kahin:'gece', dedektif:'gece', imam:'gece', muhafiz:'gece'};
+  const order = ['koylu', 'vampir', 'temizlikci', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'cirak', 'dedektif', 'imam', 'muhafiz', 'cadi', 'avci', 'copcatan', 'barmen', 'medyum', 'lanetli'];
+  const when = {koylu:'gündüz', vampir:'gece', serikatil:'gece', deli:'gündüz', muhtar:'gündüz', doktor:'gece', kahin:'gece', dedektif:'gece', imam:'gece', muhafiz:'gece',
+    temizlikci:'gece', cadi:'gece', avci:'ölünce', copcatan:'ilk gece', barmen:'gece', medyum:'gece sohbeti', lanetli:'pasif', cirak:'pasif'};
+  const whenTxt = w => w === 'gece' ? '🌙 gece görevi' : w === 'gündüz' ? '☀️ gündüz' : w === 'ölünce' ? '🏹 ölünce atış' : w === 'ilk gece' ? '💘 sadece ilk gece' : w === 'gece sohbeti' ? '🕯️ geceleri ölülerle konuşur' : '🌑 kendiliğinden';
   $('#roles').innerHTML = order.map(k => { const r = ROLES[k];
-    return '<article class="role rv" style="--rc:' + r.c + '"><div class="pic"><img src="img/' + k + '.webp" alt="' + r.n + '" loading="lazy"></div><div class="bd"><h4>' + r.ico + ' ' + r.n + '</h4>' +
-      '<span class="tm" style="color:' + r.c + '">' + TEAMS[r.team] + '</span><span class="wh">' + (when[k] === 'gece' ? '🌙 gece görevi' : '☀️ gündüz') + '</span><p>' + esc(r.d) + '</p></div></article>'; }).join('');
+    return '<article class="role rv" style="--rc:' + r.c + '"><div class="pic">' + CE.roleArt(k, 'rart') + '</div><div class="bd"><h4>' + r.ico + ' ' + r.n + '</h4>' +
+      '<span class="tm" style="color:' + r.c + '">' + TEAMS[r.team] + '</span><span class="wh">' + whenTxt(when[k]) + '</span><p>' + esc(r.d) + '</p></div></article>'; }).join('');
   // Dağılım tablosu
-  const cols = ['vampir', 'serikatil', 'deli', 'muhtar', 'doktor', 'kahin', 'dedektif', 'imam', 'muhafiz'];
+  const cols = ['vampir', 'doktor', 'kahin', 'avci', 'muhtar', 'deli', 'serikatil', 'cadi', 'dedektif', 'lanetli', 'imam', 'temizlikci', 'muhafiz', 'copcatan', 'barmen', 'medyum', 'cirak'];
   let h = '<tr><th>Kişi</th>' + cols.map(k => '<th>' + ROLES[k].ico + '<br>' + ROLES[k].n + '</th>').join('') + '<th>🌾<br>Köylü</th></tr>';
-  for(const n of [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 25]){
+  for(const n of [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 25, 30]){
     const r = CE.suggest(n), sum = Object.values(r).reduce((a, b) => a + b, 0);
     h += '<tr><td>' + n + '</td>' + cols.map(k => '<td>' + (r[k] ? (k === 'vampir' || r[k] > 1 ? r[k] : '✓') : '<span class="faint">–</span>') + '</td>').join('') + '<td>' + (n - sum) + '</td></tr>';
   }

@@ -82,3 +82,11 @@ label.lbl{display:block;font-size:12px;letter-spacing:.14em;text-transform:upper
 .pause-veil h2{font-size:34px} .pause-veil p{color:var(--muted);margin-top:8px}
 .pause-veil .big{font-size:64px;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.4}}
+
+/* Yeni roller için rozet (çizimi olmayan roller) */
+.rbadge{display:grid;place-items:center;aspect-ratio:1;margin:0 auto;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rc) 55%,#fff 10%),color-mix(in srgb,var(--rc) 35%,#000) 70%);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 70%,#000),0 0 40px color-mix(in srgb,var(--rc) 45%,transparent),inset 0 -10px 30px rgba(0,0,0,.45);
+  animation:rbadge 3.2s ease-in-out infinite}
+.rbadge span{font-size:calc(var(--rbs,170px) * .5);line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+@keyframes rbadge{50%{transform:translateY(-6px) rotate(-3deg)}}

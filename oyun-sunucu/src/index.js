@@ -12,7 +12,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import * as G from './game.js';
 
-const VERSION = '1.2';
+const VERSION = '1.3';
 const ROOM_TTL = 12 * 3600e3;
 const MAX_PLAYERS = 100;        // bir odada en çok oyuncu (yük testi: KURULUM.md)   // 12 saat hareketsiz kalan oda silinir
 

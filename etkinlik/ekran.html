@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=3">
+<link rel="stylesheet" href="ortak.css?v=4">
 <style>
 html,body{height:100%;overflow:hidden;background:#000}
 body{user-select:none;-webkit-user-select:none}
@@ -100,32 +100,78 @@ body.idle{cursor:none}
 .fog{position:absolute;left:-10%;right:-10%;bottom:60px;height:260px;background:radial-gradient(ellipse at 30% 60%,rgba(180,190,255,.13),transparent 60%),radial-gradient(ellipse at 75% 50%,rgba(180,190,255,.1),transparent 60%);animation:fog 24s ease-in-out infinite alternate;transition:opacity 2s}
 @keyframes fog{to{transform:translateX(6%)}}
 
-.village{position:absolute;left:40px;right:40px;top:60px;bottom:70px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:26px 16px;--hs:1}
-.house{position:relative;width:calc(170px * var(--hs));height:calc(210px * var(--hs));transition:filter 1.5s,opacity 1.5s,transform .6s}
-.house .roof{position:absolute;left:0;right:0;top:calc(26px * var(--hs));height:calc(72px * var(--hs));background:linear-gradient(170deg,color-mix(in srgb,var(--hc) 85%,#fff) 0,var(--hc) 45%,color-mix(in srgb,var(--hc) 55%,#000) 100%);clip-path:polygon(50% 0,100% 100%,0 100%);transition:transform 1.2s}
-.house .chim{position:absolute;right:calc(34px * var(--hs));top:calc(30px * var(--hs));width:calc(18px * var(--hs));height:calc(40px * var(--hs));background:#4a3a32}
-.house .wall{position:absolute;left:calc(16px * var(--hs));right:calc(16px * var(--hs));top:calc(94px * var(--hs));height:calc(84px * var(--hs));background:linear-gradient(#e9dcc4,#c9b596);border-radius:2px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
-.house .win{position:absolute;left:50%;top:calc(76px * var(--hs));transform:translateX(-50%);width:calc(84px * var(--hs));height:calc(84px * var(--hs));border-radius:50%;display:grid;place-items:center;font-size:calc(54px * var(--hs));background:radial-gradient(circle,#fff3c4,#ffc95e 70%,#e3a03a);box-shadow:0 0 0 calc(6px * var(--hs)) #5a4334,0 0 30px rgba(255,200,90,.55);transition:background 1.5s,box-shadow 1.5s,filter 1.5s}
-.house .door{position:absolute;left:50%;transform:translateX(-50%);top:calc(150px * var(--hs));width:calc(30px * var(--hs));height:calc(28px * var(--hs));background:#5a4334;border-radius:4px 4px 0 0}
+.village{position:absolute;left:40px;right:40px;top:70px;bottom:70px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:22px 14px;--hs:1}
+.house{position:relative;width:calc(170px * var(--hs));height:calc(214px * var(--hs));transition:filter 1.5s,opacity 1.5s;animation:hin .9s var(--ease) both;animation-delay:var(--hd,0s)}
+@keyframes hin{from{opacity:0;transform:translateY(40px) scale(.85)}}
+.house svg.hs{position:absolute;left:0;top:calc(14px * var(--hs));width:100%;height:calc(176px * var(--hs));overflow:visible}
+.house .roofg{transform-origin:85px 94px;transition:transform 1.4s cubic-bezier(.5,-0.4,.6,1.4)}
+.house .roof{fill:var(--hc)}
+.house .roofhi{fill:color-mix(in srgb,var(--hc) 70%,#fff)}
+.house .roofsh{fill:color-mix(in srgb,var(--hc) 50%,#000)}
+.house .wallr{fill:#ead9b8;transition:fill 1.5s}
+.house .walls{fill:#cdb58e;transition:fill 1.5s}
+.house .glass{fill:url(#gWinDay);transition:opacity 1.5s}
+.house .glassn{fill:url(#gWinNight);opacity:0;transition:opacity 1.5s}
+.house .lamp{fill:#ffd57a;filter:drop-shadow(0 0 6px #ffc45a)}
+.house .smoke circle{fill:rgba(235,235,240,.55);transform-box:fill-box;transform-origin:center;animation:smoke 4.5s linear infinite}
+.house .smoke circle:nth-child(2){animation-delay:1.5s}.house .smoke circle:nth-child(3){animation-delay:3s}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:.8}100%{opacity:0;transform:translate(14px,-46px) scale(2.2)}}
+.house .boards,.house .cracks{opacity:0;transition:opacity .6s .8s}
+.house .face{position:absolute;left:calc(43px * var(--hs));top:calc(117px * var(--hs));width:calc(54px * var(--hs));height:calc(54px * var(--hs));display:grid;place-items:center;font-size:calc(38px * var(--hs));transition:filter 1.5s,opacity 1s;animation:peek 5s ease-in-out infinite;animation-delay:var(--hd,0s)}
+@keyframes peek{0%,100%{transform:translateY(0)}45%{transform:translateY(calc(-3px * var(--hs))) rotate(-4deg)}55%{transform:translateY(calc(-3px * var(--hs))) rotate(4deg)}}
+.house .zz{position:absolute;right:calc(14px * var(--hs));top:calc(48px * var(--hs));font-size:calc(22px * var(--hs));font-weight:700;color:#cfd6ff;opacity:0;pointer-events:none;transition:opacity 1s}
+.house .zz i{position:absolute;font-style:normal;animation:zz 3.6s linear infinite}
+.house .zz i:nth-child(2){animation-delay:1.2s}.house .zz i:nth-child(3){animation-delay:2.4s}
+@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(calc(26px * var(--hs)),calc(-60px * var(--hs))) scale(1.3)}}
 .house .nm{position:absolute;left:-10px;right:-10px;bottom:0;text-align:center;font-size:calc(24px * var(--hs));font-weight:600;color:#fff;text-shadow:0 2px 6px #000,0 0 12px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.house .tag{position:absolute;left:50%;top:calc(-6px * var(--hs));transform:translateX(-50%);white-space:nowrap;font-size:calc(19px * var(--hs));padding:3px 12px;border-radius:999px;background:rgba(0,0,0,.75);border:2px solid var(--rc,#888);color:#fff;opacity:0;transition:opacity .8s}
-.house .votes{position:absolute;left:50%;top:calc(-10px * var(--hs));transform:translate(-50%,-50%) scale(0);min-width:calc(66px * var(--hs));height:calc(66px * var(--hs));border-radius:999px;background:#e0505f;color:#fff;display:grid;place-items:center;font-size:calc(36px * var(--hs));font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.3,1.6,.5,1);z-index:2}
+.house .tag{position:absolute;left:50%;top:calc(-4px * var(--hs));transform:translateX(-50%) translateY(10px);white-space:nowrap;font-size:calc(19px * var(--hs));padding:3px 12px;border-radius:999px;background:rgba(0,0,0,.78);border:2px solid var(--rc,#888);color:#fff;opacity:0;transition:opacity .8s,transform .8s;z-index:3}
+.house .votes{position:absolute;left:50%;top:calc(4px * var(--hs));transform:translate(-50%,-50%) scale(0);min-width:calc(66px * var(--hs));height:calc(66px * var(--hs));border-radius:999px;background:#e0505f;color:#fff;display:grid;place-items:center;font-size:calc(36px * var(--hs));font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.3,1.6,.5,1);z-index:4}
 .house .votes.on{transform:translate(-50%,-50%) scale(1)}
-.house.lead .votes{animation:beat .8s infinite;background:#ff2d4a}
-.house.lead .roof{filter:drop-shadow(0 0 18px #ff2d4a)}
-.house .grave{position:absolute;left:50%;top:calc(96px * var(--hs));transform:translateX(-50%) scale(0);font-size:calc(64px * var(--hs));transition:transform .8s cubic-bezier(.3,1.6,.5,1) .6s}
-/* gece: pencereler karanlık */
-.night .house .win{background:radial-gradient(circle,#2b3566,#161b38);box-shadow:0 0 0 calc(6px * var(--hs)) #2a2230,0 0 0 transparent;filter:brightness(.55)}
-.night .house .wall{background:linear-gradient(#55597a,#3a3d58)}
-.night .house .roof{filter:brightness(.55)}
+.house .torch{position:absolute;bottom:calc(30px * var(--hs));font-size:calc(34px * var(--hs));opacity:0;transform:scale(.3);transition:opacity .4s,transform .4s;filter:drop-shadow(0 0 10px #ff7a2a);z-index:2}
+.house .torch.l{left:calc(-6px * var(--hs))}.house .torch.r{right:calc(-6px * var(--hs))}
+.house.lead .torch{opacity:1;transform:scale(1);animation:torch .5s ease-in-out infinite alternate}
+@keyframes torch{to{filter:drop-shadow(0 0 20px #ff5a1a) brightness(1.25)}}
+.house.lead .votes{animation:vbeat .8s infinite;background:#ff2d4a}
+@keyframes vbeat{50%{transform:translate(-50%,-50%) scale(1.15)}}
+.house.lead svg.hs{filter:drop-shadow(0 0 18px rgba(255,45,74,.9))}
+.house .grave{position:absolute;left:50%;bottom:calc(18px * var(--hs));transform:translateX(-50%) scale(0);font-size:calc(58px * var(--hs));transition:transform .8s cubic-bezier(.3,1.6,.5,1) 1.2s;z-index:2;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+/* gece */
+.night .house .wallr{fill:#5a5e80}.night .house .walls{fill:#43476a}
+.night .house .roofg{filter:brightness(.55)}
+.night .house .glass{opacity:0}.night .house .glassn{opacity:1}
+.night .house .face{filter:brightness(.45) saturate(.6)}
+.night .house:not(.dead) .zz{opacity:1}
+.night .house .smoke{opacity:.25}
+.night .house .lamp{animation:flick 2.2s infinite}
+@keyframes flick{0%,100%{opacity:1}40%{opacity:.6}42%{opacity:1}70%{opacity:.75}}
 /* ölüler */
-.house.dead{filter:grayscale(1) brightness(.5)}
-.house.dead .roof{transform:rotate(-9deg) translate(-6px,10px)}
-.house.dead .win{opacity:.25}
+.house.dead{filter:grayscale(.95) brightness(.5)}
+.house.dead .roofg{transform:rotate(-11deg) translate(-4px,14px)}
+.house.dead .boards,.house.dead .cracks{opacity:1}
+.house.dead .face{opacity:0}
+.house.dead .smoke,.house.dead .lamp{display:none}
 .house.dead .grave{transform:translateX(-50%) scale(1)}
-.house.dead .tag,.house.showrole .tag{opacity:1}
+.house.dead .tag,.house.showrole .tag{opacity:1;transform:translateX(-50%) translateY(0)}
 .house.dead.revealed{filter:grayscale(.7) brightness(.62)}
-.house.dead.revealed .tag{filter:none}
+.house.in{animation:none}
+.house.dying{animation:dying 1.2s ease-in-out both}
+@keyframes dying{0%{filter:none}10%,30%,50%{transform:translateX(-7px) rotate(-1.5deg);filter:brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)}20%,40%{transform:translateX(7px) rotate(1.5deg)}100%{transform:none}}
+.ghost{position:absolute;z-index:6;font-size:90px;pointer-events:none;animation:ghost 3.2s ease-out forwards;filter:drop-shadow(0 0 18px rgba(210,220,255,.9))}
+@keyframes ghost{0%{opacity:0;transform:translate(-50%,0) scale(.4)}20%{opacity:1;transform:translate(-50%,-40px) scale(1)}100%{opacity:0;transform:translate(-30%,-320px) scale(1.25) rotate(8deg)}}
+/* gökyüzü canlıları */
+.sky-fx{position:absolute;inset:0 0 35% 0;pointer-events:none;overflow:hidden;z-index:1;transition:opacity 2s}
+.sky-fx i{position:absolute;font-style:normal;left:-8%;animation:fly linear infinite}
+.bats i{font-size:46px;filter:brightness(.25) drop-shadow(0 0 6px rgba(160,170,255,.45))}
+.birds i{font-size:30px;filter:brightness(0) opacity(.55)}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(30vw,-40px)}50%{transform:translate(60vw,20px)}75%{transform:translate(90vw,-30px)}100%{transform:translate(118vw,0)}}
+.clouds{position:absolute;inset:0 0 50% 0;pointer-events:none;transition:opacity 2s;z-index:0;overflow:hidden}
+.clouds span{position:absolute;left:-30%;width:340px;height:90px;border-radius:999px;background:rgba(255,255,255,.55);filter:blur(6px);animation:cloud linear infinite}
+.clouds span::before,.clouds span::after{content:'';position:absolute;border-radius:50%;background:inherit}
+.clouds span::before{width:150px;height:130px;left:50px;top:-60px}.clouds span::after{width:120px;height:100px;left:160px;top:-40px}
+@keyframes cloud{to{transform:translateX(160vw)}}
+.lightning{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+.lightning.go{animation:bolt .9s ease-out}
+@keyframes bolt{0%,30%{opacity:0}35%{opacity:.75}40%{opacity:.1}48%{opacity:.6}100%{opacity:0}}
 
 .vinfo{position:absolute;left:48px;bottom:16px;display:flex;gap:10px;z-index:12;flex-wrap:wrap;max-width:1300px}
 .vinfo span{font-size:22px;padding:6px 16px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18)}
@@ -148,6 +194,7 @@ body.idle{cursor:none}
 #ov .rolecard .f{background:#222;border:2px solid #444}
 #ov .rolecard .b{transform:rotateY(180deg);border:3px solid var(--rc);background:color-mix(in srgb,var(--rc) 22%,#111);color:#fff}
 #ov .rolecard img{height:96px;margin-top:-30px}
+#ov .rolecard .rbadge{width:84px;height:84px;--rbs:84px;margin:-20px 0 0;flex:none}
 @keyframes flipc{to{transform:rotateY(180deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}}
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:41}
@@ -225,8 +272,9 @@ body.idle{cursor:none}
 .intro li{font-size:34px;line-height:1.3;padding-left:58px;position:relative;color:rgba(255,255,255,.88)}
 .intro li::before{content:attr(data-i);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff}
 .chars{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 0}
-.chars div{display:flex;flex-direction:column;align-items:center;width:170px;animation:rise .8s var(--ease) both}
-.chars img{height:190px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
+.chars div{display:flex;flex-direction:column;align-items:center;width:136px;animation:rise .8s var(--ease) both}
+.chars img{height:150px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
+.chars .rbadge{width:108px;height:108px;--rbs:108px;margin:20px auto 22px}
 .chars span{font-size:22px;margin-top:6px;color:var(--muted)}
 .bigmsg{font-family:var(--serif);font-size:110px;line-height:1.1;max-width:1600px;animation:rise .9s var(--ease)}
 .brk .cup{font-size:160px;animation:float 3s ease-in-out infinite}
@@ -255,7 +303,15 @@ body:not(.idle) .corner{opacity:1}
   <div class="bg sky-lobby" id="bg"></div>
   <div class="stars" id="stars" style="opacity:0"></div>
   <div class="orb moon" id="orb" style="opacity:0"></div>
+  <div class="clouds" id="clouds" style="opacity:0"><span style="top:12%;animation-duration:95s;animation-delay:-20s"></span><span style="top:26%;animation-duration:130s;animation-delay:-70s;transform:scale(.7)"></span><span style="top:6%;animation-duration:160s;animation-delay:-110s"></span></div>
+  <div class="sky-fx bats" id="bats" style="opacity:0"><i style="top:12%;animation-duration:17s">🦇</i><i style="top:24%;animation-duration:23s;animation-delay:-8s">🦇</i><i style="top:6%;animation-duration:29s;animation-delay:-15s;font-size:34px">🦇</i><i style="top:30%;animation-duration:20s;animation-delay:-3s;font-size:28px">🦇</i></div>
+  <div class="sky-fx birds" id="birds" style="opacity:0"><i style="top:14%;animation-duration:26s">🕊️</i><i style="top:18%;animation-duration:26s;animation-delay:-1.2s;font-size:22px">🕊️</i><i style="top:30%;animation-duration:34s;animation-delay:-17s">🕊️</i></div>
+  <div class="lightning" id="flash"></div>
   <div class="fog" id="fog" style="opacity:0"></div>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <radialGradient id="gWinDay" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff6d6"/><stop offset=".7" stop-color="#ffd27a"/><stop offset="1" stop-color="#e09b3a"/></radialGradient>
+    <radialGradient id="gWinNight" cx="50%" cy="60%" r="65%"><stop offset="0" stop-color="#ffb45a"/><stop offset=".55" stop-color="#8a4a2a"/><stop offset="1" stop-color="#241830"/></radialGradient>
+  </defs></svg>
   <svg class="hills" id="hills" viewBox="0 0 1920 420" preserveAspectRatio="none" style="opacity:0">
     <path id="h1" d="M0 230 C 240 150 480 170 720 210 S 1200 140 1440 190 S 1800 170 1920 200 L1920 420 L0 420 Z" fill="#1d2a1f"/>
     <path id="h2" d="M0 300 C 300 250 620 280 960 300 S 1560 250 1920 290 L1920 420 L0 420 Z" fill="#142016"/>
@@ -291,7 +347,7 @@ body:not(.idle) .corner{opacity:1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=3"></script>
+<script src="ortak.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -418,7 +474,11 @@ function setSky(scene){
   $('#h1').setAttribute('fill', S.phase === 'night' ? '#0f1424' : S.phase === 'day' ? '#4f7a3a' : '#26182a');
   $('#h2').setAttribute('fill', S.phase === 'night' ? '#0a0d18' : S.phase === 'day' ? '#3b5f2c' : '#1a1020');
   const o = $('#orb'); o.className = 'orb ' + orb; o.style.opacity = orb ? 1 : 0;
+  $('#bats').style.opacity = scene === 'vk' && (S.phase === 'night' || S.phase === 'end' && S.vk && S.vk.winner === 'vamp') ? 1 : 0;
+  $('#birds').style.opacity = scene === 'vk' && S.phase === 'day' ? 1 : 0;
+  $('#clouds').style.opacity = scene === 'vk' && S.phase === 'day' ? 1 : scene === 'vk' && S.phase === 'dusk' ? .35 : 0;
 }
+function flash(){ const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 (function(){ let h = ''; for(let i = 0; i < 140; i++) h += '<i style="left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;animation-delay:' + (Math.random() * 3) + 's;' + (Math.random() < .2 ? 'width:4px;height:4px' : '') + '"></i>'; $('#stars').innerHTML = h; })();
 
 /* ---------- KATILIM ---------- */
@@ -462,7 +522,7 @@ function drawIntro(){
   }[G];
   const g = GAMES[G];
   let right = '';
-  if(G === 'vk') right = '<div class="chars">' + ['vampir', 'koylu', 'doktor', 'kahin', 'serikatil', 'deli', 'muhtar', 'imam', 'dedektif', 'muhafiz'].map((k, i) => '<div style="animation-delay:' + (i * .08) + 's"><img src="img/' + k + '.webp" alt=""><span>' + ROLES[k].n + '</span></div>').join('') + '</div>';
+  if(G === 'vk') right = '<div class="chars">' + ['vampir', 'koylu', 'doktor', 'kahin', 'serikatil', 'deli', 'muhtar', 'imam', 'dedektif', 'muhafiz', 'temizlikci', 'cadi', 'avci', 'copcatan', 'barmen', 'medyum', 'lanetli', 'cirak'].map((k, i) => '<div style="animation-delay:' + (i * .08) + 's">' + CE.roleArt(k, 'ca') + '<span>' + ROLES[k].n + '</span></div>').join('') + '</div>';
   else right = '<div class="center" style="position:relative"><div style="font-size:300px;line-height:1">' + g.ico + '</div></div>';
   $('#scene').innerHTML = '<div class="intro"><div><div class="eyb">Nasıl oynanır?</div><h1>' + ({vk: 'Vampir Köylü', kos: 'Köstebek Kim?', quiz: 'Quiz Night'}[G]) + '</h1><ul>' + R.map((t, i) => '<li data-i="' + (i + 1) + '">' + t + '</li>').join('') + '</ul></div>' + right + '</div>';
 }
@@ -492,6 +552,20 @@ function boardHtml(b){
 }
 
 /* ---------- VAMPİR KÖYLÜ: köy ---------- */
+// Tek bir ev çizimi (renk --hc ile oyuncunun rengi olur)
+const HOUSE_SVG = '<svg class="hs" viewBox="0 0 170 176"><ellipse cx="85" cy="171" rx="78" ry="7" fill="rgba(0,0,0,.35)"/>' +
+  '<g class="smoke"><circle cx="122" cy="30" r="7"/><circle cx="122" cy="30" r="6"/><circle cx="122" cy="30" r="8"/></g>' +
+  '<rect x="113" y="34" width="18" height="40" fill="#5b4337"/><rect x="110" y="30" width="24" height="7" rx="2" fill="#3e2e26"/>' +
+  '<rect class="wallr" x="22" y="88" width="126" height="82"/><rect class="walls" x="122" y="88" width="26" height="82"/>' +
+  '<path d="M22 108h126M22 128h126M22 148h126" stroke="rgba(90,60,40,.18)" stroke-width="2"/>' +
+  '<g class="cracks" stroke="#2a1a12" stroke-width="2.5" fill="none"><path d="M30 92l10 14-6 8 9 12"/><path d="M140 120l-9 9 5 7-8 10"/></g>' +
+  '<circle cx="70" cy="130" r="30" fill="#5a4334"/><circle class="glass" cx="70" cy="130" r="25"/><circle class="glassn" cx="70" cy="130" r="25"/>' +
+  '<g class="boards" stroke="#6b4a30" stroke-width="9" stroke-linecap="round"><path d="M50 112l40 36M50 148l40-36"/></g>' +
+  '<rect x="106" y="128" width="28" height="42" rx="13" fill="#6b4630"/><rect x="106" y="128" width="28" height="42" rx="13" fill="none" stroke="#3e2a1e" stroke-width="3"/><circle cx="128" cy="150" r="2.6" fill="#e8c36a"/>' +
+  '<rect x="97" y="122" width="5" height="12" rx="1" fill="#2a1f1a"/><circle class="lamp" cx="99.5" cy="137" r="5"/>' +
+  '<path d="M24 170c4-12 14-12 18 0M36 170c3-9 10-9 13 0M126 170c4-10 12-10 16 0" fill="#3f7a35"/>' +
+  '<g class="roofg"><polygon class="roofsh" points="6,96 85,22 164,96 164,103 6,103"/><polygon class="roof" points="6,96 85,22 164,96"/>' +
+  '<polygon class="roofhi" points="85,22 85,30 18,94 6,96"/><path d="M40 72h90M58 54h54M74 38h22" stroke="rgba(0,0,0,.18)" stroke-width="3"/></g></svg>';
 function drawVillage(fresh){
   const sc = $('#scene');
   let vil = $('#village');
@@ -508,12 +582,22 @@ function drawVillage(fresh){
   for(const p of list){
     let h = vil.querySelector('[data-id="' + p.id + '"]');
     if(!h){
-      h = document.createElement('div'); h.className = 'house'; h.dataset.id = p.id;
-      h.innerHTML = '<div class="votes"></div><div class="tag"></div><div class="chim"></div><div class="roof"></div><div class="wall"></div><div class="door"></div><div class="win"></div><div class="grave">🪦</div><div class="nm"></div>';
+      h = document.createElement('div'); h.className = 'house'; h.dataset.id = p.id; h.dataset.alive = p.alive ? 1 : 0;
+      h.style.setProperty('--hd', (vil.children.length * .06) + 's');
+      h.innerHTML = '<div class="votes"></div><div class="tag"></div>' + HOUSE_SVG + '<div class="face"></div><div class="zz"><i>z</i><i>z</i><i>Z</i></div><span class="torch l">🔥</span><span class="torch r">🔥</span><div class="grave">🪦</div><div class="nm"></div>';
       vil.appendChild(h);
+      setTimeout(() => h.classList.add('in'), 2500);
     }
+    if(h.dataset.alive === '1' && !p.alive && !fresh){
+      h.classList.add('dying'); setTimeout(() => h.classList.remove('dying'), 1300);
+      const r = h.getBoundingClientRect(), st = $('#stage').getBoundingClientRect(), k = st.width / 1920;
+      const gh = document.createElement('div'); gh.className = 'ghost'; gh.textContent = '👻';
+      gh.style.left = ((r.left + r.width / 2 - st.left) / k) + 'px'; gh.style.top = ((r.top - st.top) / k + 20) + 'px';
+      setTimeout(() => { $('#stage').appendChild(gh); setTimeout(() => gh.remove(), 3400); }, 700);
+    }
+    h.dataset.alive = p.alive ? 1 : 0;
     h.style.setProperty('--hc', CE.COLORS[p.col] || '#888');
-    h.querySelector('.win').textContent = CE.AVATARS[p.av] || '🙂';
+    h.querySelector('.face').textContent = CE.AVATARS[p.av] || '🙂';
     h.querySelector('.nm').textContent = p.n;
     const dead = !p.alive;
     h.classList.toggle('dead', dead);
@@ -637,7 +721,7 @@ function confetti(){
 }
 function roleFlip(role, delay){
   const R = role ? ROLES[role] : null;
-  return '<div class="rolecard"><div class="in" style="--fd:' + (delay || 1.6) + 's"><div class="f">❔ Rolü…</div><div class="b" style="--rc:' + (R ? R.c : '#777') + '">' + (R ? '<img src="img/' + role + '.webp" alt="">' + R.n : '🔒 Rolü gizli') + '</div></div></div>';
+  return '<div class="rolecard"><div class="in" style="--fd:' + (delay || 1.6) + 's"><div class="f">❔ Rolü…</div><div class="b" style="--rc:' + (R ? R.c : '#777') + '">' + (R ? CE.roleArt(role, 'rimg') + R.n : '🔒 Rolü gizli') + '</div></div></div>';
 }
 function events(a, b){
   if(!a) return;
@@ -647,6 +731,15 @@ function events(a, b){
     overlay('<div class="k">📢 Moderatörden duyuru</div><h1 style="font-size:96px">' + esc(b.ann.text.replace(/^📢 /, '')) + '</h1>', 7000);
   }
   if(a.paused !== b.paused) sfx(b.paused ? 'wrong' : 'chime');
+  // Avcı: atış bekleniyor / atış yapıldı (aynı faz içinde olur)
+  if(b.game === 'vk' && b.vk){
+    const v = b.vk, pl = id => b.players.find(x => x.id === id) || {};
+    if(v.hunt && (!a.vk || !a.vk.hunt)){ sfx('vote'); overlay('<div class="k">Son nefes…</div><h1>🏹 ' + esc(pl(v.hunt.by).n || '?') + ' bir Avcıydı!</h1><p>Yere düşmeden önce son bir ok atacak. Kimi yanında götürecek?</p>', 6000); }
+    if(v.shot && (!a.vk || !a.vk.shot || a.vk.shot.ts !== v.shot.ts)){
+      sfx('death'); setTimeout(flash, 300);
+      overlay('<div class="k">🏹 Avcının oku</div><div class="who"><div class="victim">' + avatar(pl(v.shot.target)) + '<b>' + esc(pl(v.shot.target).n || '?') + ' vuruldu!</b>' + roleFlip(v.shot.role, 1.6) + '</div></div>' + (v.shot.extra && v.shot.extra.length ? '<p>💔 Âşığı ' + esc(pl(v.shot.extra[0]).n || '?') + ' da aşk acısından öldü.</p>' : ''), 7000);
+    }
+  }
   if(a.game !== b.game || a.phase === b.phase && !(b.vk && a.vk && b.vk.night !== a.vk.night) && !(b.quiz && a.quiz && b.quiz.qi !== a.quiz.qi) && !(b.kos && a.kos && b.kos.round !== a.kos.round)) return;
   const ph = b.phase;
   skipStale();
@@ -658,10 +751,11 @@ function events(a, b){
       sfx('morning');
       overlay('<div class="k">Gün ' + v.day + '</div><h1>☀️ Günaydın köy!</h1><p>Bakalım bu gece neler oldu…</p>', 3200, 'minor');
       if(!v.result.deaths.length) overlay('<h1>🎉 Bu gece kimse ölmedi!</h1><p>Köy derin bir nefes aldı… ama tehlike geçmedi.</p>', 5000);
+      if(v.result.deaths.length) setTimeout(flash, 3400);
       v.result.deaths.forEach(d => {
         setTimeout(() => sfx('death'), 0);
         const p = b.players.find(x => x.id === d.id) || {};
-        overlay('<div class="k">Bu gece ölen</div><div class="who"><div class="victim">' + avatar(p) + '<b>' + esc(p.n || '?') + '</b>' + roleFlip(d.role, 1.4) + '</div></div>' + (d.role ? '' : '<p>Seri Katil\'in kurbanı… rolü sır olarak kalacak.</p>'), 6500);
+        overlay('<div class="k">Bu gece ölen</div><div class="who"><div class="victim">' + avatar(p) + '<b>' + esc(p.n || '?') + '</b>' + roleFlip(d.role, 1.4) + '</div></div>' + (d.role ? '' : '<p>Ceset bulunamayacak hâlde… rolü sır olarak kalacak. 🕵️</p>'), 6500);
       });
       overlay('<h1>🗣️ Tartışma zamanı</h1><p>Kim şüpheli? Konuşun, sorgulayın!</p>', 3500, 'minor');
     }
@@ -671,6 +765,7 @@ function events(a, b){
         const p = b.players.find(x => x.id === v.result.lynch) || {};
         sfx('death');
         overlay('<div class="k">Köy kararını verdi</div><div class="who"><div class="victim">' + avatar(p) + '<b>' + esc(p.n || '?') + ' asıldı</b>' + roleFlip(v.result.role, 1.8) + '</div></div>' + (v.result.by ? '<p>Eşitliği Muhtar bozdu.</p>' : ''), 7000);
+        if(v.result.lover){ const q = b.players.find(x => x.id === v.result.lover) || {}; overlay('<div class="k">💔 Aşk acısı</div><div class="who"><div class="victim">' + avatar(q) + '<b>' + esc(q.n || '?') + '</b>' + roleFlip(q.role && q.role !== 'gizli' ? q.role : null, 1.4) + '</div></div><p>Âşığını kaybetmeye dayanamadı…</p>', 6500); }
       } else overlay('<h1>🤝 Kimse asılmadı</h1><p>' + (v.result.tie ? 'Oylar eşit çıktı.' : 'Kimse oy vermedi.') + '</p>', 5000);
     }
     if(ph === 'end'){

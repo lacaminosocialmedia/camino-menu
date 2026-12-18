@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ortak.css?v=3">
+<link rel="stylesheet" href="ortak.css?v=4">
 <style>
 /* ---------- Katılma ekranı ---------- */
 .join{max-width:520px;margin:0 auto;padding:calc(24px + var(--safe-t)) 20px calc(40px + var(--safe-b))}
@@ -76,6 +76,10 @@
 @keyframes flip{from{opacity:0;transform:rotateX(60deg)}}
 .secret .ico{font-size:60px;line-height:1.1}
 .secret .rimg{height:170px;max-width:80%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.secret .rbadge{width:150px;height:150px;--rbs:150px;margin-bottom:6px}
+.hunt-box{border:1px solid #b5793a;border-radius:16px;padding:14px;background:linear-gradient(180deg,rgba(181,121,58,.18),transparent);animation:huntpulse 1.6s ease-in-out infinite}
+@keyframes huntpulse{50%{box-shadow:0 0 0 4px rgba(181,121,58,.25)}}
+.witch .tg[disabled]{opacity:.4}
 .secret h2{font-size:34px;margin-top:6px}
 .secret .team{display:inline-block;margin-top:8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:4px 12px;border-radius:999px;border:1px solid currentColor}
 .secret p{color:var(--muted);margin-top:12px;font-size:15px}
@@ -218,7 +222,7 @@
 
 <div class="pause-veil" id="veil" hidden><div><div class="big">⏸</div><h2>Oyun bekletiliyor</h2><p>Moderatör oyunu kısa bir süre durdurdu.</p></div></div>
 
-<script src="ortak.js?v=3"></script>
+<script src="ortak.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -410,7 +414,7 @@ function playersGrid(opts){
   const list = S.players.slice().sort((a, b) => (b.alive - a.alive) || a.num - b.num);
   return '<div class="plist">' + list.map(p => {
     const role = p.role && p.role !== 'gizli' ? ROLES[p.role] : null;
-    const sub = !p.alive && S.game === 'vk' && !p.spect ? (role ? role.ico + ' ' + role.n : '🔒 rolü gizli') : p.spect ? 'izliyor' : (p.on ? 'çevrimiçi' : 'bağlantı yok');
+    const sub = (!p.alive || (S.phase === 'end' && role)) && S.game === 'vk' && !p.spect ? (role ? role.ico + ' ' + role.n + (p.alive ? ' · hayatta' : '') : '🔒 rolü gizli') : p.spect ? 'izliyor' : (p.on ? 'çevrimiçi' : 'bağlantı yok');
     return '<div class="pp' + (p.alive || p.spect ? '' : ' dead') + (p.id === meId ? ' me' : '') + '">' + avatar(p) +
       '<div class="nm"><b>' + esc(p.n) + (p.id === meId ? ' (sen)' : '') + '</b><small><span class="dot' + (p.on ? ' on' : '') + '"></span> ' + sub + '</small></div></div>';
   }).join('') + '</div>';
@@ -472,14 +476,28 @@ function vkView(){
   if(S.phase === 'end') return vkEnd();
   // Rol kartı
   if(r){
-    let inner = '<img class="rimg" src="img/' + v.myRole + '.webp" alt=""><h2 style="color:' + r.c + '">' + r.n + '</h2><span class="team" style="color:' + r.c + '">' + TEAMS[r.team] + '</span><p>' + r.d + '</p>';
-    if(v.team && v.team.length > 1) inner += '<p><b>Vampir arkadaşların:</b> ' + v.team.filter(id => id !== meId).map(pname).join(', ') + '</p>';
+    let inner = CE.roleArt(v.myRole) + '<h2 style="color:' + r.c + '">' + r.n + '</h2><span class="team" style="color:' + r.c + '">' + TEAMS[r.team] + '</span><p>' + r.d + '</p>';
+    if(v.team && v.team.length > 1) inner += '<p><b>Vampir takımın:</b> ' + v.team.filter(id => id !== meId).map(id => pname(id) + (v.teamRoles && v.teamRoles[id] !== 'vampir' ? ' (' + ROLES[v.teamRoles[id]].n + ')' : '')).join(', ') + '</p>';
+    if(v.lover) inner += '<p style="color:#e25c8a"><b>💘 Âşığın:</b> ' + pname(v.lover) + ' · biriniz ölürse diğeri de ölür.</p>';
+    if(v.myRole === 'temizlikci') inner += '<p class="small">Kalan temizlik hakkın: <b>' + (v.janUses || 0) + '</b></p>';
+    if(v.myRole === 'cadi' && v.potions) inner += '<p class="small">İksirlerin: ' + (v.potions.heal ? '💚 İyileştirme ' : '') + (v.potions.poison ? '☠️ Zehir' : '') + (!v.potions.heal && !v.potions.poison ? 'bitti' : '') + '</p>';
     if(v.info && v.info.length) inner += '<div class="info-list">' + v.info.map(i => '<div>Gece ' + i.night + ': ' + esc(i.text) + '</div>').join('') + '</div>';
     h += secretCard(inner, 'Rolünü görmek için dokun');
+  }
+  if(v.canShoot){
+    h += '<div class="sec hunt-box"><h3>🏹 Son atışın!</h3><p class="small muted" style="margin-bottom:10px">Avcı olarak öldün ama yere düşmeden önce bir atış hakkın var. Kimi yanında götüreceksin? Herkes seni bekliyor.</p>' + targetGrid(v.canShoot.filter(id => id !== meId), null, 'shoot') + '</div>';
+    return h;
   }
   if(!me.alive){
     h += '<div class="big-state"><div class="e">👻</div><h2>Öldün</h2><p>Artık oyuna karışamazsın. Rolünü kimseye söyleme! Mezarlık sohbetinde diğer ölülerle yazışabilirsin.</p></div>';
     return h + '<div class="sec"><h3>Köy</h3>' + playersGrid() + '</div>';
+  }
+  if(S.phase === 'night' && v.opts && v.myRole === 'cadi') return h + witchView(v);
+  if(S.phase === 'night' && v.opts && v.myRole === 'copcatan'){
+    const sel = v.myAct || cupPick;
+    h += '<div class="sec"><h3>💘 ' + r.act + '</h3><p class="small muted" style="margin-bottom:10px">' + (v.myAct ? '✓ ' + pname(v.myAct[0]) + ' ve ' + pname(v.myAct[1]) + ' âşık olacak. Sabaha kadar değiştirebilirsin.' : cupPick.length ? 'Şimdi ikinci kişiyi seç.' : 'İki kişi seç (kendini de seçebilirsin).') + '</p>' +
+      '<div class="targets">' + v.opts.map(id => { const p = P(id); return '<button class="tg' + (sel.includes(id) ? ' on' : '') + '" data-cup="' + id + '">' + avatar(p) + '<b>' + esc(p.n) + '</b><small>' + (sel.includes(id) ? '💘' : '') + '</small></button>'; }).join('') + '</div></div>';
+    return h;
   }
   if(S.phase === 'night'){
     if(v.opts){
@@ -488,10 +506,11 @@ function vkView(){
       if(isV) h += '<p class="small muted" style="margin-bottom:10px">Vampirler ortak karar verir; en çok seçilen kişi ısırılır. Vampir sohbetinden konuşabilirsiniz.</p>';
       if(v.myRole === 'doktor' && v.lastDoc) h += '<p class="small muted" style="margin-bottom:10px">' + pname(v.lastDoc) + ' dün gece korundu; bu gece seçilemez.</p>';
       if(locked){
-        const last = v.info[v.info.length - 1];
-        h += '<div class="result-card"><p class="muted">Bu geceki sonucun:</p><h2 style="margin-top:6px">' + esc(last ? last.text : '') + '</h2><p class="small muted" style="margin-top:8px">Sabaha kadar bekle. Kimseye gösterme!</p></div>';
+        const last = v.info[v.info.length - 1], now = last && last.night === v.night;
+        h += '<div class="result-card"><p class="muted">' + (now ? 'Bu geceki sonucun:' : 'Seçimin: ' + pname(v.myAct)) + '</p><h2 style="margin-top:6px">' + (now ? esc(last.text) : '🌅 Sonucun sabah gelecek') + '</h2><p class="small muted" style="margin-top:8px">Sabaha kadar bekle. Kimseye gösterme!</p></div>';
       } else {
         h += targetGrid(v.opts, v.myAct, 'act', isV ? (id => { const who = Object.keys(v.vampVotes || {}).filter(x => v.vampVotes[x] === id); return who.length ? '🧛 ' + who.map(pname).join(', ') : ''; }) : null);
+        if(v.myRole === 'temizlikci' || v.myRole === 'barmen') h += '<div style="margin-top:10px"><button class="tg pas' + (v.myAct === 'pas' ? ' on' : '') + '" data-act="pas" style="width:100%;flex-direction:row;justify-content:center"><b>' + (v.myRole === 'temizlikci' ? '🧹 Bu gece temizlik yok (hakkını sakla)' : '🍺 Bu gece kimseyi sarhoş etme') + '</b></button></div>';
         h += '<p class="small faint" style="margin-top:10px;text-align:center">' + (v.myAct ? '✓ Seçimin kaydedildi' + ((v.myRole === 'kahin' || v.myRole === 'dedektif') ? '' : ' · sabaha kadar değiştirebilirsin') : (v.myRole === 'kahin' || v.myRole === 'dedektif') ? 'Dikkat: seçimini yapınca değiştiremezsin.' : 'Birini seç') + '</p>';
       }
       h += '</div>';
@@ -506,8 +525,11 @@ function vkView(){
       h += '<div class="sec result-card"><h3>☀️ Gece ' + res.night + ' sonucu</h3>' + (res.deaths.length ? '<div class="who">' + res.deaths.map(d => { const p = P(d.id); return '<div>' + avatar(p || {}) + '<b>' + pname(d.id) + '</b><span class="chip">' + (d.role ? ROLES[d.role].ico + ' ' + ROLES[d.role].n : '🔒 rolü gizli') + '</span></div>'; }).join('') + '</div>' : '<p class="muted" style="margin-top:8px">Bu gece kimse ölmedi.</p>') + '</div>';
     }
     if(res && res.kind === 'vote'){
-      h += '<div class="sec result-card"><h3>⚖️ Oylama sonucu</h3>' + (res.lynch ? '<div class="who"><div>' + avatar(P(res.lynch) || {}) + '<b>' + pname(res.lynch) + '</b><span class="chip">' + ROLES[res.role].ico + ' ' + ROLES[res.role].n + '</span></div></div>' : '<p class="muted" style="margin-top:8px">Bugün kimse asılmadı.</p>') + '</div>';
+      h += '<div class="sec result-card"><h3>⚖️ Oylama sonucu</h3>' + (res.lynch ? '<div class="who"><div>' + avatar(P(res.lynch) || {}) + '<b>' + pname(res.lynch) + '</b><span class="chip">' + ROLES[res.role].ico + ' ' + ROLES[res.role].n + '</span></div>' +
+        (res.lover ? '<div>' + avatar(P(res.lover) || {}) + '<b>' + pname(res.lover) + '</b><span class="chip">💔 aşk acısı</span></div>' : '') + '</div>' : '<p class="muted" style="margin-top:8px">Bugün kimse asılmadı.</p>') + '</div>';
     }
+    if(v.hunt) h += '<div class="sec result-card hunt-box"><h3>🏹 Avcı nişan alıyor…</h3><p class="muted" style="margin-top:6px">' + pname(v.hunt.by) + ' Avcıydı! Son atışını bekliyoruz.</p></div>';
+    if(v.shot && Date.now() - v.shot.ts < 15 * 60e3) h += '<div class="sec result-card"><h3>🏹 Avcının atışı</h3><div class="who"><div>' + avatar(P(v.shot.target) || {}) + '<b>' + pname(v.shot.target) + '</b><span class="chip">' + ROLES[v.shot.role].ico + ' ' + ROLES[v.shot.role].n + '</span></div></div></div>';
     if(S.phase === 'day') h += '<div class="big-state"><div class="e">🗣️</div><h2>Tartışma zamanı</h2><p>Kim şüpheli? Konuşun, sorgulayın. Moderatör birazdan oylamayı açacak.</p></div>';
     else h += '<div class="big-state"><div class="e">🌆</div><h2>Akşam oluyor</h2><p>Birazdan gece başlayacak.</p></div>';
     return h + '<div class="sec"><h3>Köy</h3>' + playersGrid() + '</div>';
@@ -523,6 +545,21 @@ function vkView(){
     if(vl.length) h += '<div class="sec"><h3>Oylar</h3><div class="votes-list">' + vl.map(([a, b]) => '<span>' + pname(a) + ' → ' + (b === 'pas' ? 'pas' : pname(b)) + '</span>').join('') + '</div></div>';
     return h;
   }
+  return h;
+}
+let cupPick = [];
+function witchView(v){
+  const pt = v.potions || {}, wa = v.witchAct || {}, vt = v.vampTarget;
+  let h = '<div class="sec witch"><h3>🧪 İksirlerin</h3>';
+  h += '<div class="result-card" style="margin-bottom:12px"><p class="muted small">Vampirlerin bu geceki seçimi:</p><h2 style="margin-top:6px">' + (vt && vt.tie ? '⚖️ Kararsızlar: ' + vt.tie.map(pname).join(' / ') : vt ? '🧛 ' + pname(vt) : '⏳ Henüz seçmediler') + '</h2>' +
+    (vt && !vt.tie ? '<p class="small faint" style="margin-top:6px">Sayfa canlı güncellenir; vampirler fikir değiştirirse burada görürsün.</p>' : '') + '</div>';
+  if(pt.heal) h += '<button class="tg pas' + (wa.heal ? ' on' : '') + '" data-witch="heal" style="width:100%;flex-direction:row;justify-content:center;margin-bottom:10px"' + (vt && !vt.tie ? '' : ' disabled') + '><b>💚 ' + (wa.heal ? 'İyileştirme iksiri kullanılacak ✓' : 'İyileştirme iksirini kullan (kurbanı kurtar)') + '</b></button>';
+  else h += '<p class="small faint" style="margin-bottom:10px">💚 İyileştirme iksirin bitti.</p>';
+  if(pt.poison){
+    h += '<p class="small muted" style="margin:4px 0 8px">☠️ Zehir: birini seç (bir daha dokunursan vazgeçersin)</p>' + targetGrid(v.opts, wa.poison, 'witchp');
+  } else h += '<p class="small faint">☠️ Zehrin bitti.</p>';
+  h += '<button class="tg pas' + (v.witchAct && !wa.heal && !wa.poison ? ' on' : '') + '" data-witch="none" style="width:100%;flex-direction:row;justify-content:center;margin-top:12px"><b>😴 Bu gece iksir kullanmayacağım</b></button>';
+  h += '<p class="small faint" style="margin-top:10px;text-align:center">' + (v.witchAct ? '✓ Kararın kaydedildi · sabaha kadar değiştirebilirsin' : 'Karar ver') + '</p></div>';
   return h;
 }
 function vkEnd(){
@@ -621,6 +658,21 @@ $('#game').addEventListener('click', e => {
   if(sc){ revealOn = !sc.classList.contains('show'); sc.classList.toggle('show', revealOn); clearTimeout(revealTimer); if(revealOn) revealTimer = setTimeout(() => { revealOn = false; const s = $('#secret'); if(s) s.classList.remove('show'); }, 8000); return; }
   let b;
   if((b = e.target.closest('[data-act]'))){ net.send({t: 'act', target: b.dataset.act}); buzz(30); }
+  else if((b = e.target.closest('[data-shoot]'))){ if(confirm(pname(b.dataset.shoot) + ' vurulsun mu? Bu geri alınamaz.')){ net.send({t: 'shoot', target: b.dataset.shoot}); buzz([60, 40, 120]); } }
+  else if((b = e.target.closest('[data-cup]'))){
+    const id = b.dataset.cup; if(S.vk.myAct) cupPick = [];
+    cupPick = cupPick.includes(id) ? cupPick.filter(x => x !== id) : cupPick.concat(id).slice(-2);
+    if(cupPick.length === 2){ net.send({t: 'act', target: cupPick[0], target2: cupPick[1]}); cupPick = []; } else render();
+    buzz(30);
+  }
+  else if((b = e.target.closest('[data-witch]'))){
+    const wa = S.vk.witchAct || {};
+    net.send(b.dataset.witch === 'none' ? {t: 'witch'} : {t: 'witch', heal: !wa.heal, poison: wa.poison || null}); buzz(30);
+  }
+  else if((b = e.target.closest('[data-witchp]'))){
+    const wa = S.vk.witchAct || {}, id = b.dataset.witchp;
+    net.send({t: 'witch', heal: !!wa.heal, poison: wa.poison === id ? null : id}); buzz(30);
+  }
   else if((b = e.target.closest('[data-vote]'))){ net.send({t: 'vote', target: b.dataset.vote}); buzz(30); }
   else if((b = e.target.closest('[data-kvote]'))){ net.send({t: 'vote', target: b.dataset.kvote}); buzz(30); }
   else if((b = e.target.closest('[data-team]'))){ net.send({t: 'team', team: b.dataset.team}); buzz(30); }

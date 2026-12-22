@@ -262,7 +262,7 @@ if(F === 'vk'){
   [0, 1, 2, 3].forEach(k => {
     const x = 30 + k * 255, pk = [0, 2, 3, 1][k] === 1 ? 4 : [0, 2, 3, 1][k];
     h += `<div class="ab av" style="left:${x}px;top:620px"${A(15.8 + k * .1, 20, 'pop', .45)}>
-      <div style="position:relative;height:200px">${k === 3 ? `<div class="ab" style="inset:0"${A(15.8, 17.8, 'fade', .01).replace('fade', 'flipout')}>${face(AVC[3], HAIR[3])}</div><div class="ab" style="left:25px;right:25px;top:-20px"${A(18.05, 20, 'flip', .3)}>${IMG('vampir')}</div>` : face(AVC[[0, 2, 4][k]], HAIR[[0, 2, 1][k]])}</div>
+      <div style="position:relative;height:200px">${k === 3 ? `<div class="ab" style="inset:0"${A(15.8, 17.8, 'fade', .01).replace('fade', 'flipout')}>${face(AVC[3], HAIR[3])}</div><div class="ab wimg" style="left:10px;right:10px;top:-30px"${A(18.05, 20, 'flip', .3)}>${IMG('vampir')}</div>` : face(AVC[[0, 2, 4][k]], HAIR[[0, 2, 1][k]])}</div>
       <div class="name">${['Ece', 'Zeynep', 'Deniz', 'Can'][k]}</div><div class="vote"><i data-w="16.4,17.6,0,${V[k] * 60}"></i></div><div class="vn" style="position:relative;z-index:2" data-cnt="16.4,17.6,0,${V[k]}">0</div></div>`;
   });
   h += `<div class="ab c" style="top:1080px"${A(18.3, 20, 'pop', .45)}><span class="stamp">VAMPİR ÇIKTI!</span></div>`;

@@ -18,6 +18,10 @@ body.idle{cursor:none}
 .fsb{position:fixed;right:24px;bottom:24px;z-index:100;font:600 22px/1 Jost,sans-serif;padding:16px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:#fff;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .4s}
 .fsb:hover{background:rgba(194,39,59,.85)}
 body.idle .fsb{opacity:0;pointer-events:none}
+.navb{position:fixed;top:50%;transform:translateY(-50%);z-index:100;width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.55);color:#fff;font:400 40px/1 Jost,sans-serif;cursor:pointer;display:grid;place-items:center;padding-bottom:6px;backdrop-filter:blur(6px);transition:opacity .4s}
+.navb:hover{background:rgba(194,39,59,.85)}
+#prev{left:20px}#next{right:20px}
+body.idle .navb{opacity:0;pointer-events:none}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;background:#07070c}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
 .slide.on{opacity:1}
@@ -30,7 +34,8 @@ body.idle .fsb{opacity:0;pointer-events:none}
 .qrc .t{text-align:right}
 .qrc .t small{display:block;font-size:20px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
 .qrc .t b{display:block;font-family:var(--serif);font-size:40px;line-height:1.1}
-.dots{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:10px;z-index:6}
+.dots{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:10px;z-index:6;padding:14px 0}
+.dots i{cursor:pointer}
 .dots i{width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;position:relative}
 .dots i b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
 .dots i.on b{transition:transform var(--dur) linear;transform:scaleX(1)}
@@ -122,6 +127,8 @@ body.idle .fsb{opacity:0;pointer-events:none}
 </head>
 <body>
 <button class="fsb" id="fsb" type="button">⛶ Tam ekran</button>
+<button class="navb" id="prev" type="button" aria-label="Önceki slayt">‹</button>
+<button class="navb" id="next" type="button" aria-label="Sonraki slayt">›</button>
 <div id="stage">
   <img class="logo" src="../assets/logo.png" alt="Camino">
   <div id="slides"></div>
@@ -136,14 +143,15 @@ const {SCHEDULE, HOWTO, dayLabel, when, GAMES, esc, $} = CE;
 // Tam ekran: butona ya da ekrana çift tıklayınca; fare durunca buton ve imleç gizlenir
 const fsb = $('#fsb');
 function toggleFs(){ if(document.fullscreenElement) document.exitFullscreen(); else (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject()).catch(() => {}); }
-fsb.onclick = toggleFs; addEventListener('dblclick', toggleFs);
+fsb.onclick = toggleFs;
+addEventListener('dblclick', e => { if(!e.target.closest('button, #dots')) toggleFs(); }); // ok butonlarına hızlı basınca tam ekran açılmasın
 document.addEventListener('fullscreenchange', () => { fsb.textContent = document.fullscreenElement ? '✕ Tam ekrandan çık' : '⛶ Tam ekran'; });
 let idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); }
 let mx = -1, my = -1;
 addEventListener('mousemove', e => { if(Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) < 3) return; mx = e.clientX; my = e.clientY; wake(); });
 addEventListener('touchstart', wake); wake();
 // Oyun ekranının içine gömülüyse (oda kapalıyken) kendi butonu var, bunu gösterme
-if(window.top !== window) fsb.remove();
+if(window.top !== window){ fsb.remove(); $('#prev').remove(); $('#next').remove(); }
 function fit(){ $('#stage').style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); }
 addEventListener('resize', fit); fit();
 function wl(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); }catch(e){} }
@@ -212,8 +220,10 @@ const NOTE = new URLSearchParams(location.search).get('not');
 if(NOTE){ const n = document.createElement('div'); n.className = 'notice'; n.textContent = NOTE; $('#stage').appendChild(n); }
 $('#dots').innerHTML = slides.map(() => '<i><b></b></i>').join('');
 
-let cur = -1;
+let cur = -1, timer = null;
 function show(i){
+  i = (i + slides.length) % slides.length;
+  clearTimeout(timer);
   const els = document.querySelectorAll('.slide'), dots = document.querySelectorAll('#dots i');
   els.forEach((el, j) => el.classList.toggle('on', j === i));
   document.querySelectorAll('iframe[data-film]').forEach(f => {
@@ -223,9 +233,20 @@ function show(i){
   dots.forEach((d, j) => { d.classList.remove('on'); d.classList.toggle('done', j < i); });
   const d = dots[i]; d.style.setProperty('--dur', slides[i].dur + 'ms'); void d.offsetWidth; d.classList.add('on');
   cur = i;
-  setTimeout(() => show((i + 1) % slides.length), slides[i].dur);
+  timer = setTimeout(() => show(i + 1), slides[i].dur);
 }
 show(0);
+// Elle geçiş: ‹ › butonları, alttaki çizgiler, klavye / sunum kumandası (← → PageUp PageDown Boşluk), F = tam ekran
+const go = d => { show(cur + d); wake(); };
+const nb = $('#next'), pb = $('#prev');
+if(nb){ nb.onclick = e => { e.stopPropagation(); go(1); }; pb.onclick = e => { e.stopPropagation(); go(-1); }; }
+document.querySelectorAll('#dots i').forEach((d, j) => d.onclick = () => { show(j); wake(); });
+addEventListener('keydown', e => {
+  if(['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)){ e.preventDefault(); go(1); }
+  else if(['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)){ e.preventDefault(); go(-1); }
+  else if(e.key === 'Home'){ show(0); }
+  else if(e.key === 'f' || e.key === 'F'){ toggleFs(); }
+});
 // Gün değişince (gece yarısı) etiketleri yenilemek için sayfayı saat başı tazele
 setTimeout(() => location.reload(), 3600e3);
 })();

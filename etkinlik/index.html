@@ -117,7 +117,7 @@ footer a{color:var(--muted)}
 
 <header class="top">
   <a href="../"><img src="../assets/logo.png" alt="Camino Pub & Bistro"></a>
-  <nav><a href="#quiz">Quiz Night</a><a href="#vk">Vampir Köylü</a><a href="#kos">Köstebek Kim?</a><a href="#puan">Puanlar</a><a href="../">Menü</a></nav>
+  <nav><a href="#kos">Köstebek Kim?</a><a href="#quiz">Quiz Night</a><a href="#vk">Vampir Köylü</a><a href="#puan">Puanlar</a><a href="../">Menü</a></nav>
 </header>
 
 <section class="hero">
@@ -144,11 +144,63 @@ footer a{color:var(--muted)}
   </div>
 
   <div class="gcards">
-    <a class="gc rv" href="#vk" style="--c:#c2273b"><div class="e">🧛</div><h3>Vampir Köylü</h3><p>Köyün içine vampirler sızdı. Gece avlanırlar, gündüz köylü gibi davranırlar. Kim yalan söylüyor?</p><div class="meta"><span>5–30 kişi</span><span>30–60 dk</span><span>Blöf & tartışma</span></div></a>
     <a class="gc rv" href="#kos" style="--c:#d9a441"><div class="e">🕳️</div><h3>Köstebek Kim?</h3><p>Herkes aynı gizli kelimeyi biliyor… biri hariç. Tek kelimelik ipuçlarıyla köstebeği bul.</p><div class="meta"><span>4–30 kişi</span><span>10–20 dk</span><span>Kelime & sezgi</span></div></a>
     <a class="gc rv" href="#quiz" style="--c:#2bb3a3"><div class="e">🧠</div><h3>Quiz Night</h3><p>Masanla takım ol! Sorular ekranda, şıklar telefonunda. Hızlı ve doğru cevap veren takım kazanır.</p><div class="meta"><span>Takımlı · 100 kişiye kadar</span><span>10–20 dk</span><span>Hız & bilgi</span></div></a>
+    <a class="gc rv" href="#vk" style="--c:#c2273b"><div class="e">🧛</div><h3>Vampir Köylü</h3><p>Köyün içine vampirler sızdı. Gece avlanırlar, gündüz köylü gibi davranırlar. Kim yalan söylüyor?</p><div class="meta"><span>5–30 kişi</span><span>30–60 dk</span><span>Blöf & tartışma</span></div></a>
   </div>
 </div>
+
+<!-- ============ KÖSTEBEK ============ -->
+<section class="game" id="kos" style="--c:#d9a441">
+  <div class="wrap">
+    <div class="ghead rv"><div class="e">🕳️</div><div><h2>Köstebek Kim?</h2><p>Herkes aynı kelimeyi biliyor… biri hariç.</p></div></div>
+    <div class="prose rv">
+      <p>Oyun başlayınca herkesin telefonuna aynı <b>gizli kelime</b> gelir (örneğin <i>Kütüphane</i>). Ama aranızdan biri ya da birkaçı <b>köstebektir</b> ve kelimeyi bilmez; yalnızca kategoriyi (<i>Mekân</i>) görür.</p>
+      <p>Herkes kelimeyi anlatan tek kelimelik bir ipucu yazar. Çok açık ipucu verirsen köstebek kelimeyi çözer; çok kapalı verirsen sen şüpheli olursun. Köstebek ise ipuçlarını dinleyip aralarına karışmaya çalışır.</p>
+    </div>
+    <h3 class="t rv">Nasıl oynanır?</h3>
+    <ol class="steps rv">
+      <li><b>Kelime.</b> Telefonundaki gizli kartına dokun: ya kelimeyi görürsün ya da <b>"KÖSTEBEKSİN"</b> yazısını ve kategoriyi.</li>
+      <li><b>İpucu turu.</b> Herkes TEK kelimelik ipucunu yazar. Kelimenin kendisini yazamazsın. Herkes yazınca ipuçları aynı anda açılır.</li>
+      <li><b>Tartışma.</b> İpuçlarını konuşun: kiminki tuhaftı, kim çok genel kaldı, kim başkasını taklit etti?</li>
+      <li><b>Oylama.</b> Köstebek olduğunu düşündüğün kişiye oy ver. En çok oyu alan elenir; oylar eşitse kimse elenmez.</li>
+      <li><b>Son şans.</b> Elenen köstebekse gizli kelimeyi tahmin eder. Bilirse yine de köstebek kazanır!</li>
+      <li><b>Yeni tur.</b> Masum biri elendiyse oyun yeni ipucu turuyla sürer.</li>
+    </ol>
+    <h3 class="t rv">Kim kazanır?</h3>
+    <div class="win rv">
+      <div style="border-color:#7fb04a"><b>🙋 Halk</b><span>Tüm köstebekler yakalanır ve kelimeyi bilemezse.</span></div>
+      <div style="border-color:#d9a441"><b>🕳️ Köstebek</b><span>Yakalanınca kelimeyi doğru tahmin ederse ya da köstebek sayısı kalan masumlara eşitlenene kadar yakalanmazsa.</span></div>
+    </div>
+    <h3 class="t rv">Oyun modları</h3>
+    <div class="rules rv">
+      <div><b>Klasik</b>Köstebek köstebek olduğunu bilir, kelimeyi bilmez, yalnızca kategoriyi görür.</div>
+      <div><b>Gizli köstebek</b>Köstebeğe benzer ama farklı bir kelime gider (Kütüphane yerine Kitapçı). Köstebek olduğunu kendisi bile bilmeyebilir!</div>
+      <div><b>Köstebek sayısı</b>3–8 kişiye 1, 9–14 kişiye 2, 15 ve üzerine 3 köstebek önerilir.</div>
+    </div>
+    <div class="cta-row rv"><a class="btn warn" href="oyna.html">🕳️ Oyuna katıl</a></div>
+  </div>
+</section>
+
+<!-- ============ BİLGİ YARIŞMASI ============ -->
+<section class="game" id="quiz" style="--c:#2bb3a3">
+  <div class="wrap">
+    <div class="ghead rv"><div class="e">🧠</div><div><h2>Quiz Night</h2><p>Bilgi yarışması: kalabalık için en hızlı ve eğlenceli oyun.</p></div></div>
+    <div class="prose rv">
+      <p><b>Quiz Night takımlı oynanır.</b> Masanla bir takım olursunuz; odaya girince telefonundan takımını seç. Moderatör soruyu açar; soru ve dört renkli şık herkesin telefonuna gelir. Masada konuşabilirsiniz ama <b>herkes kendi telefonundan cevap verir</b>. Ne kadar hızlı cevaplarsan o kadar çok puan alırsın. Her sorudan sonra doğru cevap ve takım sıralaması TV'de gösterilir.</p>
+    </div>
+    <h3 class="t rv">Puanlama</h3>
+    <div class="rules rv">
+      <div><b>Doğru cevap</b>500 puan + hız bonusu (en fazla 500). Anında cevaplayan ~1000 puan alır.</div>
+      <div><b>Seri bonusu</b>Üst üste 3 ve daha fazla doğru cevapta her soruya +100 puan.</div>
+      <div><b>Yanlış ya da boş</b>Puan yok, seri sıfırlanır. Cevabını bir kez verirsin, değiştiremezsin.</div>
+      <div><b>Takım puanı</b>Takımdaki herkesin puanının ortalaması. Kalabalık takım avantajlı olmaz; ama cevap vermeyen üye ortalamayı düşürür, herkes oynasın!</div>
+      <div><b>Kazanan</b>Son sorudan sonra en yüksek puanlı takım kazanır ve ödülü alır. En hızlı üç kişi de ayrıca gösterilir.</div>
+    </div>
+    <p class="prose rv" style="margin-top:18px">Sorular genel kültür, coğrafya, bilim, spor, yemek-içecek ve Denizli'den gelir. Moderatör oyun sırasında kendi sorusunu da ekleyebilir.</p>
+    <div class="cta-row rv"><a class="btn" style="background:#2bb3a3;color:#0a0a0a" href="oyna.html">🧠 Oyuna katıl</a></div>
+  </div>
+</section>
 
 <!-- ============ VAMPİR KÖYLÜ ============ -->
 <section class="game" id="vk" style="--c:#c2273b">
@@ -212,58 +264,6 @@ footer a{color:var(--muted)}
   </div>
 </section>
 
-<!-- ============ KÖSTEBEK ============ -->
-<section class="game" id="kos" style="--c:#d9a441">
-  <div class="wrap">
-    <div class="ghead rv"><div class="e">🕳️</div><div><h2>Köstebek Kim?</h2><p>Herkes aynı kelimeyi biliyor… biri hariç.</p></div></div>
-    <div class="prose rv">
-      <p>Oyun başlayınca herkesin telefonuna aynı <b>gizli kelime</b> gelir (örneğin <i>Kütüphane</i>). Ama aranızdan biri ya da birkaçı <b>köstebektir</b> ve kelimeyi bilmez; yalnızca kategoriyi (<i>Mekân</i>) görür.</p>
-      <p>Herkes kelimeyi anlatan tek kelimelik bir ipucu yazar. Çok açık ipucu verirsen köstebek kelimeyi çözer; çok kapalı verirsen sen şüpheli olursun. Köstebek ise ipuçlarını dinleyip aralarına karışmaya çalışır.</p>
-    </div>
-    <h3 class="t rv">Nasıl oynanır?</h3>
-    <ol class="steps rv">
-      <li><b>Kelime.</b> Telefonundaki gizli kartına dokun: ya kelimeyi görürsün ya da <b>"KÖSTEBEKSİN"</b> yazısını ve kategoriyi.</li>
-      <li><b>İpucu turu.</b> Herkes TEK kelimelik ipucunu yazar. Kelimenin kendisini yazamazsın. Herkes yazınca ipuçları aynı anda açılır.</li>
-      <li><b>Tartışma.</b> İpuçlarını konuşun: kiminki tuhaftı, kim çok genel kaldı, kim başkasını taklit etti?</li>
-      <li><b>Oylama.</b> Köstebek olduğunu düşündüğün kişiye oy ver. En çok oyu alan elenir; oylar eşitse kimse elenmez.</li>
-      <li><b>Son şans.</b> Elenen köstebekse gizli kelimeyi tahmin eder. Bilirse yine de köstebek kazanır!</li>
-      <li><b>Yeni tur.</b> Masum biri elendiyse oyun yeni ipucu turuyla sürer.</li>
-    </ol>
-    <h3 class="t rv">Kim kazanır?</h3>
-    <div class="win rv">
-      <div style="border-color:#7fb04a"><b>🙋 Halk</b><span>Tüm köstebekler yakalanır ve kelimeyi bilemezse.</span></div>
-      <div style="border-color:#d9a441"><b>🕳️ Köstebek</b><span>Yakalanınca kelimeyi doğru tahmin ederse ya da köstebek sayısı kalan masumlara eşitlenene kadar yakalanmazsa.</span></div>
-    </div>
-    <h3 class="t rv">Oyun modları</h3>
-    <div class="rules rv">
-      <div><b>Klasik</b>Köstebek köstebek olduğunu bilir, kelimeyi bilmez, yalnızca kategoriyi görür.</div>
-      <div><b>Gizli köstebek</b>Köstebeğe benzer ama farklı bir kelime gider (Kütüphane yerine Kitapçı). Köstebek olduğunu kendisi bile bilmeyebilir!</div>
-      <div><b>Köstebek sayısı</b>3–8 kişiye 1, 9–14 kişiye 2, 15 ve üzerine 3 köstebek önerilir.</div>
-    </div>
-    <div class="cta-row rv"><a class="btn warn" href="oyna.html">🕳️ Oyuna katıl</a></div>
-  </div>
-</section>
-
-<!-- ============ BİLGİ YARIŞMASI ============ -->
-<section class="game" id="quiz" style="--c:#2bb3a3">
-  <div class="wrap">
-    <div class="ghead rv"><div class="e">🧠</div><div><h2>Quiz Night</h2><p>Bilgi yarışması: kalabalık için en hızlı ve eğlenceli oyun.</p></div></div>
-    <div class="prose rv">
-      <p><b>Quiz Night takımlı oynanır.</b> Masanla bir takım olursunuz; odaya girince telefonundan takımını seç. Moderatör soruyu açar; soru ve dört renkli şık herkesin telefonuna gelir. Masada konuşabilirsiniz ama <b>herkes kendi telefonundan cevap verir</b>. Ne kadar hızlı cevaplarsan o kadar çok puan alırsın. Her sorudan sonra doğru cevap ve takım sıralaması TV'de gösterilir.</p>
-    </div>
-    <h3 class="t rv">Puanlama</h3>
-    <div class="rules rv">
-      <div><b>Doğru cevap</b>500 puan + hız bonusu (en fazla 500). Anında cevaplayan ~1000 puan alır.</div>
-      <div><b>Seri bonusu</b>Üst üste 3 ve daha fazla doğru cevapta her soruya +100 puan.</div>
-      <div><b>Yanlış ya da boş</b>Puan yok, seri sıfırlanır. Cevabını bir kez verirsin, değiştiremezsin.</div>
-      <div><b>Takım puanı</b>Takımdaki herkesin puanının ortalaması. Kalabalık takım avantajlı olmaz; ama cevap vermeyen üye ortalamayı düşürür, herkes oynasın!</div>
-      <div><b>Kazanan</b>Son sorudan sonra en yüksek puanlı takım kazanır ve ödülü alır. En hızlı üç kişi de ayrıca gösterilir.</div>
-    </div>
-    <p class="prose rv" style="margin-top:18px">Sorular genel kültür, coğrafya, bilim, spor, yemek-içecek ve Denizli'den gelir. Moderatör oyun sırasında kendi sorusunu da ekleyebilir.</p>
-    <div class="cta-row rv"><a class="btn" style="background:#2bb3a3;color:#0a0a0a" href="oyna.html">🧠 Oyuna katıl</a></div>
-  </div>
-</section>
-
 <!-- ============ PUANLAMA VE ÖDÜLLER ============ -->
 <section class="game" id="puan" style="--c:#d9a441">
   <div class="wrap">
@@ -307,7 +307,7 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="ortak.js?v=6"></script>
+<script src="ortak.js?v=7"></script>
 <script>
 (function(){
   const {ROLES, TEAMS, esc, $} = CE;

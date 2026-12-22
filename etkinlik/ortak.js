@@ -75,9 +75,9 @@
   }
   // Bu haftanın oyun geceleri (tarih: YYYY-AA-GG). Etkinlik sayfası ve TV duyurusu buradan okur.
   const SCHEDULE = [
-    {date:'2026-12-22', day:'Salı', game:'quiz', title:'Quiz Night', tag:'Sorular ekranda, şıklar telefonunda. En hızlı ve en doğru olan kazanır!'},
-    {date:'2026-12-23', day:'Çarşamba', game:'vk', title:'Vampir Köylü', tag:'Köye vampirler sızdı. Gece avlanırlar, gündüz aranızdadırlar. Kim yalan söylüyor?'},
-    {date:'2026-12-24', day:'Perşembe', game:'kos', title:'Köstebek Kim?', tag:'Herkes aynı gizli kelimeyi biliyor… biri hariç. Tek kelimelik ipuçlarıyla köstebeği bul!'},
+    {date:'2026-12-22', day:'Salı', game:'kos', title:'Köstebek Kim?', tag:'Herkes aynı gizli kelimeyi biliyor… biri hariç. Tek kelimelik ipuçlarıyla köstebeği bul!'},
+    {date:'2026-12-23', day:'Çarşamba', game:'quiz', title:'Quiz Night', tag:'Sorular ekranda, şıklar telefonunda. En hızlı ve en doğru olan kazanır!'},
+    {date:'2026-12-24', day:'Perşembe', game:'vk', title:'Vampir Köylü', tag:'Köye vampirler sızdı. Gece avlanırlar, gündüz aranızdadırlar. Kim yalan söylüyor?'},
   ];
   const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   function dayLabel(iso){ const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }

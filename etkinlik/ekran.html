@@ -366,7 +366,8 @@ const {ROLES, GAMES, esc, $, $$, avatar, connect, fmtTime, qs} = CE;
 function fit(){ $('#stage').style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); }
 addEventListener('resize', fit); fit();
 let idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); }
-addEventListener('mousemove', wake); wake();
+let mx = -1, my = -1; // sayfa hareketliyken tarayıcının gönderdiği sahte hareketleri yok say
+addEventListener('mousemove', e => { if(Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) < 3) return; mx = e.clientX; my = e.clientY; wake(); }); wake();
 $('#b-fs').onclick = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
 // Ekran kapanmasın
 async function keepAwake(){ try{ await navigator.wakeLock.request('screen'); }catch(e){} }

@@ -13,7 +13,11 @@
 <link rel="stylesheet" href="ortak.css?v=6">
 <style>
 html,body{height:100%;overflow:hidden;background:#000}
-body{cursor:none;user-select:none}
+body{user-select:none}
+body.idle{cursor:none}
+.fsb{position:fixed;right:24px;bottom:24px;z-index:100;font:600 22px/1 Jost,sans-serif;padding:16px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:#fff;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .4s}
+.fsb:hover{background:rgba(194,39,59,.85)}
+body.idle .fsb{opacity:0;pointer-events:none}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;background:#07070c}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
 .slide.on{opacity:1}
@@ -117,6 +121,7 @@ body{cursor:none;user-select:none}
 </style>
 </head>
 <body>
+<button class="fsb" id="fsb" type="button">⛶ Tam ekran</button>
 <div id="stage">
   <img class="logo" src="../assets/logo.png" alt="Camino">
   <div id="slides"></div>
@@ -128,6 +133,17 @@ body{cursor:none;user-select:none}
 (function(){
 'use strict';
 const {SCHEDULE, HOWTO, dayLabel, when, GAMES, esc, $} = CE;
+// Tam ekran: butona ya da ekrana çift tıklayınca; fare durunca buton ve imleç gizlenir
+const fsb = $('#fsb');
+function toggleFs(){ if(document.fullscreenElement) document.exitFullscreen(); else (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject()).catch(() => {}); }
+fsb.onclick = toggleFs; addEventListener('dblclick', toggleFs);
+document.addEventListener('fullscreenchange', () => { fsb.textContent = document.fullscreenElement ? '✕ Tam ekrandan çık' : '⛶ Tam ekran'; });
+let idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); }
+let mx = -1, my = -1;
+addEventListener('mousemove', e => { if(Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) < 3) return; mx = e.clientX; my = e.clientY; wake(); });
+addEventListener('touchstart', wake); wake();
+// Oyun ekranının içine gömülüyse (oda kapalıyken) kendi butonu var, bunu gösterme
+if(window.top !== window) fsb.remove();
 function fit(){ $('#stage').style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); }
 addEventListener('resize', fit); fit();
 function wl(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); }catch(e){} }

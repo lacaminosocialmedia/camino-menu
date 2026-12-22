@@ -79,6 +79,12 @@
     {date:'2026-12-23', day:'Çarşamba', game:'quiz', title:'Quiz Night', tag:'Sorular ekranda, şıklar telefonunda. En hızlı ve en doğru olan kazanır!'},
     {date:'2026-12-24', day:'Perşembe', game:'vk', title:'Vampir Köylü', tag:'Köye vampirler sızdı. Gece avlanırlar, gündüz aranızdadırlar. Kim yalan söylüyor?'},
   ];
+  // Oyunların "nasıl oynanır" adımları (TV oyun ekranı ve duyuru ekranı kullanır)
+  const HOWTO = {
+    vk: ['Herkesin telefonuna gizli bir rol gelir. Rolünü kimseye gösterme!', 'Gece köy uyur; vampirler ve gece görevi olanlar seçimini telefondan yapar.', 'Sabah ölenler bu ekranda açıklanır. Ölen konuşamaz.', 'Gündüz tartışın, sonra oylayın: en çok oyu alan asılır.', 'Köylüler tüm vampirleri bulursa kazanır. Vampirler köyü ele geçirirse onlar kazanır.'],
+    kos: ['Herkese aynı gizli kelime gelir… köstebek hariç.', 'Herkes kelimeyi anlatan TEK kelimelik ipucu yazar.', 'İpuçları bu ekranda açılır, tartışırsınız.', 'Oylamayla köstebeği bulmaya çalışın.', 'Yakalanan köstebek kelimeyi bilirse yine kazanır!'],
+    quiz: ['Soru bu ekranda, şıklar telefonunda.', 'Doğru şıkka süre bitmeden dokun.', 'Ne kadar hızlı, o kadar çok puan (en fazla 1000).', 'Üst üste 3 doğru = seri bonusu!', 'Sonunda ilk üç podyuma çıkar.'],
+  };
   const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   function dayLabel(iso){ const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
   // Bugüne göre: 'bugun' | 'yarin' | 'gecti' | 'yakinda'
@@ -182,5 +188,5 @@
     if(HAS_IMG.includes(r)) return '<img class="' + (cls || 'rimg') + '" src="img/' + r + '.webp" alt="">';
     return '<div class="' + (cls || 'rimg') + ' rbadge" style="--rc:' + R.c + '"><span>' + R.ico + '</span></div>';
   }
-  global.CE = {roleArt, ROLE_ORDER, ROLE_VALUE, WINNERS, BITERS, ranks, SCHEDULE, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
+  global.CE = {roleArt, ROLE_ORDER, ROLE_VALUE, WINNERS, BITERS, ranks, SCHEDULE, HOWTO, dayLabel, when, suggest, SERVER, AVATARS, COLORS, ROLES, TEAMS, GAMES, PHASES, CH_NAMES, esc, $, $$, avatar, connect, toast, beep, buzz, fmtTime, timeHM, chatLine, qs};
 })(window);

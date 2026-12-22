@@ -81,6 +81,14 @@ body.idle{cursor:none}
 .crowd .pc span{font-size:20px;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes pop{from{opacity:0;transform:scale(.3) translateY(40px)}}
 .crowd .empty{font-size:28px;color:var(--muted)}
+.crowd .empty.hw{width:100%;color:#fff}
+.hwc{margin-top:14px;padding:34px 40px;border-radius:30px;background:rgba(255,255,255,.05);border:2px solid color-mix(in srgb,var(--hc) 55%,transparent);animation:rise .8s var(--ease) both}
+.hwc .k{font-size:20px;letter-spacing:.3em;text-transform:uppercase;color:var(--hc);font-weight:600}
+.hwc h3{font-family:var(--serif);font-size:62px;line-height:1;margin:8px 0 20px}
+.hwc ol{list-style:none;display:flex;flex-direction:column;gap:14px}
+.hwc li{font-size:27px;line-height:1.3;display:flex;gap:16px;color:rgba(255,255,255,.88)}
+.hwc li span{flex:none;width:40px;height:40px;border-radius:50%;background:var(--hc);display:grid;place-items:center;font-size:20px;font-weight:700}
+.idlev{position:absolute;inset:0;width:1920px;height:1080px;border:0;z-index:55;background:#07070c}
 
 /* ---------- VAMPİR KÖYLÜ: köy ---------- */
 .sky-night{background:radial-gradient(ellipse at 75% 8%,#26305e 0,#11142c 40%,#06060f 80%)}
@@ -332,6 +340,7 @@ body:not(.idle) .corner{opacity:1}
 
   <div id="ov"></div>
   <div class="pausev" id="pausev" hidden><div><div class="e">⏸</div><h1>Kısa bir ara</h1><p>Oyun birazdan kaldığı yerden devam edecek.</p></div></div>
+  <iframe class="idlev" id="idlev" title="Oyun geceleri tanıtımı" hidden></iframe>
   <div class="conn" id="conn" hidden>Bağlantı yeniden kuruluyor…</div>
   <div class="corner"><button id="b-snd">🔇 Ses kapalı</button><button id="b-fs">⛶ Tam ekran</button></div>
 
@@ -347,7 +356,7 @@ body:not(.idle) .corner{opacity:1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=7"></script>
+<script src="ortak.js?v=8"></script>
 <script>
 (function(){
 'use strict';
@@ -388,7 +397,7 @@ function sfx(k){
 
 /* ---------- Oda bağlantısı ---------- */
 let code = (qs.get('oda') || '').replace(/\D/g, '').slice(0, 4);
-let net = null, S = null, P0 = null, chat = [];
+let net = null, S = null, P0 = null, chat = [], idleNote = null;
 if(code.length !== 4){ $('#ask').hidden = false; $('#askc').focus(); }
 else start();
 $('#askf').onsubmit = e => { e.preventDefault(); const c = $('#askc').value.replace(/\D/g, ''); if(c.length === 4){ history.replaceState(null, '', '?oda=' + c); code = c; $('#ask').hidden = true; start(); } };
@@ -397,14 +406,22 @@ function start(){
   $('#h-code').textContent = code;
   const url = new URL('oyna.html?oda=' + code, location.href).href;
   $('#h-qr').innerHTML = ''; new QRCode($('#h-qr'), {text: url, width: 84, height: 84, colorDark: '#111', colorLight: '#fff', correctLevel: QRCode.CorrectLevel.M});
-  net = connect(code, onMsg, st => $('#conn').hidden = st === 'open' || !S);
+  net = connect(code, onMsg, st => { $('#conn').hidden = st === 'open' || !S; if(st !== 'open' && !S && idleNote === null) idle('Oyun ekranı bağlanıyor · Oda ' + code); });
   net.hello(() => ({t: 'hello', screen: true}));
 }
 function onMsg(m){
   if(m.t === 'closed'){ closedMsg = m.text || ''; S = null; sceneKey = ''; }
+  if(m.t === 'closed' || m.t === 'noroom') idle(closedMsg !== null ? 'Oda ' + code + ' kapandı · Yeni oda açılınca oyun ekranı burada başlar' : 'Oda ' + code + ' henüz açık değil · Moderatör odayı açınca oyun ekranı kendiliğinden başlar');
   if(m.t === 'closed' || m.t === 'noroom'){ $('#scene').innerHTML = '<div class="center"><div class="bigmsg">' + (closedMsg !== null ? '🔒 Oda ' + esc(code) + ' kapandı' : 'Oda ' + esc(code) + ' henüz açık değil') + '</div><p class="muted" style="font-size:34px;margin-top:20px">' + (closedMsg ? esc(closedMsg) + '<br>' : '') + 'Moderatör odayı açınca ekran kendiliğinden başlar.</p></div>'; if(m.t === 'closed') return; setTimeout(() => net && net.reconnect(), 5000); return; }
   if(m.t === 'chat'){ if(m.reset) chat = []; chat.push(...m.msgs.filter(x => !x.sys && x.ch === 'all')); chat = chat.slice(-12); drawFeed(); return; }
-  if(m.t === 'state'){ closedMsg = null; P0 = S; S = m.s; $('#conn').hidden = true; events(P0, S); render(); }
+  if(m.t === 'state'){ idle(null); closedMsg = null; P0 = S; S = m.s; $('#conn').hidden = true; events(P0, S); render(); }
+}
+// Oyun ekranı boşken (oda yok / kapandı) duyuru ekranındaki oyun tanıtımları döner
+function idle(note){
+  if(note === idleNote) return;
+  idleNote = note; const f = $('#idlev');
+  if(note === null){ f.hidden = true; f.removeAttribute('src'); return; }
+  f.src = 'duyuru.html?not=' + encodeURIComponent(note); f.hidden = false;
 }
 const P = id => S.players.find(p => p.id === id) || {};
 const pname = id => esc(P(id).n || '?');
@@ -509,18 +526,25 @@ function drawJoin(fresh){
   crowdIds = new Set([...crowdIds].filter(id => ids.has(id)));
   $('#jc').textContent = S.players.length;
   const em = crowd.querySelector('.empty');
-  if(!S.players.length && !em) crowd.innerHTML = '<div class="empty">İlk katılan sen ol! 👋</div>';
+  if(!S.players.length && !em){ crowd.innerHTML = '<div class="empty hw">İlk katılan sen ol! 👋<div id="hwc"></div></div>'; hwShow(); }
   if(S.players.length && em) em.remove();
+}
+
+// Lobide kimse yokken "nasıl oynanır" kartı; oyun seçiliyse onu, değilse üç oyunu sırayla gösterir
+let hwI = 0, hwT = null;
+function hwShow(){
+  clearTimeout(hwT);
+  const box = $('#hwc'); if(!box || !S) return;
+  const list = S.game ? [S.game] : ['kos', 'quiz', 'vk'], G = list[hwI++ % list.length], g = GAMES[G];
+  const T = {vk: 'Vampir Köylü', kos: 'Köstebek Kim?', quiz: 'Quiz Night'};
+  box.innerHTML = '<div class="hwc" style="--hc:' + g.c + '"><div class="k">' + g.ico + ' Nasıl oynanır?</div><h3>' + T[G] + '</h3><ol>' + CE.HOWTO[G].map((t, i) => '<li><span>' + (i + 1) + '</span>' + esc(t) + '</li>').join('') + '</ol></div>';
+  if(list.length > 1) hwT = setTimeout(hwShow, 12000);
 }
 
 /* ---------- TANITIM / MOLA / SIRALAMA ---------- */
 function drawIntro(){
   const G = S.game || 'vk';
-  const R = {
-    vk: ['Herkesin telefonuna gizli bir rol gelir. Rolünü kimseye gösterme!', 'Gece köy uyur; vampirler ve gece görevi olanlar seçimini telefondan yapar.', 'Sabah ölenler bu ekranda açıklanır. Ölen konuşamaz.', 'Gündüz tartışın, sonra oylayın: en çok oyu alan asılır.', 'Köylüler tüm vampirleri bulursa kazanır. Vampirler köyü ele geçirirse onlar kazanır.'],
-    kos: ['Herkese aynı gizli kelime gelir… köstebek hariç.', 'Herkes kelimeyi anlatan TEK kelimelik ipucu yazar.', 'İpuçları bu ekranda açılır, tartışırsınız.', 'Oylamayla köstebeği bulmaya çalışın.', 'Yakalanan köstebek kelimeyi bilirse yine kazanır!'],
-    quiz: ['Soru bu ekranda, şıklar telefonunda.', 'Doğru şıkka süre bitmeden dokun.', 'Ne kadar hızlı, o kadar çok puan (en fazla 1000).', 'Üst üste 3 doğru = seri bonusu!', 'Sonunda ilk üç podyuma çıkar.'],
-  }[G];
+  const R = CE.HOWTO[G];
   const g = GAMES[G];
   let right = '';
   if(G === 'vk') right = '<div class="chars">' + ['vampir', 'koylu', 'doktor', 'kahin', 'serikatil', 'deli', 'muhtar', 'imam', 'dedektif', 'muhafiz'].concat(CE.ROLE_ORDER.filter(k => !['vampir', 'doktor', 'kahin', 'serikatil', 'deli', 'muhtar', 'imam', 'dedektif', 'muhafiz'].includes(k)).sort(() => Math.random() - .5).slice(0, 8)).map((k, i) => '<div style="animation-delay:' + (i * .08) + 's">' + CE.roleArt(k, 'ca') + '<span>' + ROLES[k].n + '</span></div>').join('') + '</div>';

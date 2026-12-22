@@ -78,6 +78,31 @@ body{cursor:none;user-select:none}
 .words .mole{left:50%;top:50%;transform:translate(-50%,-50%);font-size:260px;background:none;border:0;padding:0;animation:peek 3s ease-in-out infinite}
 @keyframes peek{0%,100%{transform:translate(-50%,-40%) scale(.95)}50%{transform:translate(-50%,-55%) scale(1.05)}}
 
+/* Nasıl oynanır */
+.howto{display:grid;grid-template-columns:1fr 760px;align-items:center;gap:70px;padding:0 110px}
+.howto .eyb{font-size:30px;letter-spacing:.4em;text-transform:uppercase;color:var(--c);font-weight:600}
+.howto h1{font-size:120px;line-height:1;margin-top:16px}
+.howto ol{list-style:none;display:flex;flex-direction:column;gap:22px;margin-top:44px}
+.howto li{font-size:36px;line-height:1.3;display:flex;gap:24px;align-items:flex-start;color:rgba(255,255,255,.9)}
+.howto li span{flex:none;width:60px;height:60px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:600;font-size:30px;color:#fff;margin-top:-6px}
+.howto .r{position:relative;height:760px;margin-bottom:110px;display:flex;align-items:center;justify-content:center}
+.howto .when{display:inline-block;margin-left:18px;font-size:26px;letter-spacing:.1em;padding:6px 18px;border-radius:999px;border:2px solid var(--c);color:#fff;vertical-align:middle}
+.phone{width:400px;height:720px;border-radius:60px;background:#111;border:10px solid #222;box-shadow:0 0 0 2px #333,0 40px 100px rgba(0,0,0,.7);padding:70px 26px 30px;display:flex;flex-direction:column;gap:18px;position:relative}
+.phone::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:120px;height:26px;border-radius:14px;background:#000}
+.phone .ph{font-size:22px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);text-align:center}
+.phone .pq{font-size:30px;text-align:center;line-height:1.25;margin-bottom:6px}
+.phone .op{height:96px;border-radius:20px;display:flex;align-items:center;padding:0 26px;font-size:34px;font-weight:600;color:#fff}
+.phone .op:nth-of-type(3){background:#c2273b}.phone .op:nth-of-type(4){background:#3a6fd9;animation:tap 3s ease-in-out infinite}.phone .op:nth-of-type(5){background:#c98a1e}.phone .op:nth-of-type(6){background:#3f9a4a}
+@keyframes tap{0%,35%{box-shadow:none;transform:none}45%{transform:scale(.95)}55%,100%{box-shadow:0 0 0 6px #fff,0 0 50px rgba(255,255,255,.5);transform:none}}
+.wcards{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.wcards div{width:300px;height:200px;border-radius:26px;background:#fff6df;color:#2a1d08;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:bob 4s ease-in-out infinite}
+.wcards div small{font-size:20px;letter-spacing:.25em;text-transform:uppercase;color:#8a6a2a}
+.wcards div b{font-family:var(--serif);font-size:46px;margin-top:8px}
+.wcards div.mole{background:#c2273b;color:#fff;transform:rotate(-4deg)}
+.wcards div.mole small{color:#ffd9d9}
+.howto .vamp{height:640px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.7));animation:bob 3.5s ease-in-out infinite}
+.notice{position:absolute;left:70px;bottom:28px;z-index:7;font-size:24px;padding:10px 24px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.85)}
+
 /* Nasıl katılırım */
 .how{background:radial-gradient(ellipse at 30% 30%,rgba(194,39,59,.25),transparent 50%),#08080d;display:grid;grid-template-columns:1fr 620px;align-items:center;padding:0 130px;gap:60px}
 .how h1{font-size:120px;line-height:1}
@@ -95,11 +120,11 @@ body{cursor:none;user-select:none}
   <div class="dots" id="dots"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=7"></script>
+<script src="ortak.js?v=8"></script>
 <script>
 (function(){
 'use strict';
-const {SCHEDULE, dayLabel, when, GAMES, esc, $} = CE;
+const {SCHEDULE, HOWTO, dayLabel, when, GAMES, esc, $} = CE;
 function fit(){ $('#stage').style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); }
 addEventListener('resize', fit); fit();
 function wl(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); }catch(e){} }
@@ -146,6 +171,15 @@ slides.push({dur: 11000, cls: 'week', html:
     '<div class="l"><small class="a" style="--d:0">' + e.day + (BADGE[w] ? '<span class="badge">' + BADGE[w] + '</span>' : '') + '</small><div class="dt a" style="--d:1">' + dayLabel(e.date) + '</div>' +
     '<h1 class="a" style="--d:2">' + esc(e.title) + '</h1><p class="a" style="--d:3">' + esc(e.tag) + '</p>' +
     '<div class="feat a" style="--d:4">' + FEAT[e.game].map(f => '<span>' + f + '</span>').join('') + '</div></div><div class="r">' + right + '</div>' + qrBlock(120)});
+
+  // 2b) Aynı oyunun "nasıl oynanır" adımları
+  let art = '';
+  if(e.game === 'vk') art = '<div class="moon"></div><img class="vamp a" style="--d:2" src="img/vampir.webp" alt="">';
+  else if(e.game === 'quiz') art = '<div class="phone a" style="--d:2"><div class="ph">Soru 7 / 15</div><div class="pq">Denizli\'nin simgesi olan hayvan hangisi?</div><div class="op">A · Kartal</div><div class="op">B · Horoz</div><div class="op">C · Leylek</div><div class="op">D · Martı</div></div>';
+  else art = '<div class="wcards a" style="--d:2">' + ['Ece', 'Mert', 'Zeynep', 'Can'].map((n, i) => i === 2 ? '<div class="mole" style="animation-delay:' + (i * .5) + 's"><small>Kategori: Mekan</small><b>Köstebek sensin!</b></div>' : '<div style="animation-delay:' + (i * .5) + 's"><small>Gizli kelime</small><b>Kütüphane</b></div>').join('') + '</div>';
+  slides.push({dur: 15000, cls: 'howto bg-' + e.game, style: '--c:' + g.c, html:
+    '<div><div class="eyb a" style="--d:0">Nasıl oynanır?<span class="when">' + e.day + ' · 20:30</span></div><h1 class="a" style="--d:1">' + esc(e.title) + '</h1><ol>' +
+    HOWTO[e.game].map((t, i) => '<li class="a" style="--d:' + (i + 2) + '"><span>' + (i + 1) + '</span>' + esc(t) + '</li>').join('') + '</ol></div><div class="r">' + art + '</div>' + qrBlock(120)});
 });
 
 // 3) Nasıl katılırım?
@@ -155,6 +189,9 @@ slides.push({dur: 10000, cls: 'how', html:
 
 $('#slides').innerHTML = slides.map((s, i) => '<section class="slide ' + s.cls + '" style="' + (s.style || '') + '" data-i="' + i + '">' + s.html + '</section>').join('');
 document.querySelectorAll('[data-qr]').forEach(el => new QRCode(el, {text: PAGE, width: +el.dataset.qr, height: +el.dataset.qr, colorDark: '#111', colorLight: '#fff', correctLevel: QRCode.CorrectLevel.M}));
+// Oyun ekranından gömülünce (oda kapalıyken) alt köşede kısa bir not göster
+const NOTE = new URLSearchParams(location.search).get('not');
+if(NOTE){ const n = document.createElement('div'); n.className = 'notice'; n.textContent = NOTE; $('#stage').appendChild(n); }
 $('#dots').innerHTML = slides.map(() => '<i><b></b></i>').join('');
 
 let cur = -1;

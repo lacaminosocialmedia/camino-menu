@@ -100,6 +100,9 @@ body{cursor:none;user-select:none}
 .wcards div b{font-family:var(--serif);font-size:46px;margin-top:8px}
 .wcards div.mole{background:#c2273b;color:#fff;transform:rotate(-4deg)}
 .wcards div.mole small{color:#ffd9d9}
+.howto .film{width:470px;height:836px;border-radius:56px;background:#000;border:12px solid #1c1c22;box-shadow:0 0 0 2px #333,0 40px 100px rgba(0,0,0,.7);overflow:hidden;position:relative}
+.howto .film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0c0612}
+.howto .r{margin-bottom:0;height:920px}
 .howto .vamp{height:640px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.7));animation:bob 3.5s ease-in-out infinite}
 .notice{position:absolute;left:70px;bottom:28px;z-index:7;font-size:24px;padding:10px 24px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.85)}
 
@@ -173,13 +176,12 @@ slides.push({dur: 11000, cls: 'week', html:
     '<div class="feat a" style="--d:4">' + FEAT[e.game].map(f => '<span>' + f + '</span>').join('') + '</div></div><div class="r">' + right + '</div>' + qrBlock(120)});
 
   // 2b) Aynı oyunun "nasıl oynanır" adımları
-  let art = '';
-  if(e.game === 'vk') art = '<div class="moon"></div><img class="vamp a" style="--d:2" src="img/vampir.webp" alt="">';
-  else if(e.game === 'quiz') art = '<div class="phone a" style="--d:2"><div class="ph">Soru 7 / 15</div><div class="pq">Denizli\'nin simgesi olan hayvan hangisi?</div><div class="op">A · Kartal</div><div class="op">B · Horoz</div><div class="op">C · Leylek</div><div class="op">D · Martı</div></div>';
-  else art = '<div class="wcards a" style="--d:2">' + ['Ece', 'Mert', 'Zeynep', 'Can'].map((n, i) => i === 2 ? '<div class="mole" style="animation-delay:' + (i * .5) + 's"><small>Kategori: Mekan</small><b>Köstebek sensin!</b></div>' : '<div style="animation-delay:' + (i * .5) + 's"><small>Gizli kelime</small><b>Kütüphane</b></div>').join('') + '</div>';
-  slides.push({dur: 15000, cls: 'howto bg-' + e.game, style: '--c:' + g.c, html:
+  // Sağda Instagram'daki "nasıl oynanır" filmi telefon çerçevesinde oynar (slayt açılınca yüklenir)
+  const FILM = {kos: 23, quiz: 22, vk: 24.5};
+  const art = '<div class="film a" style="--d:2"><iframe data-film="tanitim.html?tv&f=' + e.game + '" title="' + esc(e.title) + ' nasıl oynanır" scrolling="no"></iframe></div>';
+  slides.push({dur: FILM[e.game] * 1000, cls: 'howto bg-' + e.game, style: '--c:' + g.c, html:
     '<div><div class="eyb a" style="--d:0">Nasıl oynanır?<span class="when">' + e.day + ' · 20:30</span></div><h1 class="a" style="--d:1">' + esc(e.title) + '</h1><ol>' +
-    HOWTO[e.game].map((t, i) => '<li class="a" style="--d:' + (i + 2) + '"><span>' + (i + 1) + '</span>' + esc(t) + '</li>').join('') + '</ol></div><div class="r">' + art + '</div>' + qrBlock(120)});
+    HOWTO[e.game].map((t, i) => '<li class="a" style="--d:' + (i + 2) + '"><span>' + (i + 1) + '</span>' + esc(t) + '</li>').join('') + '</ol></div><div class="r">' + art + '</div>'});
 });
 
 // 3) Nasıl katılırım?
@@ -198,6 +200,10 @@ let cur = -1;
 function show(i){
   const els = document.querySelectorAll('.slide'), dots = document.querySelectorAll('#dots i');
   els.forEach((el, j) => el.classList.toggle('on', j === i));
+  document.querySelectorAll('iframe[data-film]').forEach(f => {
+    const mine = f.closest('.slide') === els[i];
+    if(mine){ f.src = f.dataset.film; } else if(f.getAttribute('src')) f.removeAttribute('src');
+  });
   dots.forEach((d, j) => { d.classList.remove('on'); d.classList.toggle('done', j < i); });
   const d = dots[i]; d.style.setProperty('--dur', slides[i].dur + 'ms'); void d.offsetWidth; d.classList.add('on');
   cur = i;

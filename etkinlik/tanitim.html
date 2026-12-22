@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Camino Oyun Geceleri · Story filmleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0c0612}
+body.view{display:flex;justify-content:center;align-items:center;min-height:100vh}
+#wrap{position:relative;width:1080px;height:1920px;overflow:hidden}
+body.view #wrap{transform:scale(var(--k,.45));transform-origin:50% 50%;flex:none;border-radius:30px}
+body.tv{overflow:hidden;height:100vh;min-height:0;display:block}
+body.tv #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,.4));border-radius:0}
+#st{position:absolute;inset:0;overflow:hidden;font-family:Jost,sans-serif;color:#fff;
+  background:radial-gradient(900px 900px at 15% 8%,#5a2391,transparent 70%),radial-gradient(900px 900px at 90% 30%,#3d1670,transparent 70%),linear-gradient(#2a0d4a,#160628 70%,#0d0420)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(#ffffff22 2.2px,transparent 2.8px);background-size:56px 56px;-webkit-mask:linear-gradient(#000,#0000 80%)}
+.beam{position:absolute;top:-200px;width:460px;height:1700px;background:linear-gradient(#ffe14a18,transparent 80%);transform-origin:50% 0;animation:beam 6s ease-in-out infinite}
+@keyframes beam{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.ab{position:absolute}
+.c{left:0;right:0;text-align:center}
+.pill{display:inline-block;font:400 40px Bungee;padding:12px 30px;border-radius:18px;background:#ffe14a;color:#2a0d4a;box-shadow:0 8px 0 #c2410c,0 18px 30px #0007}
+.pill.r{background:#ff3b55;color:#fff;box-shadow:0 8px 0 #7a0a1c,0 18px 30px #0007}
+.big{font:400 160px/1 Bungee;color:#ffe14a;text-shadow:0 12px 0 #c2410c,0 28px 36px #0009}
+.big.w{color:#fff;text-shadow:0 12px 0 #c2273b,0 28px 36px #0009}
+.mid{font:400 92px/1.02 Bungee;color:#ffe14a;text-shadow:0 9px 0 #c2410c,0 22px 30px #0009}
+.txt{font:500 44px/1.32 Jost;color:#f3e9ff}
+.txt b{color:#ffe14a;font-weight:700}
+.logo{display:block;margin:0 auto;filter:drop-shadow(0 6px 0 #0004)}
+/* Adım başlığı */
+.step{left:70px;right:60px;top:290px;display:flex;align-items:center;gap:26px}
+.step .n{flex:none;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font:400 64px Bungee;color:#2a0d4a;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc83a);box-shadow:0 8px 0 #c2410c,0 16px 26px #0008}
+.step .h{font:400 60px/1.05 Bungee;color:#fff;text-shadow:0 7px 0 #c2273b,0 16px 24px #0008}
+.wimg img{width:100%;display:block}
+.hd{display:inline-block;font:400 66px/1.08 Bungee;color:#fff;text-shadow:0 8px 0 #c2273b,0 18px 26px #0009}
+.cap{left:70px;right:70px;top:1395px;text-align:center;font:500 44px/1.3 Jost;color:#f3e9ff;padding:26px 30px;border-radius:30px;background:#1a0733cc;border:3px solid #ffe14a66;box-shadow:0 14px 30px #0007}
+.cap b{color:#ffe14a;font-weight:700}
+/* Kartlar */
+.card{border-radius:34px;overflow:hidden;box-shadow:0 14px 0 #0006,0 30px 50px #0009}
+.back{background:repeating-linear-gradient(45deg,#5a2391 0 26px,#4a1a7c 26px 52px);border:8px solid #ffe14a;display:grid;place-items:center;font:400 150px Bungee;color:#ffe14a;text-shadow:0 10px 0 #c2410c}
+.face{background:linear-gradient(#fffaf0,#f3e6cc);border:8px solid #ffe14a;color:#2a0d4a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px}
+.face small{font:600 28px Jost;letter-spacing:.14em;color:#7a5c9a}
+.face strong{font:400 44px Bungee;color:#2a0d4a}
+.face.bad{background:linear-gradient(#ff5b6e,#b5102c);border-color:#fff;color:#fff}
+.face.bad small{color:#ffd6dc}.face.bad strong{color:#fff;font-size:42px}
+.face img{width:60%}
+.name{font:700 34px Jost;color:#fff;text-align:center}
+/* Avatar + balon */
+.av{width:220px;text-align:center}
+.av svg{width:170px;display:block;margin:0 auto;filter:drop-shadow(0 10px 0 #0005)}
+.bub{position:absolute;left:50%;bottom:100%;margin-bottom:24px;transform-origin:50% 100%;white-space:nowrap}
+.bub span{display:inline-block;position:relative;font:400 38px Bungee;padding:14px 26px;border-radius:26px;background:#fff;color:#2a0d4a;box-shadow:0 8px 0 #0004;transform:translateX(-50%)}
+.bub span::after{content:'';position:absolute;left:50%;bottom:-18px;margin-left:-14px;border:14px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub.sus span{background:#ffe14a}.bub.sus span::after{border-top-color:#ffe14a}
+.typing i{display:inline-block;width:16px;height:16px;margin:0 5px;border-radius:50%;background:#7a5c9a;animation:tp 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:-.66s}.typing i:nth-child(3){animation-delay:-.33s}
+@keyframes tp{50%{transform:translateY(-12px)}}
+.vote{margin:18px auto 0;width:180px;height:30px;border-radius:15px;background:#ffffff22;overflow:hidden}
+.vote i{display:block;height:100%;width:0;border-radius:15px;background:linear-gradient(90deg,#ffe14a,#ff7a1a)}
+.vn{font:400 48px Bungee;color:#ffe14a;text-shadow:0 5px 0 #c2410c;margin-top:8px;height:56px}
+.stamp{font:400 74px Bungee;color:#fff;padding:12px 34px;border:8px solid #fff;border-radius:22px;background:#e0193a;box-shadow:0 10px 0 #7a0a1c,0 20px 40px #000a;transform:rotate(-6deg);display:inline-block}
+/* Telefon & TV */
+.phone{border-radius:64px;background:#0b0b10;padding:18px;box-shadow:0 0 0 5px #3a3a46,0 0 0 9px #15151c,0 40px 70px #000b}
+.phone .scr{position:relative;height:100%;border-radius:48px;overflow:hidden;background:linear-gradient(#3a1466,#1a0733)}
+.phone .notch{position:absolute;left:50%;top:14px;width:130px;height:34px;margin-left:-65px;border-radius:20px;background:#0b0b10;z-index:3}
+.tv{border-radius:26px;background:#111;padding:22px;box-shadow:0 0 0 6px #2c2c36,0 40px 70px #000b}
+.tv .scr{height:100%;border-radius:12px;background:linear-gradient(#24104a,#120626);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 40px;gap:20px}
+.row{display:flex;align-items:center;gap:20px;padding:18px 24px;border-radius:22px;background:#ffffff14;font:600 36px Jost}
+.row .d{width:56px;height:56px;border-radius:50%;flex:none}
+.btn{border-radius:26px;display:flex;align-items:center;gap:18px;padding:0 26px;font:700 40px Jost;color:#fff;box-shadow:0 9px 0 #0005}
+.btn b{font:400 40px Bungee;opacity:.9}
+.tap{width:130px;height:130px;border-radius:50%;border:8px solid #fff;box-shadow:0 0 30px #fff}
+/* Gece */
+.night{position:absolute;inset:0;background:radial-gradient(900px 700px at 70% 20%,#1d2a6b,transparent 70%),linear-gradient(#060a24,#0a0418);z-index:0}
+.stars i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff;animation:tw 2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+.moon{width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe6,#ffe9a3 60%,#f2c94c);box-shadow:0 0 80px #ffe9a3aa,0 0 200px #ffe9a355}
+.sun{width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff6b0,#ffc83a 60%,#ff9a1a);box-shadow:0 0 100px #ffc83acc,0 0 260px #ff9a1a66}
+.rays{width:700px;height:700px;background:repeating-conic-gradient(#ffe14a22 0 10deg,transparent 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(#000,#0000 70%);animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-16px)}}
+.glow{filter:drop-shadow(0 0 40px #ffe14a88)}
+/* Etkinlik kartı (genel film) */
+.ev{left:50px;width:980px;height:330px;border-radius:40px;background:linear-gradient(100deg,#3a1466,#22093f);border:5px solid #ffe14a;box-shadow:0 12px 0 #c2410c,0 30px 50px #0009;display:flex;align-items:center;gap:26px;padding:0 34px 0 20px;overflow:hidden}
+.ev .art{flex:none;width:250px;height:290px;display:grid;place-items:end center;position:relative}
+.ev .art::before{content:'';position:absolute;left:10px;right:10px;bottom:10px;height:200px;border-radius:50%;background:radial-gradient(#ffe14a44,transparent 70%)}
+.ev .art>*{position:relative;width:230px}
+.ev .art img,.ev .art svg{width:100%;display:block}
+.ev .tx{flex:1}
+.ev .dy{display:inline-block;font:400 30px Bungee;padding:6px 18px;border-radius:12px;background:#ffe14a;color:#2a0d4a}
+.ev .dy span{color:#c2273b}
+.ev h3{font:400 64px/1 Bungee;color:#fff;margin-top:14px;text-shadow:0 6px 0 #c2273b}
+.ev p{font:500 32px/1.3 Jost;color:#e9dcff;margin-top:12px}
+.ev::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff30 50%,transparent 60%);background-size:300% 100%;animation:sweep 3s ease-in-out infinite}
+@keyframes sweep{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+.prz{display:inline-flex;align-items:center;gap:24px;padding:20px 44px 20px 30px;border-radius:28px;background:linear-gradient(#3a1466,#22093f);border:5px solid #ffe14a;box-shadow:0 9px 0 #c2410c,0 0 50px #ffe14a55;text-align:left;font:400 40px/1.1 Bungee;color:#fff}
+.prz svg{width:104px;flex:none}
+.prz em{font-style:normal;color:#ffe14a;font-size:52px}
+.conf{position:absolute;inset:0;pointer-events:none;z-index:30}
+.conf i{position:absolute;left:0;top:0;width:22px;height:34px;border-radius:5px}
+.hole{width:520px;height:120px;border-radius:50%;background:radial-gradient(ellipse 50% 46% at 50% 56%,#08030c 0 86%,transparent 88%),radial-gradient(ellipse at 50% 35%,#a8774a,#6b4424 60%,#3d2412);box-shadow:0 14px 30px #0008}
+.clip{overflow:hidden}
+.tomb{width:300px;height:360px;border-radius:150px 150px 20px 20px;background:linear-gradient(#a7a7b8,#6c6c80);border:8px solid #2b2b38;box-shadow:0 20px 40px #000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#2b2b38}
+.tomb b{font:400 54px Bungee}.tomb small{font:700 30px Jost;letter-spacing:.2em}
+.lb{left:80px;width:920px;height:120px;display:flex;align-items:center;gap:22px;padding:0 26px;border-radius:28px;background:#ffffff14;border:3px solid #ffffff22}
+.lb .rk{font:400 50px Bungee;color:#ffe14a;width:60px}
+.lb .tn{font:700 40px Jost;width:220px}
+.lb .bar{flex:1;height:34px;border-radius:17px;background:#ffffff18;overflow:hidden}
+.lb .bar i{display:block;height:100%;border-radius:17px}
+.lb .pt{font:400 40px Bungee;width:150px;text-align:right}
+.lb.top{background:linear-gradient(90deg,#ffe14a33,#ffffff10);border-color:#ffe14a}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="st"></div></div>
+<script src="tanitim-art.js"></script>
+<script>
+const P = new URLSearchParams(location.search), F = P.get('f') || 'genel';
+const DUR = {genel: 18, kos: 23, vk: 24.5, quiz: 22, vkreel: 31, hepsi: 36};
+const VO = P.has('vo');
+window.DUR = (F === 'vkreel' || F === 'hepsi') && VO ? 43 : DUR[F];
+const A = (i, o, fx = 'up', d = .5) => ` data-a="${i},${o},${fx},${d}"`;
+const LOGO = w => `<img class="logo" src="../assets/logo.png" style="width:${w}px" alt="Camino">`;
+const step = (n, h, i, o) => `<div class="ab step"${A(i, o, 'left', .55)}><div class="n">${n}</div><div class="h">${h}</div></div>`;
+const cap = (t, i, o, top) => `<div class="ab cap"${A(i, o)}${top ? ` style="top:${top}px"` : ''}>${t}</div>`;
+const AVC = ['#ff6b7d', '#4cc9f0', '#ffc83a', '#7ee081', '#c792ff', '#ff9a4a'];
+const face = (c, hair) => `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="${c}" stroke="#2b1608" stroke-width="7"/>
+  <path d="${hair}" fill="#2b1608"/><circle cx="72" cy="104" r="11" fill="#2b1608"/><circle cx="128" cy="104" r="11" fill="#2b1608"/>
+  <circle cx="75" cy="100" r="4" fill="#fff"/><circle cx="131" cy="100" r="4" fill="#fff"/><circle cx="56" cy="128" r="11" fill="#fff" opacity=".35"/><circle cx="144" cy="128" r="11" fill="#fff" opacity=".35"/>
+  <path d="M78 138 Q100 158 122 138" fill="none" stroke="#2b1608" stroke-width="7" stroke-linecap="round"/><path d="M44 62 Q60 30 92 24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="10" stroke-linecap="round"/></svg>`;
+const HAIR = ['M18 86 Q30 14 100 12 Q170 14 182 86 Q150 52 100 56 Q50 52 18 86Z', 'M24 70 Q60 6 120 14 Q176 26 178 80 Q140 40 60 50Z', 'M16 96 Q14 20 100 12 Q186 20 184 96 Q170 60 140 50 Q120 74 60 60 Q30 70 16 96Z', 'M30 60 Q100 -10 170 60 Q100 30 30 60Z'];
+const PEOPLE = ['Ece', 'Mert', 'Zeynep', 'Can'];
+const avatar = (k, extra = '') => `${face(AVC[k], HAIR[k])}<div class="name">${PEOPLE[k]}</div>${extra}`;
+const CTA = (i, day, title, prize, sub) => `
+  <div class="ab c" style="top:300px"${A(i, 0, 'zoom', .6)}>${LOGO(330)}</div>
+  <div class="ab c" style="top:470px"${A(i + .3, 0, 'pop', .5)}><span class="pill r">${sub}</span></div>
+  <div class="ab c mid" style="top:600px;font-size:118px"${A(i + .5, 0, 'up', .55)}>${title}</div>
+  <div class="ab c" style="top:${title.includes('<br>') ? 880 : 760}px"${A(i + .9, 0, 'pop', .5)}><span class="pill" style="font-size:46px">${day}</span><span class="big w" style="font-size:96px;margin-left:24px;vertical-align:middle">20:30</span></div>
+  <div class="ab c" style="top:${title.includes('<br>') ? 1050 : 930}px"${A(i + 1.3, 0, 'pop', .55)}><div class="prz">${ART.giftIcon}<div>${prize}<br><em>SÜRPRİZ ÖDÜLLER</em></div></div></div>
+  <div class="ab c txt" style="top:${title.includes('<br>') ? 1270 : 1150}px"${A(i + 1.8, 0)}>Telefonunu al, <b>ekibini topla,</b><br>Camino'ya gel!</div>
+  <div class="ab c" style="top:${title.includes('<br>') ? 1440 : 1340}px;font:600 30px Jost;letter-spacing:.24em;color:#cdb8ef"${A(i + 2.2, 0, 'fade')}>CAMINO PUB &amp; BISTRO · DENİZLİ</div>
+  <div class="conf" data-conf="${i + 1.3}"></div>`;
+const intro = (t1, t2, art) => `
+  <div class="ab c" style="top:300px"${A(.15, 3, 'pop', .5)}><span class="pill r">NASIL OYNANIR?</span></div>
+  <div class="ab c big" style="top:440px;font-size:170px"${A(.4, 3, 'up', .55)}>${t1}</div>
+  <div class="ab c big w" style="top:630px;font-size:170px"${A(.65, 3, 'up', .55)}>${t2}</div>${art}
+  <div class="ab c txt" style="top:1420px;font-size:40px"${A(1.6, 3, 'fade')}>15 saniyede öğren, <b>bu hafta oyna!</b></div>`;
+
+let h = '<div class="dots"></div><i class="beam" style="left:40px"></i><i class="beam" style="left:600px;animation-delay:-3s"></i>';
+
+/* ---------------- GENEL: her gün atılabilecek tanıtım ---------------- */
+if(F === 'genel'){
+  h += `<div class="ab c" style="top:300px"${A(.1, 3.6, 'zoom', .7)}>${LOGO(360)}</div>
+  <div class="ab c" style="top:520px"${A(.6, 3.6, 'pop', .5)}><span class="pill r">HER HAFTA</span></div>
+  <div class="ab c big" style="top:640px;font-size:190px"${A(.9, 3.6, 'pop', .55)}>3 GECE</div>
+  <div class="ab c big w" style="top:850px;font-size:190px"${A(1.25, 3.6, 'pop', .55)}>3 OYUN</div>
+  <div class="ab c" style="top:1110px;font:600 38px Jost;letter-spacing:.2em;color:#ffe14a"${A(1.8, 3.6)}>SALI · ÇARŞAMBA · PERŞEMBE</div>
+  <div class="ab c" style="top:1180px"${A(2.1, 3.6, 'pop', .5)}><span class="big w" style="font-size:150px">20:30</span></div>`;
+  h += `<div class="ab c" style="top:300px"${A(3.8, 12.4, 'down', .5)}>${LOGO(260)}</div>
+  <div class="ab c" style="top:430px;font:600 34px Jost;letter-spacing:.3em;color:#ffe14a"${A(3.9, 12.4, 'fade')}>BU HAFTA CAMINO'DA</div>`;
+  const EVS = [
+    ['HER SALI', 'KÖSTEBEK<br>KİM?', 'Herkes aynı kelimeyi biliyor… <b style="color:#ffe14a">biri hariç!</b>', ART.mole(true)],
+    ['HER ÇARŞAMBA', 'QUIZ<br>NIGHT', 'Şıklar telefonunda, hızlı olan kazanır!', ART.bulb],
+    ['HER PERŞEMBE', 'VAMPİR<br>KÖYLÜ', 'Gece avlanırlar, gündüz aranızdadırlar.', IMG('vampir')]];
+  EVS.forEach(([d, t, p, art], k) => {
+    const i = 4.1 + k * 2.7;
+    h += `<div class="ab ev" style="top:${510 + k * 360}px"${A(i, 12.4, 'right', .6)}><div class="art"><div${A(i + .35, 12.4, 'rise', .5)}>${art}</div></div>
+      <div class="tx"><span class="dy">${d} <span>· 20:30</span></span><h3>${t}</h3><p>${p}</p></div></div>`;
+  });
+  h += `<div class="ab" style="left:190px;top:240px"${A(12.6, 0, 'fade', .8)}><div class="rays"></div></div>
+  <div class="ab c" style="top:360px"${A(12.7, 0, 'pop', .6)}><div class="bob" style="width:330px;margin:0 auto">${ART.gift}</div></div>
+  <div class="ab c mid" style="top:750px;font-size:100px"${A(13.1, 0)}>KAZANANLARA</div>
+  <div class="ab c big w" style="top:860px;font-size:176px"${A(13.4, 0, 'pop', .55)}>SÜRPRİZ</div>
+  <div class="ab c mid" style="top:1050px;font-size:100px"${A(13.7, 0)}>ÖDÜLLER</div>
+  <div class="ab c txt" style="top:1210px"${A(14.6, 0)}>Telefonunu al, <b>ekibini topla,</b> gel!</div>
+  <div class="ab c" style="top:1310px"${A(15.2, 0, 'pop', .5)}><span class="pill" style="font-size:32px">UYGULAMA YOK · QR'I OKUT, OYNA</span></div>
+  <div class="ab c" style="top:1440px"${A(15.8, 0, 'fade', .6)}>${LOGO(230)}</div>
+  <div class="conf" data-conf="12.9"></div>`;
+}
+
+/* ---------------- KÖSTEBEK KİM? ---------------- */
+if(F === 'kos'){
+  h += intro('KÖSTEBEK', 'KİM?', `<div class="ab" style="left:280px;top:1180px"${A(.2, 3, 'fade')}><div class="hole"></div></div>
+    <div class="ab clip" style="left:390px;top:860px;width:300px;height:390px"${A(.2, 3, 'fade')}><div style="width:300px;margin-top:20px"${A(.9, 3, 'rise', .6)}>${ART.mole(true)}</div></div>`);
+  // 1) Gizli kelime
+  h += step(1, 'GİZLİ KELİMEN<br>TELEFONUNA GELİR', 3.2, 7.6);
+  [[130, 470], [570, 470], [130, 900], [570, 900]].forEach(([x, y], k) => {
+    const f = 4.2 + k * .3, bad = k === 2;
+    h += `<div class="ab" style="left:${x}px;top:${y}px;width:390px"${A(3.4 + k * .1, 7.6, 'pop', .45)}>
+      <div style="position:relative;height:340px">
+        <div class="ab card back" style="inset:0"${A(3.4, f, 'fade', .01).replace('fade', 'flipout')}>?</div>
+        <div class="ab card face${bad ? ' bad' : ''}" style="inset:0"${A(f + .25, 7.6, 'flip', .25)}>${bad ? '<small>KATEGORİ: MEKÂN</small><strong>KÖSTEBEK<br>SENSİN!</strong>' : '<small>GİZLİ KELİME</small><strong>KÜTÜPHANE</strong>'}</div>
+      </div><div class="name" style="margin-top:14px">${PEOPLE[k]}</div></div>`;
+  });
+  h += cap('Herkes aynı kelimeyi görür… <b>biri hariç!</b>', 5.9, 7.6);
+  // 2) İpucu
+  h += step(2, 'TEK KELİMELİK<br>İPUCU YAZ', 7.8, 12.1);
+  const CL = ['KİTAP', 'SESSİZ', 'BİNA…?', 'RAF'];
+  [0, 1, 2, 3].forEach(k => {
+    const x = 30 + k * 255;
+    h += `<div class="ab av" style="left:${x}px;top:960px"${A(8 + k * .12, 12.1, 'pop', .45)}>
+      <div class="bub typing"${A(8.5, 9.6, 'pop', .3)}><span><i></i><i></i><i></i></span></div>
+      <div class="bub${k === 2 ? ' sus' : ''}"${A(9.7, 12.1, 'pop', .4)}><span>${CL[k]}</span></div>${avatar(k)}</div>`;
+  });
+  h += `<div class="ab c" style="top:620px;font:600 34px Jost;letter-spacing:.2em;color:#ffe14a"${A(9.7, 12.1, 'fade')}>İPUÇLARI AYNI ANDA AÇILIR</div>`;
+  h += cap('Çok açık verirsen köstebek çözer,<br><b>çok kapalı verirsen şüpheli olursun!</b>', 10.3, 12.1);
+  // 3) Oylama
+  h += step(3, 'TARTIŞ VE<br>KÖSTEBEĞİ OYLA', 12.3, 17);
+  const VOTES = [0, 1, 3, 0];
+  [0, 1, 2, 3].forEach(k => {
+    const x = 30 + k * 255;
+    h += `<div class="ab av" style="left:${x}px;top:620px"${A(12.5 + k * .1, 17, 'pop', .45)}>
+      <div style="position:relative;height:200px">${k === 2 ? `<div class="ab" style="inset:0"${A(12.5, 14.6, 'fade', .01).replace('fade', 'flipout')}>${face(AVC[2], HAIR[2])}</div><div class="ab" style="left:20px;right:20px;top:-10px"${A(14.85, 17, 'flip', .3)}>${ART.mole(true)}</div>` : face(AVC[k], HAIR[k])}</div>
+      <div class="name">${PEOPLE[k]}</div><div class="vote"><i data-w="13.2,14.3,0,${VOTES[k] * 60}"></i></div><div class="vn" data-cnt="13.2,14.3,0,${VOTES[k]}">0</div></div>`;
+  });
+  h += `<div class="ab c" style="top:1080px"${A(15.1, 17, 'pop', .45)}><span class="stamp">YAKALANDI!</span></div>`;
+  h += cap('En çok oyu alan elenir.<br><b>Köstebek miydi?</b>', 15.6, 17, 1300);
+  // 4) Son şans
+  h += step(4, 'KÖSTEBEĞİN<br>SON ŞANSI', 17.2, 19.4);
+  h += `<div class="ab" style="left:330px;top:720px;width:420px"${A(17.4, 19.4, 'pop', .5)}><div class="bob">${ART.mole(true)}</div></div>
+    <div class="ab" style="left:560px;top:600px"${A(17.9, 19.4, 'pop', .4)}><div class="bub sus" style="position:static;margin:0"><span style="transform:none;font-size:46px">KÜTÜPHANE?</span></div></div>`;
+  h += cap('Elenen köstebek kelimeyi bilirse<br><b>yine de kazanır!</b>', 18.2, 19.4, 1240);
+  h += CTA(19.6, 'HER SALI', 'KÖSTEBEK<br>KİM?', 'KAZANANLARA', 'BU HAFTA OYNA');
+}
+
+/* ---------------- VAMPİR KÖYLÜ ---------------- */
+if(F === 'vk'){
+  h += `<div class="night"${A(7.6, 12.2, 'fade', .7)}><div class="stars">${Array.from({length: 40}, (_, i) => `<i style="left:${(i * 137) % 1060}px;top:${(i * 241) % 1500 + 40}px;animation-delay:${-(i % 7) * .3}s"></i>`).join('')}</div></div>`;
+  h += intro('VAMPİR', 'KÖYLÜ', `<div class="ab" style="left:200px;top:820px"${A(.3, 3, 'fade', .8)}><div class="rays"></div></div>
+    <div class="ab" style="left:340px;top:880px;width:400px"${A(.9, 3, 'rise', .6)}><div class="bob">${IMG('vampir')}</div></div>`);
+  // 1) Rol
+  h += step(1, 'GİZLİ ROLÜN<br>TELEFONUNA GELİR', 3.2, 7.4);
+  [['koylu', 'KÖYLÜ', -10, 90], ['kahin', 'KÂHİN', 0, 375], ['vampir', 'VAMPİR', 10, 660]].forEach(([r, n, rot, x], k) => {
+    const f = 4.1 + k * .35;
+    h += `<div class="ab" style="left:${x}px;top:${560 + Math.abs(rot) * 6}px;width:330px;height:470px;transform-origin:50% 100%"${A(3.4 + k * .12, 7.4, 'pop', .45)}><div style="height:100%;transform:rotate(${rot}deg)">
+      <div class="ab card back" style="inset:0"${A(3.4, f, 'fade', .01).replace('fade', 'flipout')}>?</div>
+      <div class="ab card face${r === 'vampir' ? ' bad' : ''}" style="inset:0"${A(f + .25, 7.4, 'flip', .25)}>${IMG(r)}<strong>${n}</strong></div></div></div>`;
+  });
+  h += cap('Kartına bak, <b>kimseye gösterme!</b><br>Aranızda vampirler var…', 5.6, 7.4, 1240);
+  // 2) Gece
+  h += step(2, 'GECE:<br>VAMPİRLER AVLANIR', 7.6, 12);
+  h += `<div class="ab" style="left:820px;top:470px"${A(7.8, 12, 'pop', .6)}><div class="moon" style="width:200px;height:200px"></div></div>
+  <div class="ab phone" style="left:300px;top:540px;width:480px;height:760px"${A(8, 12, 'up', .55)}><div class="scr"><i class="notch"></i>
+    <div style="padding:80px 30px 0;text-align:center"><div style="font:600 26px Jost;letter-spacing:.2em;color:#ff8fa3">GECE GÖREVİ</div><div style="font:400 40px/1.1 Bungee;margin:12px 0 26px">KİMİ<br>ISIRACAKSIN?</div>
+    ${PEOPLE.map((p, k) => `<div class="row" style="margin-bottom:14px;position:relative"><i class="d" style="background:${AVC[k]}"></i>${p}${k === 1 ? `<div class="ab" style="inset:0;border-radius:22px;border:5px solid #ff3b55;background:#ff3b5533"${A(9.3, 12, 'pop', .35)}></div>` : ''}</div>`).join('')}</div></div></div>
+  <div class="ab" style="left:20px;top:880px;width:320px"${A(8.6, 12, 'left', .6)}>${IMG('vampir')}</div>
+  <div class="ab" style="left:770px;top:900px;width:290px"${A(9.9, 12, 'right', .6)}>${IMG('doktor')}<div class="name" style="font-size:30px">Doktor korur</div></div>`;
+  h += cap('Gece herkes uyur. <b>Vampirler kurban seçer,</b><br>özel roller görevini yapar.', 10.4, 12, 1360);
+  // 3) Sabah
+  h += step(3, 'SABAH:<br>KİM ÖLDÜ?', 12.2, 15.4);
+  h += `<div class="ab" style="left:390px;top:500px"${A(12.3, 15.4, 'rise', .8)}><div class="sun"></div></div>
+  <div class="ab" style="left:390px;top:840px"${A(13, 15.4, 'pop', .5)}><div class="tomb"><small>DÜN GECE</small><b>MERT</b><small>KÖYLÜYDÜ</small></div></div>`;
+  h += cap('Gece ölenler ve rolleri açıklanır.<br><b>Ölüler artık konuşamaz!</b>', 13.6, 15.4, 1300);
+  // 4) Oylama
+  h += step(4, 'TARTIŞ, OYLA,<br>ŞÜPHELİYİ AS', 15.6, 20);
+  const V = [0, 0, 1, 3], WHO = [0, 2, 3, 4];
+  [0, 1, 2, 3].forEach(k => {
+    const x = 30 + k * 255, pk = [0, 2, 3, 1][k] === 1 ? 4 : [0, 2, 3, 1][k];
+    h += `<div class="ab av" style="left:${x}px;top:620px"${A(15.8 + k * .1, 20, 'pop', .45)}>
+      <div style="position:relative;height:200px">${k === 3 ? `<div class="ab" style="inset:0"${A(15.8, 17.8, 'fade', .01).replace('fade', 'flipout')}>${face(AVC[3], HAIR[3])}</div><div class="ab" style="left:25px;right:25px;top:-20px"${A(18.05, 20, 'flip', .3)}>${IMG('vampir')}</div>` : face(AVC[[0, 2, 4][k]], HAIR[[0, 2, 1][k]])}</div>
+      <div class="name">${['Ece', 'Zeynep', 'Deniz', 'Can'][k]}</div><div class="vote"><i data-w="16.4,17.6,0,${V[k] * 60}"></i></div><div class="vn" style="position:relative;z-index:2" data-cnt="16.4,17.6,0,${V[k]}">0</div></div>`;
+  });
+  h += `<div class="ab c" style="top:1080px"${A(18.3, 20, 'pop', .45)}><span class="stamp">VAMPİR ÇIKTI!</span></div>`;
+  h += cap('En çok oyu alan asılır, <b>rolü açıklanır.</b><br>Köy mü kazanır, vampirler mi?', 18.7, 20, 1300);
+  h += CTA(20.2, 'HER PERŞEMBE', 'VAMPİR<br>KÖYLÜ', 'KAZANAN TARAFA', 'BU HAFTA OYNA');
+}
+
+/* ---------------- QUIZ NIGHT ---------------- */
+if(F === 'quiz'){
+  h += intro('QUIZ', 'NIGHT', `<div class="ab" style="left:190px;top:820px"${A(.3, 3, 'fade', .8)}><div class="rays"></div></div>
+    <div class="ab" style="left:110px;top:960px;width:250px"${A(1.1, 3, 'pop', .5)}><div class="bob" style="animation-delay:-.6s">${ART.brain}</div></div>
+    <div class="ab" style="left:400px;top:880px;width:290px"${A(.9, 3, 'pop', .5)}><div class="bob glow">${ART.bulb}</div></div>
+    <div class="ab" style="left:730px;top:960px;width:240px"${A(1.3, 3, 'pop', .5)}><div class="bob" style="animation-delay:-1.2s">${ART.qblock}</div></div>`);
+  // 1) Takım
+  h += step(1, 'MASANLA<br>TAKIM OL', 3.2, 7);
+  [['MASA 3', '#ff6b7d'], ['MASA 7', '#4cc9f0'], ['MASA 12', '#7ee081']].forEach(([t, c], k) => {
+    h += `<div class="ab" style="left:70px;top:${520 + k * 260}px;width:940px;height:220px;border-radius:34px;background:#ffffff12;border:4px solid ${c};display:flex;align-items:center;gap:24px;padding:0 34px"${A(3.4 + k * .25, 7, 'right', .5)}>
+      <div style="font:400 56px Bungee;color:${c};width:290px">${t}</div>
+      ${[0, 1, 2, 3].map(j => `<div style="width:120px"${A(4 + k * .25 + j * .18, 7, 'pop', .35)}>${face(AVC[(k * 2 + j) % 6], HAIR[(k + j) % 4])}</div>`).join('')}</div>`;
+  });
+  h += cap('Odaya gir, <b>telefonundan takımını seç.</b>', 5.4, 7, 1330);
+  // 2) Soru
+  h += step(2, 'SORU EKRANDA,<br>ŞIKLAR ELİNDE', 7.2, 12.4);
+  h += `<div class="ab tv" style="left:70px;top:500px;width:940px;height:380px"${A(7.4, 12.4, 'down', .5)}><div class="scr">
+      <div style="font:600 26px Jost;letter-spacing:.2em;color:#ffe14a">SORU 7 / 15</div>
+      <div style="font:700 48px/1.2 Jost">Denizli'nin simgesi olan<br>hayvan hangisi?</div>
+      <div style="width:100%;height:18px;border-radius:9px;background:#ffffff22;overflow:hidden"><i style="display:block;height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#ffe14a,#ff7a1a)" data-w="7.8,10.6,820,170"></i></div></div></div>
+  <div class="ab phone" style="left:70px;top:930px;width:440px;height:680px"${A(8, 12.4, 'up', .55)}><div class="scr"><i class="notch"></i>
+    <div style="padding:76px 24px 0;display:grid;gap:18px">
+    ${[['A', 'Kartal', '#e5384f'], ['B', 'Horoz', '#2f80ed'], ['C', 'Leylek', '#e0a40c'], ['D', 'Martı', '#27ae60']].map(([l, a, c], k) => `<div class="btn" style="height:118px;background:${c};position:relative">${l === 'B' ? `<div class="ab" style="inset:-6px;border-radius:30px;border:8px solid #fff"${A(9.65, 12.4, 'pop', .3)}></div>` : ''}<b>${l}</b>${a}</div>`).join('')}
+    </div></div></div>
+  <div class="ab" style="left:180px;top:1110px"${A(9.4, 10.2, 'pop', .3)}><div class="tap"></div></div>
+  <div class="ab" style="left:560px;top:960px;width:460px;text-align:center"${A(10.1, 12.4, 'pop', .45)}><span class="stamp" style="background:#27ae60;box-shadow:0 10px 0 #145a32,0 20px 40px #000a">DOĞRU!</span></div>
+  <div class="ab big" style="left:560px;top:1130px;width:460px;text-align:center;font-size:130px" data-cnt="10.4,11.2,0,940,+"${A(10.4, 12.4, 'pop', .4)}>+0</div>
+  <div class="ab txt" style="left:560px;top:1300px;width:460px;text-align:center;font-size:36px"${A(11, 12.4)}>Ne kadar <b>hızlı,</b><br>o kadar <b>çok puan!</b></div>`;
+  // 3) Sıralama
+  h += step(3, 'SIRALAMA<br>CANLI EKRANDA', 12.6, 17);
+  const TEAMS = [['MASA 3', '#ff6b7d', 2860, 4100, 560, 690], ['MASA 7', '#4cc9f0', 3010, 4780, 690, 560], ['MASA 12', '#7ee081', 2310, 3350, 820, 820]];
+  TEAMS.forEach(([t, c, p0, p1, y0, y1], k) => {
+    h += `<div class="ab lb${k === 1 ? '' : ''}" style="top:${y0}px" data-top="14.6,15.3,${y0},${y1}"${A(12.8 + k * .15, 17, 'right', .5)}>
+      <div class="rk">${k === 1 ? `<span data-swap="14.9">2</span>` : k === 0 ? `<span data-swap2="14.9">1</span>` : '3'}</div><div class="tn" style="color:${c}">${t}</div>
+      <div class="bar"><i style="background:${c}" data-w="13.4,16,${p0 / 12},${p1 / 12}"></i></div><div class="pt" data-cnt="13.4,16,${p0},${p1}">${p0}</div></div>`;
+  });
+  h += `<div class="ab" style="left:20px;top:500px;width:110px"${A(15.4, 17, 'pop', .4)}><svg viewBox="0 0 120 90"><path d="M10 80 L18 20 L42 50 L60 8 L78 50 L102 20 L110 80Z" fill="url(#gG)" stroke="#2b1608" stroke-width="6" stroke-linejoin="round"/></svg>${'<svg width="0" height="0">' + DEFS + '</svg>'}</div>
+  <div class="ab c" style="top:1010px;font:600 32px Jost;letter-spacing:.16em;color:#ffe14a"${A(15.4, 17, 'fade')}>3 DOĞRU ÜST ÜSTE: +100 SERİ BONUSU</div>`;
+  h += cap('Takım puanı üyelerin ortalaması.<br><b>Herkes oynasın!</b>', 15.8, 17, 1140);
+  h += CTA(17.2, 'HER ÇARŞAMBA', 'QUIZ<br>NIGHT', 'KAZANAN TAKIMA', 'BU HAFTA OYNA');
+}
+
+/* ---------------- VAMPİR KÖYLÜ REELS (seslendirmeli, ~31 sn) ---------------- */
+if(F === 'vkreel'){
+  const head = (t, i, o, top = 290) => `<div class="ab c" style="top:${top}px;padding:0 50px"${A(i, o, 'down', .45)}><span class="hd">${t}</span></div>`;
+  const NIGHT = (i, o) => `<div class="night"${A(i, o, 'fade', .6)}><div class="stars">${Array.from({length: 40}, (_, k) => `<i style="left:${(k * 137) % 1060}px;top:${(k * 241) % 1500 + 40}px;animation-delay:${-(k % 7) * .3}s"></i>`).join('')}</div></div>`;
+  // 1) Kanca
+  h += NIGHT(0, 3.2);
+  h += `<div class="ab c big" style="top:330px;font-size:130px"${A(.1, 3.2, 'slam', .3)}>ARANIZDA</div>
+  <div class="ab c big w" style="top:480px;font-size:150px"${A(.5, 3.2, 'slam', .3)}>BİR VAMPİR</div>
+  <div class="ab c big" style="top:650px;font-size:210px;color:#ff3b55;text-shadow:0 12px 0 #7a0a1c,0 28px 36px #000a"${A(.9, 3.2, 'slam', .3)}>VAR!</div>
+  <div class="ab clip" style="left:90px;top:880px;width:900px;height:760px"${A(.3, 3.2, 'fade', .3)}><div class="wimg" style="width:560px;margin:60px auto 0"${A(1.2, 3.2, 'rise', .7)}>${IMG('vampir')}</div></div>`;
+  // 2) Gizli rol
+  h += head('HERKESE<br>GİZLİ BİR ROL GELİR', 3.4, 7.2);
+  [['koylu', 'KÖYLÜ', -10, 90], ['kahin', 'KÂHİN', 0, 375], ['vampir', 'VAMPİR', 10, 660]].forEach(([r, n, rot, x], k) => {
+    const f = 4.3 + k * .45;
+    h += `<div class="ab" style="left:${x}px;top:${600 + Math.abs(rot) * 6}px;width:330px;height:470px"${A(3.6 + k * .12, 7.2, 'pop', .45)}><div style="height:100%;transform:rotate(${rot}deg)">
+      <div class="ab card back" style="inset:0"${A(3.6, f, 'flipout', .01)}>?</div>
+      <div class="ab card face${r === 'vampir' ? ' bad' : ''}" style="inset:0"${A(f + .25, 7.2, 'flip', .25)}>${IMG(r)}<strong>${n}</strong></div></div></div>`;
+  });
+  h += `<div class="ab c" style="top:1260px"${A(5.9, 7.2, 'pop', .4)}><span class="pill r" style="font-size:54px">SEN HANGİSİSİN?</span></div>`;
+  // 3) Gece
+  h += NIGHT(7.4, 11.2);
+  h += head('GECE OLUR…<br>VAMPİRLER UYANIR', 7.5, 11.2);
+  h += `<div class="ab" style="left:830px;top:520px"${A(7.7, 11.2, 'pop', .6)}><div class="moon" style="width:180px;height:180px"></div></div>
+  <div class="ab wimg" style="left:30px;top:700px;width:480px"${A(8.1, 11.2, 'left', .6)}><div class="bob">${IMG('vampir')}</div></div>
+  <div class="ab phone" style="left:560px;top:760px;width:460px;height:640px"${A(8.6, 11.2, 'up', .5)}><div class="scr"><i class="notch"></i>
+    <div style="padding:76px 26px 0;text-align:center"><div style="font:600 24px Jost;letter-spacing:.2em;color:#ff8fa3">GECE GÖREVİ</div><div style="font:400 38px/1.1 Bungee;margin:10px 0 22px">KİMİ<br>ISIRACAKSIN?</div>
+    ${PEOPLE.map((p, k) => `<div class="row" style="margin-bottom:12px;position:relative;font-size:32px;padding:14px 20px"><i class="d" style="background:${AVC[k]};width:46px;height:46px"></i>${p}${k === 1 ? `<div class="ab" style="inset:0;border-radius:22px;border:5px solid #ff3b55;background:#ff3b5533"${A(9.8, 11.2, 'pop', .3)}></div>` : ''}</div>`).join('')}</div></div></div>`;
+  // 4) Köyün kozları
+  h += head('AMA KÖYÜN DE<br>KOZLARI VAR!', 11.4, 15.2);
+  [['doktor', 'DOKTOR', 'korur'], ['kahin', 'KÂHİN', 'görür'], ['muhafiz', 'MUHAFIZ', 'canını verir']].forEach(([r, n, d], k) => {
+    h += `<div class="ab" style="left:${40 + k * 340}px;top:640px;width:320px;height:560px"${A(11.9 + k * .95, 15.2, 'pop', .45)}>
+      <div class="card face" style="height:100%;justify-content:flex-start;padding-top:30px">${IMG(r)}<strong style="font-size:40px">${n}</strong><small style="font-size:30px;letter-spacing:.06em;color:#c2273b;font-weight:700">${d}</small></div></div>`;
+  });
+  // 5) Sabah + sorgu
+  h += head('SABAH OLDU…<br>BİRİ EKSİK!', 15.4, 20);
+  h += `<div class="ab" style="left:390px;top:540px"${A(15.5, 17.1, 'rise', .7)}><div class="sun"></div></div>
+  <div class="ab" style="left:390px;top:860px"${A(15.9, 17.1, 'pop', .45)}><div class="tomb"><small>DÜN GECE</small><b>MERT</b><small>GİTTİ</small></div></div>
+  <div class="ab c" style="top:560px"${A(17.2, 20, 'slam', .3)}><span class="stamp" style="background:#ffe14a;color:#2a0d4a;border-color:#2a0d4a;box-shadow:0 10px 0 #c2410c,0 20px 40px #000a">SORGU ZAMANI!</span></div>`;
+  const SAY = ['BEN DEĞİLİM!', 'YALAN!', 'KANITLA!', 'ŞÜPHELİ!'];
+  [0, 1, 2, 3].forEach(k => {
+    h += `<div class="ab av" style="left:${30 + k * 255}px;top:1050px"${A(17.3 + k * .1, 20, 'pop', .4)}>
+      <div class="bub${k === 3 ? ' sus' : ''}"${A(17.7 + k * .45, 20, 'pop', .3)}><span style="font-size:32px">${SAY[k]}</span></div>${face(AVC[[0, 2, 4, 3][k]], HAIR[[0, 2, 1, 3][k]])}<div class="name">${['Ece', 'Zeynep', 'Deniz', 'Can'][k]}</div></div>`;
+  });
+  // 6) Oylama ve yanlış kişi
+  h += head('OYLA,<br>ŞÜPHELİYİ AS!', 20.2, 24.2);
+  const V = [0, 1, 0, 3];
+  [0, 1, 2, 3].forEach(k => {
+    h += `<div class="ab av" style="left:${30 + k * 255}px;top:620px"${A(20.4 + k * .1, 24.2, 'pop', .4)}>
+      <div style="position:relative;height:200px">${k === 3 ? `<div class="ab" style="inset:0"${A(20.4, 22.1, 'flipout', .01)}>${face(AVC[3], HAIR[3])}</div><div class="ab" style="left:20px;right:20px;top:-30px"${A(22.35, 24.2, 'flip', .3)}>${IMG('koylu')}</div>` : face(AVC[[0, 2, 4][k]], HAIR[[0, 2, 1][k]])}</div>
+      <div class="name">${['Ece', 'Zeynep', 'Deniz', 'Can'][k]}</div><div class="vote"><i data-w="20.9,21.9,0,${V[k] * 60}"></i></div><div class="vn" style="position:relative;z-index:2" data-cnt="20.9,21.9,0,${V[k]}">0</div></div>`;
+  });
+  h += `<div class="ab c" style="top:1060px"${A(22.6, 24.2, 'slam', .3)}><span class="stamp">EYVAH…<br>KÖYLÜYMÜŞ!</span></div>
+  <div class="ab wimg" style="left:-10px;top:1300px;width:280px"${A(23.2, 24.2, 'left', .4)}>${IMG('vampir')}</div>
+  <div class="ab" style="left:250px;top:1310px"${A(23.4, 24.2, 'pop', .3)}><div class="bub sus" style="position:static;margin:0"><span style="transform:none;font-size:44px">HA HA HA!</span></div></div>`;
+  // 7) Roller + ödül
+  h += head('30 FARKLI ROL!', 24.4, 27.4);
+  ['vampir', 'kahin', 'doktor', 'serikatil', 'deli', 'muhtar', 'dedektif', 'imam', 'muhafiz', 'koylu'].forEach((r, k) => {
+    if(k < 9) h += `<div class="ab" style="left:${85 + (k % 3) * 320}px;top:${410 + Math.floor(k / 3) * 275}px;width:270px;height:265px;border-radius:30px;background:#ffffff10;border:3px solid #ffe14a55;display:grid;place-items:center"${A(24.6 + k * .12, 27.4, 'pop', .35)}><img src="../etkinlik/img/${r}.webp" style="height:240px" alt=""></div>`;
+  });
+  h += `<div class="ab c" style="top:1250px"${A(25.9, 27.4, 'pop', .45)}><div class="prz">${ART.giftIcon}<div>KAZANAN TARAFA<br><em>SÜRPRİZ ÖDÜLLER</em></div></div></div><div class="conf" data-conf="25.9"></div>`;
+  // 8) Kapanış
+  h += CTA(27.6, 'HER PERŞEMBE', 'VAMPİR<br>KÖYLÜ', 'KAZANAN TARAFA', 'KİMSEYE GÜVENME!');
+}
+
+/* ---------------- 3 ETKİNLİK TOPLU REELS (seslendirmeli, 36 sn) ---------------- */
+if(F === 'hepsi'){
+  const head = (t, i, o, top = 290) => `<div class="ab c" style="top:${top}px;padding:0 50px"${A(i, o, 'down', .45)}><span class="hd">${t}</span></div>`;
+  const dayhead = (d, t, i, o) => `<div class="ab c" style="top:280px"${A(i, o, 'pop', .4)}><span class="pill">${d} <span style="color:#c2273b">· 20:30</span></span></div>
+    <div class="ab c big" style="top:380px;font-size:92px"${A(i + .2, o, 'up', .45)}>${t}</div>`;
+  const NIGHT = (i, o) => `<div class="night"${A(i, o, 'fade', .6)}><div class="stars">${Array.from({length: 40}, (_, k) => `<i style="left:${(k * 137) % 1060}px;top:${(k * 241) % 1500 + 40}px;animation-delay:${-(k % 7) * .3}s"></i>`).join('')}</div></div>`;
+  // 1) Kanca
+  h += `<div class="ab c big w" style="top:420px;font-size:112px"${A(.1, 3.2, 'slam', .3)}>HAFTA İÇİ</div>
+  <div class="ab c big" style="top:560px;font-size:112px"${A(.45, 3.2, 'slam', .3)}>AKŞAMLARI</div>
+  <div class="ab c big w" style="top:700px;font-size:112px"${A(.8, 3.2, 'slam', .3)}>SIKICI MI?</div>
+  <div class="ab c" style="top:960px"${A(1.7, 3.2, 'slam', .3)}><span class="stamp" style="font-size:96px">ARTIK DEĞİL!</span></div>
+  <div class="conf" data-conf="1.8"></div>`;
+  // 2) 3 gece 3 oyun
+  h += `<div class="ab c" style="top:300px"${A(3.4, 7, 'zoom', .5)}>${LOGO(300)}</div>
+  <div class="ab c big" style="top:470px;font-size:150px"${A(3.6, 7, 'pop', .45)}>3 GECE</div>
+  <div class="ab c big w" style="top:640px;font-size:150px"${A(3.9, 7, 'pop', .45)}>3 OYUN</div>`;
+  [['SALI', 'Köstebek Kim?', '#ffe14a'], ['ÇARŞAMBA', 'Quiz Night', '#4cc9f0'], ['PERŞEMBE', 'Vampir Köylü', '#ff6b7d']].forEach(([d, t, c], k) => {
+    h += `<div class="ab" style="left:110px;top:${880 + k * 150}px;width:860px;height:124px;border-radius:30px;background:#ffffff12;border:4px solid ${c};display:flex;align-items:center;gap:26px;padding:0 30px"${A(4.4 + k * .45, 7, 'right', .45)}>
+      <span style="font:400 40px Bungee;color:${c};width:300px">${d}</span><span style="font:700 44px Jost">${t}</span></div>`;
+  });
+  h += `<div class="ab c" style="top:1340px"${A(5.9, 7, 'pop', .4)}><span class="big w" style="font-size:90px">20:30</span></div>`;
+  // 3) Salı · Köstebek
+  h += dayhead('SALI', 'KÖSTEBEK KİM?', 7.2, 14);
+  [[150, 560], [570, 560], [150, 900], [570, 900]].forEach(([x, y], k) => {
+    const f = 8.1 + k * .3, bad = k === 2;
+    h += `<div class="ab" style="left:${x}px;top:${y}px;width:360px"${A(7.5 + k * .1, 11.3, 'pop', .4)}><div style="position:relative;height:280px">
+      <div class="ab card back" style="inset:0;font-size:120px"${A(7.5, f, 'flipout', .01)}>?</div>
+      <div class="ab card face${bad ? ' bad' : ''}" style="inset:0"${A(f + .25, 11.3, 'flip', .25)}>${bad ? '<small>KATEGORİ: MEKÂN</small><strong style="font-size:38px">KÖSTEBEK<br>SENSİN!</strong>' : '<small>GİZLİ KELİME</small><strong style="font-size:40px">KÜTÜPHANE</strong>'}</div></div>
+      <div class="name" style="margin-top:10px;font-size:30px">${PEOPLE[k]}</div></div>`;
+  });
+  h += cap('Herkes aynı kelimeyi görür… <b>biri hariç!</b>', 9.6, 11.3, 1290);
+  h += `<div class="ab" style="left:280px;top:1100px"${A(11.4, 14, 'fade', .3)}><div class="hole"></div></div>
+  <div class="ab clip" style="left:390px;top:720px;width:300px;height:430px"${A(11.4, 14, 'fade', .3)}><div style="width:300px;margin-top:40px"${A(11.6, 14, 'rise', .55)}>${ART.mole(true)}</div></div>
+  <div class="ab c" style="top:1260px"${A(12.6, 14, 'slam', .3)}><span class="stamp">YAKALANDI!</span></div>`;
+  // 4) Çarşamba · Vampir Köylü
+  h += NIGHT(14.2, 21);
+  h += dayhead('PERŞEMBE', 'VAMPİR KÖYLÜ', 14.3, 21);
+  h += `<div class="ab" style="left:860px;top:560px"${A(14.6, 17.9, 'pop', .5)}><div class="moon" style="width:160px;height:160px"></div></div>
+  <div class="ab wimg" style="left:20px;top:700px;width:470px"${A(14.9, 17.9, 'left', .5)}><div class="bob">${IMG('vampir')}</div></div>
+  <div class="ab phone" style="left:530px;top:740px;width:470px;height:640px"${A(15.3, 17.9, 'up', .5)}><div class="scr"><i class="notch"></i>
+    <div style="padding:76px 26px 0;text-align:center"><div style="font:600 24px Jost;letter-spacing:.2em;color:#ff8fa3">GECE GÖREVİ</div><div style="font:400 38px/1.1 Bungee;margin:10px 0 22px">KİMİ<br>ISIRACAKSIN?</div>
+    ${PEOPLE.map((p, k) => `<div class="row" style="margin-bottom:12px;position:relative;font-size:32px;padding:14px 20px"><i class="d" style="background:${AVC[k]};width:46px;height:46px"></i>${p}${k === 1 ? `<div class="ab" style="inset:0;border-radius:22px;border:5px solid #ff3b55;background:#ff3b5533"${A(16.5, 17.9, 'pop', .3)}></div>` : ''}</div>`).join('')}</div></div></div>`;
+  const V = [0, 1, 0, 3];
+  [0, 1, 2, 3].forEach(k => {
+    h += `<div class="ab av" style="left:${30 + k * 255}px;top:650px"${A(18.1 + k * .1, 21, 'pop', .4)}>
+      <div style="position:relative;height:200px">${k === 3 ? `<div class="ab" style="inset:0"${A(18.1, 19.5, 'flipout', .01)}>${face(AVC[3], HAIR[3])}</div><div class="ab wimg" style="left:10px;right:10px;top:-30px"${A(19.75, 21, 'flip', .3)}>${IMG('vampir')}</div>` : face(AVC[[0, 2, 4][k]], HAIR[[0, 2, 1][k]])}</div>
+      <div class="name">${['Ece', 'Zeynep', 'Deniz', 'Can'][k]}</div><div class="vote"><i data-w="18.5,19.3,0,${V[k] * 60}"></i></div><div class="vn" style="position:relative;z-index:2" data-cnt="18.5,19.3,0,${V[k]}">0</div></div>`;
+  });
+  h += `<div class="ab c" style="top:1100px"${A(20, 21, 'slam', .3)}><span class="stamp">VAMPİR ÇIKTI!</span></div>`;
+  // 5) Perşembe · Quiz
+  h += dayhead('ÇARŞAMBA', 'QUIZ NIGHT', 21.2, 28);
+  h += `<div class="ab tv" style="left:70px;top:540px;width:940px;height:330px"${A(21.5, 28, 'down', .45)}><div class="scr">
+      <div style="font:600 24px Jost;letter-spacing:.2em;color:#ffe14a">SORU 7 / 15</div>
+      <div style="font:700 44px/1.2 Jost">Denizli'nin simgesi olan<br>hayvan hangisi?</div>
+      <div style="width:100%;height:16px;border-radius:8px;background:#ffffff22;overflow:hidden"><i style="display:block;height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#ffe14a,#ff7a1a)" data-w="21.8,24,820,200"></i></div></div></div>
+  <div class="ab phone" style="left:70px;top:920px;width:420px;height:620px"${A(21.9, 28, 'up', .5)}><div class="scr"><i class="notch"></i>
+    <div style="padding:70px 22px 0;display:grid;gap:16px">
+    ${[['A', 'Kartal', '#e5384f'], ['B', 'Horoz', '#2f80ed'], ['C', 'Leylek', '#e0a40c'], ['D', 'Martı', '#27ae60']].map(([l, a, c]) => `<div class="btn" style="height:108px;background:${c};position:relative;font-size:38px">${l === 'B' ? `<div class="ab" style="inset:-6px;border-radius:30px;border:8px solid #fff"${A(23.65, 28, 'pop', .3)}></div>` : ''}<b>${l}</b>${a}</div>`).join('')}
+    </div></div></div>
+  <div class="ab" style="left:170px;top:1080px"${A(23.4, 24.1, 'pop', .3)}><div class="tap"></div></div>
+  <div class="ab" style="left:540px;top:950px;width:480px;text-align:center"${A(24.1, 28, 'slam', .3)}><span class="stamp" style="background:#27ae60;box-shadow:0 10px 0 #145a32,0 20px 40px #000a">DOĞRU!</span></div>
+  <div class="ab big" style="left:540px;top:1110px;width:480px;text-align:center;font-size:130px" data-cnt="24.4,25.1,0,940,+"${A(24.4, 28, 'pop', .4)}>+0</div>
+  <div class="ab txt" style="left:540px;top:1290px;width:480px;text-align:center;font-size:40px"${A(25.2, 28)}><b>Hızlı olan</b><br>kazanır!</div>`;
+  // 6) Nasıl katılırım
+  h += head('TELEFONUNU AL,<br>OYUNA GİR!', 28.2, 31.5);
+  let qr = ''; let sd = 11; const rr = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  for(let y = 0; y < 21; y++) for(let x = 0; x < 21; x++){
+    const fin = (a, b) => x >= a && x < a + 7 && y >= b && y < b + 7, inF = fin(0, 0) || fin(14, 0) || fin(0, 14);
+    let on;
+    if(inF){ const fx = x < 7 ? x : x - 14, fy = y < 7 ? y : y - 14; on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else on = rr() > .52;
+    if(on) qr += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
+  }
+  h += `<div class="ab phone" style="left:290px;top:560px;width:500px;height:860px"${A(28.4, 31.5, 'up', .5)}><div class="scr" style="background:#111"><i class="notch"></i>
+    <div class="ab" style="left:60px;top:210px;width:340px;height:340px;background:#fff;padding:20px;border-radius:12px"><svg viewBox="0 0 21 21" style="width:100%;display:block" fill="#111">${qr}</svg></div>
+    <svg class="ab" style="left:40px;top:190px;width:380px;height:380px" viewBox="0 0 380 380" fill="none" stroke="#ffe14a" stroke-width="10" stroke-linecap="round"><path d="M5 70V5h65M310 5h65v65M375 310v65h-65M70 375H5v-65"/></svg>
+    <div class="ab" style="left:50px;width:360px;height:6px;border-radius:3px;background:#ffe14a;box-shadow:0 0 20px #ffe14a" data-top="28.8,30.1,200,560"></div>
+    <div class="ab c" style="top:110px;font:600 26px Jost;letter-spacing:.14em;color:#ddd">QR KODU OKUT</div>
+    <div class="ab" style="inset:0;background:#0b3d22ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px"${A(30.3, 31.5, 'fade', .3)}>
+      <svg viewBox="0 0 120 120" width="160"><circle cx="60" cy="60" r="54" fill="#27ae60" stroke="#fff" stroke-width="8"/><path d="M34 62l18 18 36-38" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div style="font:400 44px/1.1 Bungee;text-align:center">ODAYA<br>KATILDIN!</div></div>
+  </div></div>
+  <div class="ab c" style="top:1470px"${A(29.2, 31.5, 'pop', .4)}><span class="pill" style="font-size:34px">UYGULAMA YOK · KAYIT YOK</span></div>`;
+  // 7) Kapanış
+  h += `<div class="ab c" style="top:270px"${A(31.7, 0, 'zoom', .5)}>${LOGO(300)}</div>
+  <div class="ab c mid" style="top:410px;font-size:84px"${A(31.9, 0)}>KAZANANLARA</div>
+  <div class="ab c big w" style="top:500px;font-size:146px"${A(32.1, 0, 'slam', .3)}>SÜRPRİZ</div>
+  <div class="ab c mid" style="top:660px;font-size:84px"${A(32.3, 0)}>ÖDÜLLER</div>`;
+  [['SALI', 'Köstebek Kim?', '#ffe14a'], ['ÇARŞAMBA', 'Quiz Night', '#4cc9f0'], ['PERŞEMBE', 'Vampir Köylü', '#ff6b7d']].forEach(([d, t, c], k) => {
+    h += `<div class="ab" style="left:110px;top:${800 + k * 130}px;width:860px;height:108px;border-radius:28px;background:#ffffff12;border:4px solid ${c};display:flex;align-items:center;gap:26px;padding:0 30px"${A(32.6 + k * .2, 0, 'right', .4)}>
+      <span style="font:400 36px Bungee;color:${c};width:280px">${d}</span><span style="font:700 40px Jost">${t}</span></div>`;
+  });
+  h += `<div class="ab c" style="top:1210px"${A(33.4, 0, 'pop', .45)}><span class="pill r" style="font-size:44px">HER HAFTA · SAAT 20:30</span></div>
+  <div class="ab c txt" style="top:1330px;font-size:40px"${A(33.8, 0)}>Ekibini topla, <b>Camino'ya gel!</b></div>
+  <div class="ab c" style="top:1430px;font:600 28px Jost;letter-spacing:.24em;color:#cdb8ef"${A(34.1, 0, 'fade')}>CAMINO PUB &amp; BISTRO · DENİZLİ</div>
+  <div class="conf" data-conf="32.2"></div>`;
+}
+document.getElementById('st').innerHTML = h;
+
+/* Konfeti parçaları */
+document.querySelectorAll('.conf').forEach(c => {
+  let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280, COL = ['#ffe14a', '#ff3b55', '#4cc9f0', '#7ee081', '#c792ff', '#fff'];
+  c.innerHTML = Array.from({length: 70}, () => `<i style="background:${COL[Math.floor(r() * 6)]}" data-p="${540 + (r() - .5) * 200},${700 + (r() - .5) * 200},${(r() - .5) * 2400},${-900 - r() * 1300},${r() * 360},${(r() - .5) * 1400}"></i>`).join('');
+});
+
+/* ---------------- Zaman çizelgesi ---------------- */
+const cl = x => Math.max(0, Math.min(1, x)), E = p => 1 - Math.pow(1 - p, 3), BK = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const ELS = [...document.querySelectorAll('[data-a]')].map(el => { const [i, o, fx, d] = el.dataset.a.split(','); return {el, i: +i, o: +o, fx, d: +d}; });
+const num = (sel, fn) => [...document.querySelectorAll('[' + sel + ']')].map(el => ({el, v: el.getAttribute(sel).split(','), fn}));
+const HOOKS = [
+  ...num('data-w', (el, [a, b, w0, w1], t) => el.style.width = (+w0 + (+w1 - +w0) * E(cl((t - a) / (b - a)))) + 'px'),
+  ...num('data-top', (el, [a, b, y0, y1], t) => el.style.top = (+y0 + (+y1 - +y0) * E(cl((t - a) / (b - a)))) + 'px'),
+  ...num('data-cnt', (el, [a, b, n0, n1, pre = ''], t) => el.textContent = pre + Math.round(+n0 + (+n1 - +n0) * E(cl((t - a) / (b - a))))),
+  ...num('data-swap', (el, [a], t) => el.textContent = t >= a ? '1' : '2'),
+  ...num('data-swap2', (el, [a], t) => el.textContent = t >= a ? '2' : '1'),
+];
+const CONF = [...document.querySelectorAll('.conf')].map(c => ({t0: +c.dataset.conf, ps: [...c.children].map(i => ({i, p: i.dataset.p.split(',').map(Number)}))}));
+function render(t){
+  if(F === 'vkreel' && VO){ // seslendirmeye göre sahne zamanlaması (parça parça doğrusal eşleme)
+    const S = [0, 3.3, 7.3, 11.3, 15.3, 20.1, 24.3, 27.5, 31], D = [0, 3.4, 11.15, 15.7, 23.7, 27.9, 30.85, 36.65, 43];
+    let k = 0; while(k < 7 && t >= D[k + 1]) k++;
+    t = S[k] + (t - D[k]) * (S[k + 1] - S[k]) / (D[k + 1] - D[k]);
+  }
+  if(F === 'hepsi' && VO){ // 3 etkinlik seslendirmesi: cümle başlangıçlarına göre sahne zamanlaması
+    const S = [0, 1.6, 3.3, 7.1, 14.1, 21.1, 28.1, 31.6, 36], D = [0, 3.45, 4.6, 11.1, 19.5, 25.7, 32.4, 36.65, 43];
+    let k = 0; while(k < 7 && t >= D[k + 1]) k++;
+    t = S[k] + (t - D[k]) * (S[k + 1] - S[k]) / (D[k + 1] - D[k]);
+  }
+  if(F === 'hepsi') t = t >= 14.1 && t < 21.1 ? t + 7 : t >= 21.1 && t < 28.1 ? t - 7 : t;
+  for(const {el, i, o, fx, d} of ELS){
+    if(t < i){ el.style.visibility = 'hidden'; continue; }
+    const p = cl((t - i) / d), q = o ? cl((t - o) / (fx === 'flipout' ? .25 : .35)) : 0;
+    if(q >= 1){ el.style.visibility = 'hidden'; continue; }
+    el.style.visibility = 'visible';
+    let tr = '', op = E(p);
+    switch(fx){
+      case 'up': tr = `translateY(${(1 - E(p)) * 90}px)`; break;
+      case 'down': tr = `translateY(${-(1 - E(p)) * 90}px)`; break;
+      case 'left': tr = `translateX(${-(1 - E(p)) * 600}px)`; break;
+      case 'right': tr = `translateX(${(1 - E(p)) * 900}px)`; break;
+      case 'pop': tr = `scale(${.2 + .8 * BK(p)})`; op = cl(p * 3); break;
+      case 'zoom': tr = `scale(${1.5 - .5 * E(p)})`; break;
+      case 'rise': tr = `translateY(${(1 - BK(p)) * 110}%)`; op = 1; break;
+      case 'flip': tr = `scaleX(${E(p)})`; op = 1; break;
+      case 'flipout': op = 1; tr = `scaleX(${1 - q})`; break;
+      case 'slam': { const k = t - i - d; tr = `scale(${2.4 - 1.4 * E(p)})` + (k > 0 && k < .35 ? ` translate(${Math.sin(k * 90) * 14 * (1 - k / .35)}px,${Math.cos(k * 70) * 10 * (1 - k / .35)}px)` : ''); op = cl(p * 2); break; }
+    }
+    if(q && fx !== 'flipout'){ tr += ` translateY(${-q * 50}px) scale(${1 - q * .08})`; op *= 1 - q; }
+    el.style.opacity = op; el.style.transform = tr;
+  }
+  for(const {el, v, fn} of HOOKS) fn(el, v, t);
+  for(const {t0, ps} of CONF){
+    const dt = t - t0;
+    for(const {i, p: [x, y, vx, vy, r0, vr]} of ps){
+      if(dt < 0 || dt > 3.2){ i.style.display = 'none'; continue; }
+      i.style.display = 'block';
+      i.style.transform = `translate(${x + vx * dt * .5}px,${y + vy * dt + 1100 * dt * dt}px) rotate(${r0 + vr * dt}deg) scaleX(${Math.cos(dt * 9 + r0)})`;
+    }
+  }
+}
+
+/* Görünüm: ?raw = kayıt modu (seek ile), yoksa tarayıcıda oynat */
+const raw = P.has('raw');
+document.body.classList.add(raw ? 'raw' : 'view');
+window.seek = t => { document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; }); render(t); };
+window.ready = async () => { await Promise.all(['400 60px Bungee', '500 30px Jost', '600 30px Jost', '700 30px Jost'].map(f => document.fonts.load(f, 'ÇŞĞİÖÜçşğıöüÂâ'))); await document.fonts.ready; await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => im.onload = im.onerror = r))); return true; };
+render(0);
+if(!raw){
+  if(P.has('tv')) document.body.classList.add('tv');
+  const fit = () => document.getElementById('wrap').style.setProperty('--k', P.has('tv') ? Math.max(innerHeight / 1920, innerWidth / 1080) : Math.min(innerHeight / 1960, innerWidth / 1100));
+  addEventListener('resize', fit); fit();
+  let t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % window.DUR); requestAnimationFrame(loop); }; loop();
+  // Duyuru ekranı slaytı açınca filmi baştan oynatır
+  window.restart = () => { t0 = performance.now(); document.getAnimations().forEach(a => { a.currentTime = 0; }); };
+  if(P.has('tv')) document.documentElement.style.background = document.body.style.background = 'transparent';
+}
+</script>
+</body>
+</html>

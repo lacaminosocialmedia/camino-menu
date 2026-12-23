@@ -23,7 +23,7 @@
       "items": [
         {
           "name": "Fettuccine Alfredo",
-          "price": "460 TL",
+          "price": "600 TL",
           "description": "Fettuccine / Mantar / Tavuk / Krema / Parmesan",
           "calories": "900",
           "calorieEstimated": true,
@@ -37,7 +37,7 @@
         },
         {
           "name": "Deniz Mahsüllü Pappardelle",
-          "price": "550 TL",
+          "price": "700 TL",
           "description": "Pappardelle / Karides / Kalamar / Midye / Bisque Sos",
           "calories": "800",
           "calorieEstimated": true,
@@ -53,7 +53,7 @@
         },
         {
           "name": "Penne Arabiata",
-          "price": "450 TL",
+          "price": "570 TL",
           "description": "Penne / Domates sos / Fesleğen / Parmesan",
           "calories": "680",
           "calorieEstimated": true,
@@ -78,7 +78,7 @@
       "items": [
         {
           "name": "Cheese Burger",
-          "price": "370 TL",
+          "price": "475 TL",
           "description": "Brioche Ekmeği / Burger köftesi (120 gr) / Cheddar Peyniri / Aioli Sos / Trüflü mayonez / Yanında 120gr Patates Kızartması",
           "calories": "870",
           "calorieEstimated": true,
@@ -92,7 +92,7 @@
         },
         {
           "name": "Tavuk Burger",
-          "price": "320 TL",
+          "price": "405 TL",
           "description": "Brioche Ekmeği / Panelenmiş tavuk göğsü (160 gr) / Mor lahana coleslaw / Sweet Chili Sos / Yanında 120gr Patates Kızartması",
           "calories": "820",
           "calorieEstimated": true,
@@ -106,7 +106,7 @@
         },
         {
           "name": "Camino Burger",
-          "price": "390 TL",
+          "price": "495 TL",
           "description": "Brioche Ekmeği / Burger köftesi (120 gr) / Cheddar Peyniri / Turşu relish / Trüflü mayonez / Karamelize soğan / Yanında 120gr Patates Kızartması",
           "calories": "900",
           "calorieEstimated": true,
@@ -133,7 +133,7 @@
       "items": [
         {
           "name": "Çıtır Tabağı",
-          "price": "440 TL",
+          "price": "600 TL",
           "description": "Tavuk Göğsü (150 GR) / Sigara Böreği 2 adet / Soğan Halkası 2 adet / Mozarella Stick 2 adet / 9x9 Patates / Sweet Chili Sos / Aioli Sos",
           "calories": "1450",
           "calorieEstimated": true,
@@ -147,7 +147,7 @@
         },
         {
           "name": "Trüf & Parmesanlı Patates",
-          "price": "245 TL",
+          "price": "310 TL",
           "description": "Trüf Mantarlı Zeytinyağı / 9x9 Patates / Parmesan",
           "calories": "650",
           "calorieEstimated": true,
@@ -159,7 +159,7 @@
         },
         {
           "name": "Patates Kızartması",
-          "price": "220 TL",
+          "price": "280 TL",
           "description": "9x9 Patates / Cajun Baharatı",
           "calories": "520",
           "calorieEstimated": true,
@@ -169,7 +169,7 @@
         },
         {
           "name": "Elma Dilim Patates",
-          "price": "230 TL",
+          "price": "290 TL",
           "description": "Elma Kesim Patates / Cajun Baharatı",
           "calories": "540",
           "calorieEstimated": true,
@@ -179,7 +179,7 @@
         },
         {
           "name": "Çıtır Tavuk Tabağı",
-          "price": "390 TL",
+          "price": "550 TL",
           "description": "Tavuk Göğsü (250 GR) / 9x9 Patates / Sweet Chili Sos / Aioli Sos",
           "calories": "1150",
           "calorieEstimated": true,
@@ -192,7 +192,7 @@
         },
         {
           "name": "Cheddar Patates",
-          "price": "265 TL",
+          "price": "400 TL",
           "description": "Cheddar sos / 9x9 Patates",
           "calories": "720",
           "calorieEstimated": true,
@@ -204,7 +204,7 @@
         },
         {
           "name": "Kaşık Patates",
-          "price": "230 TL",
+          "price": "350 TL",
           "description": "Kaşık Patates / Cajun Baharatı",
           "calories": "520",
           "calorieEstimated": true,
@@ -214,7 +214,7 @@
         },
         {
           "name": "Sosis Tabağı",
-          "price": "380 TL",
+          "price": "485 TL",
           "description": "9x9 Patates / Dana Sosis 2 adet / Sweet Chili Sos / Aioli Sos",
           "calories": "950",
           "calorieEstimated": true,
@@ -238,7 +238,7 @@
       "items": [
         {
           "name": "Jack BBQ",
-          "price": "40 TL",
+          "price": "50 TL",
           "description": "",
           "calories": "70",
           "calorieEstimated": true,
@@ -248,7 +248,7 @@
         },
         {
           "name": "Ballı Hardal",
-          "price": "30 TL",
+          "price": "40 TL",
           "description": "",
           "calories": "120",
           "calorieEstimated": true,
@@ -261,7 +261,7 @@
         },
         {
           "name": "Sweet Chili",
-          "price": "20 TL",
+          "price": "25 TL",
           "description": "",
           "calories": "60",
           "calorieEstimated": true,
@@ -271,7 +271,7 @@
         },
         {
           "name": "Aioli Sos",
-          "price": "20 TL",
+          "price": "25 TL",
           "description": "",
           "calories": "190",
           "calorieEstimated": true,
@@ -283,7 +283,7 @@
         },
         {
           "name": "Acı Sos",
-          "price": "20 TL",
+          "price": "25 TL",
           "description": "",
           "calories": "15",
           "calorieEstimated": true,
@@ -293,7 +293,7 @@
         },
         {
           "name": "Trüf Mayonez",
-          "price": "30 TL",
+          "price": "40 TL",
           "description": "",
           "calories": "190",
           "calorieEstimated": true,
@@ -305,7 +305,7 @@
         },
         {
           "name": "Ranch Sos",
-          "price": "30 TL",
+          "price": "40 TL",
           "description": "",
           "calories": "170",
           "calorieEstimated": true,
@@ -318,7 +318,7 @@
         },
         {
           "name": "Chipotle Sos",
-          "price": "30 TL",
+          "price": "40 TL",
           "description": "",
           "calories": "180",
           "calorieEstimated": true,
@@ -342,7 +342,7 @@
       "items": [
         {
           "name": "Dana Fajita",
-          "price": "1500 TL",
+          "price": "1905 TL",
           "description": "",
           "calories": "950",
           "calorieEstimated": true,
@@ -355,7 +355,7 @@
         },
         {
           "name": "Tavuk Fajita",
-          "price": "1200 TL",
+          "price": "1525 TL",
           "description": "",
           "calories": "850",
           "calorieEstimated": true,
@@ -368,7 +368,7 @@
         },
         {
           "name": "Dana Bonfile",
-          "price": "1500 TL",
+          "price": "1905 TL",
           "description": "",
           "calories": "650",
           "calorieEstimated": true,
@@ -378,7 +378,7 @@
         },
         {
           "name": "Izgara Köfte",
-          "price": "750 TL",
+          "price": "955 TL",
           "description": "",
           "calories": "700",
           "calorieEstimated": true,
@@ -403,7 +403,7 @@
       "items": [
         {
           "name": "Fish and Chips",
-          "price": "600 TL",
+          "price": "760 TL",
           "description": "Mezgit fileto / Elma Dilimi Patates / Tartar Sos / Aioli Sos / Sirke / Limon",
           "calories": "1050",
           "calorieEstimated": true,
@@ -417,7 +417,7 @@
         },
         {
           "name": "Sebzeli Çıtır Deniz Mahsülleri",
-          "price": "480 TL",
+          "price": "610 TL",
           "description": "Karides / Kalamar / Mevsim Sebzeleri",
           "calories": "850",
           "calorieEstimated": true,
@@ -432,7 +432,7 @@
         },
         {
           "name": "Frankfurter Sosis",
-          "price": "450 TL",
+          "price": "570 TL",
           "description": "Frankfurter Sosis / Patates Salatası / Ballı Hardal / Sweet Chili Sos",
           "calories": "850",
           "calorieEstimated": true,
@@ -445,7 +445,7 @@
         },
         {
           "name": "Şinitzel Tavuk",
-          "price": "550 TL",
+          "price": "700 TL",
           "description": "Tavuk göğsü (250 gr) / Viyana Usulü Patates Salatası",
           "calories": "900",
           "calorieEstimated": true,
@@ -459,7 +459,7 @@
         },
         {
           "name": "Kalamar",
-          "price": "750 TL",
+          "price": "955 TL",
           "description": "Kalamar / Tarator Sos / Limon / Roka",
           "calories": "780",
           "calorieEstimated": true,
@@ -474,7 +474,7 @@
         },
         {
           "name": "Crispy Karides",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Kuyruklu Karides / Tarator Sos / Limon / Roka",
           "calories": "800",
           "calorieEstimated": true,
@@ -515,7 +515,7 @@
         },
         {
           "name": "Peperoni Pizza",
-          "price": "590 TL",
+          "price": "750 TL",
           "description": "Domates Sos / Parmesan / Taze Mozzarella / Peperoni Sucuk / Chili biber (2 kişiliktir)",
           "calories": "1550",
           "calorieEstimated": true,
@@ -528,7 +528,7 @@
         },
         {
           "name": "Mantarlı Pizza",
-          "price": "590 TL",
+          "price": "525 TL",
           "description": "Domates Sos / Taze Mozzarella / Kültür Mantarı / Kestane Mantarı / İstiridye Mantarı / Trüf Yağı / Roka / Parmesan (2 kişiliktir)",
           "calories": "1450",
           "calorieEstimated": true,
@@ -541,7 +541,7 @@
         },
         {
           "name": "Karışık Pizza",
-          "price": "720 TL",
+          "price": "625 TL",
           "description": "Domates Sos / Taze Mozzarella / Sucuk / Mantar / Mısır / Sosis (2 kişiliktir)",
           "calories": "1750",
           "calorieEstimated": true,
@@ -566,7 +566,7 @@
       "items": [
         {
           "name": "Sosis",
-          "price": "130 TL",
+          "price": "165 TL",
           "description": "",
           "calories": "180",
           "calorieEstimated": true,
@@ -576,7 +576,7 @@
         },
         {
           "name": "Pastırma (100 gr)",
-          "price": "200 TL",
+          "price": "255 TL",
           "description": "",
           "calories": "250",
           "calorieEstimated": true,
@@ -586,7 +586,7 @@
         },
         {
           "name": "Mantar",
-          "price": "60 TL",
+          "price": "75 TL",
           "description": "",
           "calories": "25",
           "calorieEstimated": true,
@@ -596,7 +596,7 @@
         },
         {
           "name": "Yeşil Zeytin",
-          "price": "40 TL",
+          "price": "50 TL",
           "description": "",
           "calories": "60",
           "calorieEstimated": true,
@@ -606,7 +606,7 @@
         },
         {
           "name": "Mısır",
-          "price": "40 TL",
+          "price": "50 TL",
           "description": "",
           "calories": "60",
           "calorieEstimated": true,
@@ -616,7 +616,7 @@
         },
         {
           "name": "Yeşil Biber",
-          "price": "20 TL",
+          "price": "25 TL",
           "description": "",
           "calories": "10",
           "calorieEstimated": true,
@@ -626,7 +626,7 @@
         },
         {
           "name": "Chili Biber",
-          "price": "30 TL",
+          "price": "40 TL",
           "description": "",
           "calories": "10",
           "calorieEstimated": true,
@@ -648,7 +648,7 @@
       "items": [
         {
           "name": "Soğan Halkası (6 Adet)",
-          "price": "150 TL",
+          "price": "190 TL",
           "description": "",
           "calories": "320",
           "calorieEstimated": true,
@@ -661,7 +661,7 @@
         },
         {
           "name": "Frankfurter Sosis",
-          "price": "300 TL",
+          "price": "380 TL",
           "description": "",
           "calories": "450",
           "calorieEstimated": true,
@@ -671,7 +671,7 @@
         },
         {
           "name": "120 gr Burger köftesi",
-          "price": "275 TL",
+          "price": "350 TL",
           "description": "",
           "calories": "320",
           "calorieEstimated": true,
@@ -681,7 +681,7 @@
         },
         {
           "name": "Mozzarella Stick (4 Adet)",
-          "price": "150 TL",
+          "price": "190 TL",
           "description": "",
           "calories": "360",
           "calorieEstimated": true,
@@ -695,7 +695,7 @@
         },
         {
           "name": "Çıtır Tavuk Parçacıkları (2 Adet)",
-          "price": "200 TL",
+          "price": "255 TL",
           "description": "",
           "calories": "420",
           "calorieEstimated": true,
@@ -720,7 +720,7 @@
       "items": [
         {
           "name": "Brownie",
-          "price": "350 TL",
+          "price": "445 TL",
           "description": "",
           "calories": "520",
           "calorieEstimated": true,
@@ -735,7 +735,7 @@
         },
         {
           "name": "Belçika Çikolatalı Sufle",
-          "price": "370 TL",
+          "price": "470 TL",
           "description": "",
           "calories": "580",
           "calorieEstimated": true,
@@ -762,7 +762,7 @@
       "items": [
         {
           "name": "Espresso",
-          "price": "250 TL",
+          "price": "120 TL",
           "description": "",
           "calories": "3",
           "calorieEstimated": true,
@@ -772,7 +772,7 @@
         },
         {
           "name": "Doppio",
-          "price": "250 TL",
+          "price": "230 TL",
           "description": "",
           "calories": "6",
           "calorieEstimated": true,
@@ -782,7 +782,7 @@
         },
         {
           "name": "Americano",
-          "price": "250 TL",
+          "price": "230 TL",
           "description": "",
           "calories": "5",
           "calorieEstimated": true,
@@ -792,7 +792,7 @@
         },
         {
           "name": "Latte",
-          "price": "270 TL",
+          "price": "230 TL",
           "description": "",
           "calories": "160",
           "calorieEstimated": true,
@@ -804,7 +804,7 @@
         },
         {
           "name": "Cappuccino",
-          "price": "250 TL",
+          "price": "320 TL",
           "description": "",
           "calories": "120",
           "calorieEstimated": true,
@@ -816,7 +816,7 @@
         },
         {
           "name": "Flat White",
-          "price": "280 TL",
+          "price": "230 TL",
           "description": "",
           "calories": "170",
           "calorieEstimated": true,
@@ -828,7 +828,7 @@
         },
         {
           "name": "White Mocha",
-          "price": "270 TL",
+          "price": "230 TL",
           "description": "",
           "calories": "310",
           "calorieEstimated": true,
@@ -841,7 +841,7 @@
         },
         {
           "name": "Mocha",
-          "price": "270 TL",
+          "price": "230 TL",
           "description": "",
           "calories": "290",
           "calorieEstimated": true,
@@ -866,7 +866,7 @@
       "items": [
         {
           "name": "Cola",
-          "price": "180 TL",
+          "price": "150 TL",
           "description": "",
           "calories": "139",
           "calorieEstimated": true,
@@ -876,7 +876,7 @@
         },
         {
           "name": "Cola Zero",
-          "price": "180 TL",
+          "price": "150 TL",
           "description": "",
           "calories": "1",
           "calorieEstimated": true,
@@ -886,7 +886,7 @@
         },
         {
           "name": "Fanta",
-          "price": "180 TL",
+          "price": "150 TL",
           "description": "",
           "calories": "99",
           "calorieEstimated": true,
@@ -896,7 +896,7 @@
         },
         {
           "name": "Sprite",
-          "price": "180 TL",
+          "price": "150 TL",
           "description": "",
           "calories": "43",
           "calorieEstimated": true,
@@ -906,7 +906,7 @@
         },
         {
           "name": "Fuse Tea",
-          "price": "180 TL",
+          "price": "150 TL",
           "description": "",
           "calories": "66",
           "calorieEstimated": true,
@@ -916,7 +916,7 @@
         },
         {
           "name": "Red Bull",
-          "price": "250 TL",
+          "price": "320 TL",
           "description": "",
           "calories": "113",
           "calorieEstimated": true,
@@ -926,7 +926,7 @@
         },
         {
           "name": "Nar Suyu",
-          "price": "220 TL",
+          "price": "280 TL",
           "description": "",
           "calories": "135",
           "calorieEstimated": true,
@@ -956,7 +956,7 @@
         },
         {
           "name": "Su",
-          "price": "50 TL",
+          "price": "75 TL",
           "description": "",
           "calories": "0",
           "calorieEstimated": true,
@@ -978,7 +978,7 @@
       "items": [
         {
           "name": "Long Island Ice Tea",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Absolut, Beefeater, Olmeca, Captain Morgan, Garrone Triple Sec, Tatlı Ekşi Sos, Cola",
           "calories": "320",
           "calorieEstimated": true,
@@ -988,7 +988,7 @@
         },
         {
           "name": "Lynchburg Lemonade",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Jack Daniels, Garrone Triple Sec, Limon, Sprite",
           "calories": "190",
           "calorieEstimated": true,
@@ -998,7 +998,7 @@
         },
         {
           "name": "Margarita",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Olmeca, Garrone Triple Sec, Limon, Tuz Solüsyonu",
           "calories": "175",
           "calorieEstimated": true,
@@ -1008,7 +1008,7 @@
         },
         {
           "name": "Viski Sour",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Jameson, Limon, Şeker Şurubu, Varyasyon",
           "calories": "190",
           "calorieEstimated": true,
@@ -1020,7 +1020,7 @@
         },
         {
           "name": "Cuba Libre",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Captain Morgan, Lime, Cola",
           "calories": "175",
           "calorieEstimated": true,
@@ -1030,7 +1030,7 @@
         },
         {
           "name": "Tom Collins",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Beefeater, Limon, Şeker Şurubu, Soda",
           "calories": "170",
           "calorieEstimated": true,
@@ -1040,7 +1040,7 @@
         },
         {
           "name": "Pina Colada",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Captain Morgan, Malibu, Ananas, Süt",
           "calories": "280",
           "calorieEstimated": true,
@@ -1064,7 +1064,7 @@
       "items": [
         {
           "name": "Fesleğen Kavun",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Beefeater, Cardinal Melon, Fesleğen",
           "calories": "165",
           "calorieEstimated": true,
@@ -1074,7 +1074,7 @@
         },
         {
           "name": "İsli Viski Mango",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "J.W Black Label, Safari, Mango Püre",
           "calories": "210",
           "calorieEstimated": true,
@@ -1084,7 +1084,7 @@
         },
         {
           "name": "Sorrel Kiss",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Gordon's London Dry Gin, St.Germain, Kuzukulağı mix, Çöven",
           "calories": "190",
           "allergens": [],
@@ -1094,7 +1094,7 @@
         },
         {
           "name": "Scarlet Dream",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Gordon's London Dry Gin, Safari, Nar Suyu, Çöven",
           "calories": "215",
           "allergens": [],
@@ -1104,7 +1104,7 @@
         },
         {
           "name": "Morange",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Jack Daniel's Tennessee Honey, Captain Morgan White Rum, Cointreau, Tarçınlı Portakal Mix, Passion Fruit, Çöven",
           "calories": "210",
           "allergens": [],
@@ -1114,7 +1114,7 @@
         },
         {
           "name": "Bella",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Smirnoff Votka, Jägermeister, Tarçınlı Mandalina Mix, Citrus, Çöven",
           "calories": "195",
           "allergens": [],
@@ -1124,7 +1124,7 @@
         },
         {
           "name": "AAS",
-          "price": "650TL",
+          "price": "825TL",
           "description": "Captain Morgan White Rum, Ananas Suyu, Citrus, Çöven",
           "calories": "165",
           "allergens": [],
@@ -1134,7 +1134,7 @@
         },
         {
           "name": "Lime Ekstra",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Gordon's London Dry Gin, Cool lime mix, Soda",
           "calories": "140",
           "allergens": [],
@@ -1144,7 +1144,7 @@
         },
         {
           "name": "Peach Fire",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Jack Daniel's Tennessee Fire, Limon suyu, Şeftali Şurubu, Chili Biber, Çöven",
           "calories": "155",
           "allergens": [],
@@ -1154,7 +1154,7 @@
         },
         {
           "name": "Priapos",
-          "price": "650 TL",
+          "price": "825 TL",
           "description": "Smirnoff North, Malibu, Chambord, Limon suyu, Çöven",
           "calories": "210",
           "allergens": [],
@@ -1176,7 +1176,7 @@
       "items": [
         {
           "name": "Negroni",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Beefeater, Campari, Martini Rosso",
           "calories": "180",
           "calorieEstimated": true,
@@ -1200,7 +1200,7 @@
       "items": [
         {
           "name": "Mojito (Çilek / Pasion / Mango / Şeftali)",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Captain Morgan, Lime, Şeker, Nane, Soda",
           "calories": "170",
           "calorieEstimated": true,
@@ -1222,7 +1222,7 @@
       "items": [
         {
           "name": "Dry Martini",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Beefeater, Martini Extra Dry, Zeytin",
           "calories": "150",
           "calorieEstimated": true,
@@ -1234,7 +1234,7 @@
         },
         {
           "name": "Espresso Martini",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Absolut, Kahlua, Espresso",
           "calories": "185",
           "calorieEstimated": true,
@@ -1244,7 +1244,7 @@
         },
         {
           "name": "Pornstar Martini",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Absolut Vanilya, Passoa, Pasion püre, Tatlı ekşi sos, 1 shot prosecco",
           "calories": "255",
           "calorieEstimated": true,
@@ -1268,7 +1268,7 @@
       "items": [
         {
           "name": "Aperol Spritz",
-          "price": "650 TL",
+          "price": "600 TL",
           "description": "Aperol, Prosecco, Soda",
           "calories": "135",
           "calorieEstimated": true,
@@ -1292,7 +1292,7 @@
       "items": [
         {
           "name": "Trio Şişe 75 cl",
-          "price": "1200 TL",
+          "price": "1500 TL",
           "description": "Kırmızı, Rose, Beyaz",
           "calories": "630",
           "calorieEstimated": true,
@@ -1304,7 +1304,7 @@
         },
         {
           "name": "Trio Kadeh 18.5 cl",
-          "price": "360 TL",
+          "price": "480 TL",
           "description": "Kırmızı, Rose, Beyaz",
           "calories": "155",
           "calorieEstimated": true,
@@ -1328,7 +1328,7 @@
       "items": [
         {
           "name": "Sweet Sunset",
-          "price": "390 TL",
+          "price": "495 TL",
           "description": "Çilek, Limon Suyu, Ananas Suyu",
           "calories": "160",
           "calorieEstimated": true,
@@ -1338,7 +1338,7 @@
         },
         {
           "name": "Lime Breeze",
-          "price": "390 TL",
+          "price": "495 TL",
           "description": "Yeşil Elma Suyu, Lime Suyu, Limon Suyu",
           "calories": "90",
           "calorieEstimated": true,
@@ -1348,7 +1348,7 @@
         },
         {
           "name": "Virgin Mojito",
-          "price": "390 TL",
+          "price": "495 TL",
           "description": "Sprite, Limon Suyu, Nane, Esmer Şeker",
           "calories": "",
           "allergens": [],
@@ -1370,7 +1370,7 @@
       "items": [
         {
           "name": "Baileys Latte",
-          "price": "450 TL",
+          "price": "600 TL",
           "description": "Baileys, Espresso, Süt",
           "calories": "280",
           "calorieEstimated": true,
@@ -1382,7 +1382,7 @@
         },
         {
           "name": "Irish Coffee",
-          "price": "450 TL",
+          "price": "600 TL",
           "description": "Jameson, Filtre kahve, Şeker",
           "calories": "155",
           "calorieEstimated": true,
@@ -1404,7 +1404,7 @@
       "items": [
         {
           "name": "Beefeater",
-          "price": "390/590 TL",
+          "price": "480/800 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1414,7 +1414,7 @@
         },
         {
           "name": "Beefeater Pink",
-          "price": "390/590 TL",
+          "price": "500/800 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1424,7 +1424,7 @@
         },
         {
           "name": "Hendricks",
-          "price": "670/980 TL",
+          "price": "850/1245 TL",
           "description": "",
           "calories": "114 / 183",
           "calorieEstimated": true,
@@ -1434,7 +1434,7 @@
         },
         {
           "name": "Green Baboon",
-          "price": "470/620 TL",
+          "price": "595/785 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1444,7 +1444,7 @@
         },
         {
           "name": "Monkey 47",
-          "price": "800/1180 TL",
+          "price": "1015/1500 TL",
           "description": "",
           "calories": "130 / 207",
           "calorieEstimated": true,
@@ -1454,7 +1454,7 @@
         },
         {
           "name": "Tanqueray",
-          "price": "550/780 TL",
+          "price": "700/990 TL",
           "description": "",
           "calories": "119 / 190",
           "calorieEstimated": true,
@@ -1464,7 +1464,7 @@
         },
         {
           "name": "Tanqueray No:Ten",
-          "price": "720/980 TL",
+          "price": "915/1245 TL",
           "description": "",
           "calories": "131 / 210",
           "calorieEstimated": true,
@@ -1474,7 +1474,7 @@
         },
         {
           "name": "Bottega Gin Bacur",
-          "price": "520/680 TL",
+          "price": "660/865 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1496,7 +1496,7 @@
       "items": [
         {
           "name": "Absolut",
-          "price": "370/520 TL",
+          "price": "425/660 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1506,7 +1506,7 @@
         },
         {
           "name": "Absolut Vanilia",
-          "price": "370/520 TL",
+          "price": "470/660 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1516,7 +1516,7 @@
         },
         {
           "name": "Grey Goose",
-          "price": "920/1220 TL",
+          "price": "1170/1550 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1538,7 +1538,7 @@
       "items": [
         {
           "name": "Bacardi",
-          "price": "470/620 TL",
+          "price": "595/785 TL",
           "description": "",
           "calories": "104 / 166",
           "calorieEstimated": true,
@@ -1548,7 +1548,7 @@
         },
         {
           "name": "Captain Morgan",
-          "price": "420/570 TL",
+          "price": "535/725 TL",
           "description": "",
           "calories": "97 / 155",
           "calorieEstimated": true,
@@ -1558,7 +1558,7 @@
         },
         {
           "name": "Havana 7",
-          "price": "520/670 TL",
+          "price": "660/850 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1580,7 +1580,7 @@
       "items": [
         {
           "name": "Aberlour 12",
-          "price": "670/970 TL",
+          "price": "850/1230 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1590,7 +1590,7 @@
         },
         {
           "name": "Chivas 12",
-          "price": "420/670 TL",
+          "price": "600/900 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1600,7 +1600,7 @@
         },
         {
           "name": "Chivas 18",
-          "price": "950/1300 TL",
+          "price": "1205/1650 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1610,7 +1610,7 @@
         },
         {
           "name": "Royal Salute 21",
-          "price": "1150/1500 TL",
+          "price": "1460/1905 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1620,7 +1620,7 @@
         },
         {
           "name": "Monkey Shoulder",
-          "price": "600/800 TL",
+          "price": "760/1015 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1630,7 +1630,7 @@
         },
         {
           "name": "Gentlemen Jack",
-          "price": "500/750 TL",
+          "price": "635/955 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1640,7 +1640,7 @@
         },
         {
           "name": "Talisker 11",
-          "price": "850/1250 TL",
+          "price": "1080/1590 TL",
           "description": "",
           "calories": "150 / 240",
           "calorieEstimated": true,
@@ -1650,7 +1650,7 @@
         },
         {
           "name": "Bulliet Bourbon",
-          "price": "650/900 TL",
+          "price": "825/1145 TL",
           "description": "",
           "calories": "124 / 199",
           "calorieEstimated": true,
@@ -1660,7 +1660,7 @@
         },
         {
           "name": "Jack Daniels",
-          "price": "420/620 TL",
+          "price": "475/800 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1670,7 +1670,7 @@
         },
         {
           "name": "Jack Daniels Single Barrel",
-          "price": "870/1220 TL",
+          "price": "1105/1550 TL",
           "description": "",
           "calories": "124 / 199",
           "calorieEstimated": true,
@@ -1680,7 +1680,7 @@
         },
         {
           "name": "Woodford Reserve",
-          "price": "900/1250 TL",
+          "price": "1145/1590 TL",
           "description": "",
           "calories": "119 / 191",
           "calorieEstimated": true,
@@ -1690,7 +1690,7 @@
         },
         {
           "name": "Jameson Black Barrel",
-          "price": "600/750 TL",
+          "price": "760/955 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1700,7 +1700,7 @@
         },
         {
           "name": "Jameson",
-          "price": "425/550 TL",
+          "price": "475/700 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1710,7 +1710,7 @@
         },
         {
           "name": "J.W Black Label",
-          "price": "500/750 TL",
+          "price": "635/955 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1720,7 +1720,7 @@
         },
         {
           "name": "J.W Double Black Label",
-          "price": "600/850 TL",
+          "price": "760/1080 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1730,7 +1730,7 @@
         },
         {
           "name": "J.W Gold Label",
-          "price": "900/1150 TL",
+          "price": "1145/1460 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1740,7 +1740,7 @@
         },
         {
           "name": "Glenfiddich 12",
-          "price": "830/1100 TL",
+          "price": "1055/1395 TL",
           "description": "",
           "calories": "110 / 176",
           "calorieEstimated": true,
@@ -1772,7 +1772,7 @@
         },
         {
           "name": "Don Julio",
-          "price": "370 TL",
+          "price": "470 TL",
           "description": "",
           "calories": "66",
           "calorieEstimated": true,
@@ -1792,7 +1792,7 @@
         },
         {
           "name": "Shanky's Whip",
-          "price": "300 TL",
+          "price": "380 TL",
           "description": "",
           "calories": "84",
           "calorieEstimated": true,
@@ -1802,7 +1802,7 @@
         },
         {
           "name": "Jameson",
-          "price": "225 TL",
+          "price": "285 TL",
           "description": "",
           "calories": "66",
           "calorieEstimated": true,
@@ -1812,7 +1812,7 @@
         },
         {
           "name": "Olmeca Altos",
-          "price": "300 TL",
+          "price": "380 TL",
           "description": "",
           "calories": "66",
           "calorieEstimated": true,
@@ -1822,7 +1822,7 @@
         },
         {
           "name": "Patron",
-          "price": "400 TL",
+          "price": "510 TL",
           "description": "",
           "calories": "66",
           "calorieEstimated": true,
@@ -1832,7 +1832,7 @@
         },
         {
           "name": "Smirnoff North",
-          "price": "230 TL",
+          "price": "290 TL",
           "description": "",
           "calories": "55",
           "calorieEstimated": true,
@@ -1842,7 +1842,7 @@
         },
         {
           "name": "Skinos",
-          "price": "240 TL",
+          "price": "305 TL",
           "description": "",
           "calories": "80",
           "calorieEstimated": true,
@@ -1852,7 +1852,7 @@
         },
         {
           "name": "Baileys",
-          "price": "225 TL",
+          "price": "285 TL",
           "description": "",
           "calories": "94",
           "calorieEstimated": true,
@@ -1864,7 +1864,7 @@
         },
         {
           "name": "Kahlua",
-          "price": "220 TL",
+          "price": "280 TL",
           "description": "",
           "calories": "70",
           "calorieEstimated": true,
@@ -1886,7 +1886,7 @@
       "items": [
         {
           "name": "Efes Malt",
-          "price": "50cl / 175 TL",
+          "price": "50cl / 225 TL",
           "description": " 50cl",
           "calories": "149 / 225",
           "calorieEstimated": true,
@@ -1898,7 +1898,7 @@
         },
         {
           "name": "Bomonti Filtresiz",
-          "price": "50cl / 260 TL",
+          "price": "50cl / 350 TL",
           "description": "",
           "calories": "210",
           "calorieEstimated": true,
@@ -1910,7 +1910,7 @@
         },
         {
           "name": "Bud",
-          "price": "50cl /270 TL",
+          "price": "50cl /300 TL",
           "description": "",
           "calories": "135",
           "calorieEstimated": true,
@@ -1922,7 +1922,7 @@
         },
         {
           "name": "Amsterdam",
-          "price": "50cl / 360 TL",
+          "price": "50cl / 350 TL",
           "description": "",
           "calories": "140",
           "calorieEstimated": true,
@@ -1934,7 +1934,7 @@
         },
         {
           "name": "Corona",
-          "price": "33cl/ 320 TL",
+          "price": "33cl/ 375 TL",
           "description": "",
           "calories": "149 / 225",
           "calorieEstimated": true,
@@ -1946,7 +1946,7 @@
         },
         {
           "name": "Efes Glutensiz",
-          "price": "50cl / 290 TL",
+          "price": "50cl / 325 TL",
           "description": "",
           "calories": "220",
           "calorieEstimated": true,
@@ -1958,7 +1958,7 @@
         },
         {
           "name": "Efes Pilsen",
-          "price": "50cl / 175",
+          "price": "50cl / 225",
           "description": "",
           "calories": "154",
           "calorieEstimated": true,
@@ -1970,7 +1970,7 @@
         },
         {
           "name": "Efes Özel Seri",
-          "price": "50cl / 250 TL",
+          "price": "50cl / 320 TL",
           "description": "",
           "calories": "149",
           "calorieEstimated": true,
@@ -1982,7 +1982,7 @@
         },
         {
           "name": "Efes Hoegaarden",
-          "price": "33cl / 340 TL",
+          "price": "33cl / 380 TL",
           "description": "",
           "calories": "188",
           "calorieEstimated": true,
@@ -1994,7 +1994,7 @@
         },
         {
           "name": "Miller",
-          "price": "50cl / 360 TL",
+          "price": "50cl / 400 TL",
           "description": "",
           "calories": "142",
           "calorieEstimated": true,
@@ -2006,7 +2006,7 @@
         },
         {
           "name": "Stella Artoıs",
-          "price": "44cl / 320 TL",
+          "price": "44cl / 350 TL",
           "description": "",
           "calories": "191",
           "calorieEstimated": true,
@@ -2018,7 +2018,7 @@
         },
         {
           "name": "Belfast",
-          "price": "50cl / 250 TL",
+          "price": "50cl / 300 TL",
           "description": "",
           "calories": "",
           "allergens": [],
@@ -2028,7 +2028,7 @@
         },
         {
           "name": "Becks",
-          "price": "50cl / 290 TL",
+          "price": "50cl / 300 TL",
           "description": "",
           "calories": "",
           "allergens": [],
@@ -2037,7 +2037,7 @@
         },
         {
           "name": "Erdinger",
-          "price": "33cl / 260 TL",
+          "price": "33cl / 350 TL",
           "description": "",
           "calories": "",
           "allergens": [],
@@ -2058,7 +2058,7 @@
       "items": [
         {
           "name": "Efes Pilsen",
-          "price": "160/220 TL",
+          "price": "160/225 TL",
           "description": "33cl / 50cl",
           "calories": "149 / 225",
           "calorieEstimated": true,
@@ -2070,7 +2070,7 @@
         },
         {
           "name": "Becks",
-          "price": "320/360 TL",
+          "price": "405/455 TL",
           "description": "33cl / 50cl",
           "calories": "142 / 215",
           "calorieEstimated": true,
@@ -2094,7 +2094,7 @@
         },
         {
           "name": "Stella Artoıs",
-          "price": "240/290 TL",
+          "price": "305/370 TL",
           "description": "33cl / 50cl",
           "calories": "149 / 225",
           "calorieEstimated": true,
@@ -2118,7 +2118,7 @@
       "items": [
         {
           "name": "Efes Pilsen Fıçı",
-          "price": "180 TL",
+          "price": "225 TL",
           "description": "50cl",
           "calories": "225",
           "calorieEstimated": true,
@@ -2130,7 +2130,7 @@
         },
         {
           "name": "Belfast Fıçı",
-          "price": "200 TL",
+          "price": "225 TL",
           "description": "50cl",
           "calories": "215",
           "calorieEstimated": true,

@@ -1886,7 +1886,7 @@
       "items": [
         {
           "name": "Efes Malt",
-          "price": "50cl / 225 TL",
+          "price": "50cl / 240 TL",
           "description": " 50cl",
           "calories": "149 / 225",
           "calorieEstimated": true,
@@ -1958,7 +1958,7 @@
         },
         {
           "name": "Efes Pilsen",
-          "price": "50cl / 225",
+          "price": "50cl / 240 TL",
           "description": "",
           "calories": "154",
           "calorieEstimated": true,
@@ -1994,7 +1994,7 @@
         },
         {
           "name": "Miller",
-          "price": "50cl / 400 TL",
+          "price": "50cl / 380 TL",
           "description": "",
           "calories": "142",
           "calorieEstimated": true,

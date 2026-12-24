@@ -177,7 +177,7 @@ select.field{appearance:none}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=8"></script>
+<script src="ortak.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -316,22 +316,37 @@ function render(){
   tick();
 }
 
+// Vampir Köylü aşama süreleri: yalnızca gösterge, süre bitince oyun kendiliğinden ilerlemez
+function timesBox(){
+  const t = (S.settings.vk && S.settings.vk.times) || null; if(!t) return '';
+  const O = [0, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600], L = x => !x ? 'Süre yok' : x < 60 ? x + ' sn' : (x / 60).toString().replace('.', ',') + ' dk';
+  return '<div class="set box"><h4>⏱ Aşama süreleri</h4><div class="inline">' + [['night', '🌙 Gece'], ['day', '☀️ Tartışma'], ['vote', '⚖️ Oylama']].map(([k, n]) =>
+    '<label>' + n + ' <select class="field" data-vt="' + k + '" style="width:auto;min-height:40px;display:inline-block">' + (O.includes(t[k]) ? O : O.concat(t[k]).sort((a, b) => a - b)).map(x => '<option value="' + x + '"' + (t[k] === x ? ' selected' : '') + '>' + L(x) + '</option>').join('') + '</select></label>').join('') +
+    '</div><p class="small muted" style="margin-top:8px">Süre her aşamada kendiliğinden başlar; telefonlarda ve TV\'de görünür. Sadece göstergedir: bitince hiçbir şey olmaz, oyunu sen ilerletirsin.</p></div>';
+}
+// Oyun sürerken süre satırı
+function timerRow(){
+  return '<div class="ctl" style="align-items:center"><span class="timer-txt" id="ctl-t" style="font-size:24px;min-width:96px"></span>' + [1, 2, 3, 5].map(m => '<button class="btn ghost sm" data-timer="' + m * 60 + '">' + m + ' dk</button>').join('') +
+    (S.timer ? '<button class="btn ghost sm" data-tadd="30">+30 sn</button><button class="btn ghost sm" data-timer="0">Süreyi kaldır</button>' : '') + '</div>';
+}
+
 function lobbyCtl(){
   const n = S.players.length, st = S.settings;
   let h = '<div class="phase-head"><h2>Lobi</h2><span class="pill">' + n + ' oyuncu hazır</span></div>';
   h += '<div class="games">' + Object.entries(GAMES).map(([k, g]) => '<button class="gcard' + (S.game === k ? ' on' : '') + '" style="--gc:' + g.c + '" data-game="' + k + '"><div class="e">' + g.ico + '</div><b>' + g.n + '</b></button>').join('') + '</div>';
   if(S.game === 'vk'){
     const r = st.vk.roles || {}, sum = SPECIAL.reduce((a, k) => a + (r[k] || 0), 0), koy = n - sum;
-    const rnd = !!st.vk.random;
-    h += '<div class="set box"><h4>Rol dağıtımı</h4><div class="modes"><button class="mode' + (rnd ? ' on' : '') + '" data-rmode="1"><b>🎲 Rastgele dengeli</b><small>Roller oyun başlarken gizlice ve dengeli çekilir. Oyuncular sadece takım sayılarını görür; sen tümünü görürsün.</small></button>' +
+    const rnd = !!st.vk.random, ozel = st.vk.random === 'ozel';
+    h += '<div class="set box"><h4>Rol dağıtımı</h4><div class="modes"><button class="mode' + (ozel ? ' on' : '') + '" data-rmode="ozel"><b>⭐ Sadece özel roller, rastgele</b><small>Düz köylü yok: herkese rastgele özel bir rol düşer. Vampir sayısı ve denge yine korunur.</small></button><button class="mode' + (rnd && !ozel ? ' on' : '') + '" data-rmode="1"><b>🎲 Rastgele dengeli</b><small>Roller oyun başlarken gizlice ve dengeli çekilir. Oyuncular sadece takım sayılarını görür; sen tümünü görürsün.</small></button>' +
       '<button class="mode' + (rnd ? '' : ' on') + '" data-rmode="0"><b>✋ Elle seç</b><small>Rolleri sen belirlersin; herkes oyundaki rol listesini görür.</small></button></div>' +
-      (rnd ? '<p class="small muted" style="margin-top:10px">' + n + ' kişiyle yaklaşık: 🧛 ' + Math.max(1, Math.round(Math.max(n, 4) / 4.5)) + ' vampir takımı' + (n >= 9 ? ' · ⚖️ ' + (n >= 18 ? 2 : 1) + ' tarafsız' : n >= 7 ? ' · belki 1 tarafsız' : '') + ' · gerisi köy (yarısı kadarı özel rollü). ' + CE.ROLE_ORDER.length + ' rol havuzundan çekilir.</p></div>' : '</div>');
+      (rnd ? '<p class="small muted" style="margin-top:10px">' + n + ' kişiyle yaklaşık: 🧛 ' + Math.max(1, Math.round(Math.max(n, 4) / 4.5)) + ' vampir takımı' + (n >= 9 ? ' · ⚖️ ' + (n >= 18 ? 2 : 1) + ' tarafsız' : n >= 7 ? ' · belki 1 tarafsız' : '') + (ozel ? ' · gerisi köyün özel rolleri, düz köylü yok. ' : ' · gerisi köy (yarısı kadarı özel rollü). ') + CE.ROLE_ORDER.length + ' rol havuzundan çekilir.</p></div>' : '</div>');
     if(!rnd) h += '<div class="set box"><h4>Roller (' + n + ' oyuncu) · güç dengesi: <span class="' + (Math.abs(balance(r, koy) - 1) > 4 ? 'warn-txt' : '') + '">' + fmtBal(balance(r, koy)) + '</span></h4><div class="steps">' + SPECIAL.map(k => '<div class="step"><span class="ri">' + ROLES[k].ico + '</span><span class="rn">' + ROLES[k].n + '</span><button data-rm="' + k + '">−</button><b>' + (r[k] || 0) + '</b><button data-rp="' + k + '">+</button></div>').join('') +
       '<div class="step"><span class="ri">🌾</span><span class="rn">Köylü (kalanlar)</span><b style="width:auto;padding:0 8px" class="' + (koy < 0 ? 'warn-txt' : '') + '">' + koy + '</b></div></div>' +
       '<div class="ctl"><button class="btn ghost sm" id="sug">✨ ' + n + ' kişi için önerilen dağılım</button><button class="btn ghost sm" data-c="rollRoles">🎲 Dengeli rastgele doldur</button></div>' +
       (koy < 0 ? '<p class="note warn-txt">Seçilen rol sayısı oyuncu sayısından fazla.</p>' : '') +
       '<p class="small muted" style="margin-top:8px">Güç dengesi: 0 civarı = dengeli, + köyün lehine, − kötülerin lehine. Kural: vampir sayısı ≈ oyuncu sayısı ÷ 4.5. Kardeş 0 ya da 2 olur.</p></div>';
   }
+  if(S.game === 'vk') h += timesBox();
   if(S.game === 'kos'){
     const k = st.kos;
     h += '<div class="set box"><h4>Köstebek ayarları</h4><div class="inline">' +
@@ -495,7 +510,7 @@ function commonTools(lobby){
   let h = tvTools() + '<div class="box"><h4>Araçlar</h4><div class="ctl">';
   if(!lobby) h += S.paused ? '<button class="btn ok sm" data-c="resume">▶ Devam ettir</button>' : '<button class="btn warn sm" data-c="pause">⏸ Beklet</button>';
   h += S.chatLock ? '<button class="btn ghost sm" data-c="chatOn">💬 Sohbeti aç</button>' : '<button class="btn ghost sm" data-c="chatOff">🔇 Sohbeti kapat</button>';
-  h += '</div><div class="ctl"><span class="small muted" style="align-self:center">Süre:</span>' + [1, 2, 3, 5].map(m => '<button class="btn ghost sm" data-timer="' + m * 60 + '">' + m + ' dk</button>').join('') + '<button class="btn ghost sm" data-timer="0">Durdur</button><span class="timer-txt" id="ctl-t"></span></div>' +
+  h += '</div>' + (lobby ? timerRow() : '') +
     '<form class="inline" id="ann-form" style="margin-top:10px"><input class="field" id="ann-in" data-keep="no" maxlength="200" placeholder="Herkese duyuru…"><button class="btn sm">📢 Duyur</button></form>';
   if(!lobby) h += '<div class="ctl" style="margin-top:12px"><button class="btn ghost sm" data-c="end">🏁 Oyunu bitir</button><button class="btn ghost sm" data-c="lobby">↩ Lobiye dön</button></div>';
   h += '</div>';
@@ -506,10 +521,12 @@ function commonTools(lobby){
 function gameCtl(){
   const g = GAMES[S.game];
   let h = '<div class="phase-head"><h2>' + g.ico + ' ' + (PHASES[S.phase] || S.phase) + (S.vk && ['night', 'day', 'vote', 'dusk'].includes(S.phase) ? ' ' + S.vk.night : '') + '</h2>' + (S.paused ? '<span class="pill warn-txt">⏸ Bekletiliyor</span>' : '') + '</div>';
+  if(S.game !== 'quiz') h += S.phase === 'end' ? '' : timerRow();
   if(S.game === 'vk') h += vkCtl();
   if(S.game === 'kos') h += kosCtl();
   if(S.game === 'quiz') h += quizCtl();
   if(S.phase === 'end') h += lastAward();
+  if(S.game === 'vk' && S.phase !== 'end') h += timesBox();
   h += standings();
   if(S.players.some(p => p.bot)) h += '<div class="ctl"><button class="btn warn sm" data-c="botsClear">🗑 Test oyuncularını sil ve lobiye dön</button></div>';
   return h + commonTools(false);
@@ -618,8 +635,9 @@ $('#ctl').addEventListener('click', e => {
     M('settings', {vk: {roles: r}});
   }
   else if(e.target.closest('#sug')) M('settings', {vk: {roles: suggest(S.players.length)}});
-  else if((b = e.target.closest('[data-rmode]'))) M('settings', {vk: {random: b.dataset.rmode === '1'}});
+  else if((b = e.target.closest('[data-rmode]'))) M('settings', {vk: {random: b.dataset.rmode === 'ozel' ? 'ozel' : b.dataset.rmode === '1'}});
   else if(e.target.closest('#go')){ saveSelects(); setTimeout(() => M('start'), 60); }
+  else if((b = e.target.closest('[data-tadd]'))){ const t = S.timer; if(t){ const left = Math.max(0, t.end ? t.end - net.now() : (t.left || 0)); M('timer', {secs: Math.ceil(left / 1000) + (+b.dataset.tadd)}); } }
   else if((b = e.target.closest('[data-timer]'))) M('timer', {secs: +b.dataset.timer});
   else if((b = e.target.closest('[data-tv]'))) M('tv', {scene: b.dataset.tv});
   else if((b = e.target.closest('[data-bots]'))) M('bots', {n: +b.dataset.bots});
@@ -643,6 +661,7 @@ $('#ctl').addEventListener('click', e => {
   }
 });
 $('#ctl').addEventListener('change', e => {
+  if(e.target.dataset.vt) return M('settings', {vk: {times: {[e.target.dataset.vt]: +e.target.value}}});
   if(['k-moles', 'k-mode', 'k-cat', 'q-count', 'q-secs', 'q-tmode'].includes(e.target.id)) saveSelects();
   if(e.target.dataset.assign && e.target.value) M('setTeam', {id: e.target.dataset.assign, team: e.target.value});
 });
@@ -679,7 +698,7 @@ function tick(){
   if(!el) return;
   if(!t){ el.textContent = ''; return; }
   const left = t.end ? t.end - net.now() : (t.left || 0);
-  el.textContent = '⏱ ' + fmtTime(left) + (S.paused ? ' (durdu)' : '');
+  el.textContent = (left <= 0 && t.end ? '⏰ ' : '⏱ ') + fmtTime(left) + (S.paused ? ' (durdu)' : '');
   if(left <= 0 && t.end && beeped !== t.end){ beeped = t.end; beep(880, .3); setTimeout(() => beep(660, .4), 300); toast('⏰ Süre doldu!'); }
 }
 setInterval(tick, 250);

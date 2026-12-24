@@ -356,7 +356,7 @@ body:not(.idle) .corner{opacity:1}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="ortak.js?v=8"></script>
+<script src="ortak.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -849,7 +849,7 @@ function tick(){
   if(!t){ el.hidden = true; return; }
   const left = t.end ? t.end - net.now() : (t.left || 0);
   el.hidden = false;
-  $('#h-clockl').textContent = t.kind === 'quiz' ? 'Kalan' : S.game === 'vk' && S.phase === 'day' ? 'Tartışma' : 'Süre';
+  $('#h-clockl').textContent = t.kind === 'quiz' ? 'Kalan' : left <= 0 ? 'Süre doldu' : S.game === 'vk' ? ({night: 'Gece', day: 'Tartışma', vote: 'Oylama'}[S.phase] || 'Süre') : 'Süre';
   $('#h-time').textContent = fmtTime(left);
   el.classList.toggle('low', left > 0 && left <= 10000 && !!t.end);
   const sec = Math.ceil(left / 1000);

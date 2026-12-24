@@ -85,6 +85,28 @@
 .secret .team{display:inline-block;margin-top:8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:4px 12px;border-radius:999px;border:1px solid currentColor}
 .secret p{color:var(--muted);margin-top:12px;font-size:15px}
 .secret .hint{font-size:12px;color:var(--faint);margin-top:12px}
+.gbox{text-align:left;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg3);border-left:4px solid var(--gc)}
+.gbox b{display:block;font-size:14px;color:var(--gc);margin-bottom:4px}
+.gbox ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.gbox li{font-size:15px;line-height:1.4;color:var(--text)}
+.secret .gbox p{margin:0;font-size:15px;line-height:1.4;color:var(--text)}
+/* Şimdi ne yapmalıyım? */
+.now{margin-top:16px;padding:16px;border-radius:20px;background:var(--bg2);border:2px solid var(--line2);text-align:center}
+.now.go{border-color:var(--acc)}
+.now.ok{border-color:var(--ok)}
+.now .rail{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.now .rail span{flex:1;font-size:12px;padding:6px 4px;border-radius:999px;background:var(--bg3);color:var(--muted)}
+.now .rail span.on{background:var(--acc);color:#fff;font-weight:600}
+.now h2{font-size:25px;line-height:1.15}
+.now p{color:var(--muted);font-size:15px;margin-top:6px}
+.now .clk{font-size:38px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;margin-top:12px}
+.now .clk.low{color:var(--bad)}
+.now .clk.end{font-size:18px;color:var(--muted)}
+.fold{margin-top:14px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.fold > button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:14px 16px;font-size:16px;font-weight:500;text-align:left}
+.fold > div{padding:0 14px 14px}
+.rlist div{padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--muted)}
+.rlist b{color:var(--text);display:block;font-size:15px}
 .word{font-family:var(--serif);font-size:44px;line-height:1.1;margin-top:6px}
 
 .sec{margin-top:22px}
@@ -223,7 +245,7 @@
 
 <div class="pause-veil" id="veil" hidden><div><div class="big">⏸</div><h2>Oyun bekletiliyor</h2><p>Moderatör oyunu kısa bir süre durdurdu.</p></div></div>
 
-<script src="ortak.js?v=8"></script>
+<script src="ortak.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -490,15 +512,16 @@ function vkView(){
     if(v.doused && v.doused.length) inner += '<p class="small">⛽ Benzinle ıslattıkların: <b>' + v.doused.map(pname).join(', ') + '</b></p>';
     if(v.myRole === 'cadi' && v.potions) inner += '<p class="small">İksirlerin: ' + (v.potions.heal ? '💚 İyileştirme ' : '') + (v.potions.poison ? '☠️ Zehir' : '') + (!v.potions.heal && !v.potions.poison ? 'bitti' : '') + '</p>';
     if(v.info && v.info.length) inner += '<div class="info-list">' + v.info.map(i => '<div>Gece ' + i.night + ': ' + esc(i.text) + '</div>').join('') + '</div>';
-    h += secretCard(inner, 'Rolünü görmek için dokun');
+    inner += guideBoxes(v.myRole);
+    h += secretCard(inner, 'Rolünü ve ipuçlarını görmek için dokun');
   }
+  if(!v.canShoot) h = nowCard(v) + h;
   if(v.canShoot){
     h += '<div class="sec hunt-box"><h3>🏹 Son atışın!</h3><p class="small muted" style="margin-bottom:10px">Avcı olarak öldün ama yere düşmeden önce bir atış hakkın var. Kimi yanında götüreceksin? Herkes seni bekliyor.</p>' + targetGrid(v.canShoot.filter(id => id !== meId), null, 'shoot') + '</div>';
     return h;
   }
   if(!me.alive){
-    h += '<div class="big-state"><div class="e">👻</div><h2>Öldün</h2><p>Artık oyuna karışamazsın. Rolünü kimseye söyleme! Mezarlık sohbetinde diğer ölülerle yazışabilirsin.</p></div>';
-    return h + '<div class="sec"><h3>Köy</h3>' + playersGrid() + '</div>';
+    return h + villageFold() + rolesFold();
   }
   if(S.phase === 'night' && v.opts && v.myRole === 'cadi') return h + witchView(v);
   if(S.phase === 'night' && v.opts && v.myRole === 'copcatan'){
@@ -526,8 +549,6 @@ function vkView(){
         if(v.myRole === 'genc') h += '<h3 style="margin-top:18px">🦇 İntikam hedefin</h3><p class="small muted" style="margin-bottom:10px">Ölürsen bu kişi de seninle ölür. İstediğin zaman değiştirebilirsin.</p>' + targetGrid(v.opts, v.mark, 'mark');
       }
       h += '</div>';
-    } else {
-      h += '<div class="big-state night-bg sec"><div class="e">🌙</div><h2>Gece</h2><p>Gözlerini kapat ve sessiz ol.<br>Gece görevin yok; sabahı bekle.</p></div>';
     }
     return h;
   }
@@ -545,12 +566,10 @@ function vkView(){
     if(v.hunt) h += '<div class="sec result-card hunt-box"><h3>🏹 Avcı nişan alıyor…</h3><p class="muted" style="margin-top:6px">' + pname(v.hunt.by) + ' Avcıydı! Son atışını bekliyoruz.</p></div>';
     if(v.shot && Date.now() - v.shot.ts < 15 * 60e3) h += '<div class="sec result-card"><h3>' + (v.shot.kind === 'silahsor' ? '🔫 Silahşör ' + pname(v.shot.by) + ' ateş etti' : '🏹 Avcının atışı') + '</h3><div class="who"><div>' + avatar(P(v.shot.target) || {}) + '<b>' + pname(v.shot.target) + '</b><span class="chip">' + ROLES[v.shot.role].ico + ' ' + ROLES[v.shot.role].n + '</span></div></div></div>';
     h += gunBox(v);
-    if(S.phase === 'day') h += '<div class="big-state"><div class="e">🗣️</div><h2>Tartışma zamanı</h2><p>Kim şüpheli? Konuşun, sorgulayın. Moderatör birazdan oylamayı açacak.</p></div>';
-    else h += '<div class="big-state"><div class="e">🌆</div><h2>Akşam oluyor</h2><p>Birazdan gece başlayacak.</p></div>';
-    return h + '<div class="sec"><h3>Köy</h3>' + playersGrid() + '</div>';
+    return h + villageFold() + rolesFold();
   }
   if(S.phase === 'vote' && (v.silenced === meId || (v.noVote || []).includes(meId))){
-    return h + gunBox(v) + '<div class="big-state"><div class="e">' + (v.silenced === meId ? '🤐' : '🤪') + '</div><h2>Bugün oy veremezsin</h2><p>' + (v.silenced === meId ? 'Huysuz Nine seni susturdu.' : 'Köy Aptalı olarak açığa çıktın.') + ' Oylamayı izle.</p></div>';
+    return h + gunBox(v) + voteList(v);
   }
   if(S.phase === 'vote'){
     h += gunBox(v);
@@ -560,13 +579,52 @@ function vkView(){
     h += '<div class="sec"><h3>⚖️ Kim asılsın?</h3>' + targetGrid(alive, mine, 'vote', id => counts[id] ? counts[id] + ' oy' : '') +
       '<div style="margin-top:10px"><button class="tg pas' + (mine === 'pas' ? ' on' : '') + '" data-vote="pas" style="width:100%;flex-direction:row;justify-content:center"><b>🤷 Pas geç</b></button></div>' +
       '<p class="small faint" style="margin-top:10px;text-align:center">Oylama açık: herkes kimin kime oy verdiğini görür. Moderatör kapatana kadar değiştirebilirsin.</p></div>';
-    const vl = Object.entries(v.votes || {});
-    if(vl.length) h += '<div class="sec"><h3>Oylar</h3><div class="votes-list">' + vl.map(([a, b]) => '<span>' + pname(a) + ' → ' + (b === 'pas' ? 'pas' : pname(b)) + '</span>').join('') + '</div></div>';
-    return h;
+    return h + voteList(v);
   }
   return h;
 }
 let cupPick = [];
+function voteList(v){
+  const vl = Object.entries(v.votes || {});
+  return vl.length ? '<div class="sec"><h3>Oylar</h3><div class="votes-list">' + vl.map(([a, b]) => '<span>' + pname(a) + ' → ' + (b === 'pas' ? 'pas' : pname(b)) + '</span>').join('') + '</div></div>' : '';
+}
+// Rol kartındaki bilgi kutuları (yalnızca kart açıkken görünür)
+function guideBoxes(role){
+  const g = CE.GUIDE[role], R = ROLES[role]; if(!g) return '';
+  const box = (c, t, a) => '<div class="gbox" style="--gc:' + c + '"><b>' + t + '</b><ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+  return box('#d9a441', '🏆 Nasıl kazanırsın?', [CE.WINHOW[role] || CE.WINHOW[R.team]]) + box('#6fbf5a', '✅ Hangi durumda işe yarar?', g.p) + box('#ef6a78', '⚠️ Nasıl yakalanırsın, neye dikkat etmelisin?', g.m) + box('#7fb2ea', '💡 Taktik', [g.t]);
+}
+// Üstteki tek kart: hangi aşamadayız, şimdi ne yapmalıyım, ne kadar süre var
+function nowCard(v){
+  const me = S.me, ph = S.phase, noVote = v.silenced === meId || (v.noVote || []).includes(meId);
+  let c = '', t, p;
+  if(!me.alive){ t = '👻 Öldün'; p = 'Rolünü kimseye söyleme. Diğer ölülerle mezarlık sohbetinde yazışabilirsin.'; }
+  else if(v.hunt){ t = '🏹 Avcı nişan alıyor'; p = 'Son atışını bekliyoruz.'; }
+  else if(ph === 'night'){
+    const done = v.myRole === 'cadi' ? !!v.witchAct : !!v.myAct;
+    if(!v.opts){ t = '🌙 Gözlerini kapat'; p = 'Bu gece yapacağın bir şey yok. Sabahı bekle.'; }
+    else if(done){ c = 'ok'; t = '✓ Seçimin kaydedildi'; p = 'Şimdi sabahı bekle.'; }
+    else { c = 'go'; t = '👇 Sıra sende'; p = 'Aşağıdan seçimini yap. Ekranını kimseye gösterme.'; }
+  }
+  else if(ph === 'day'){ t = '🗣️ Konuş ve şüpheliyi bul'; p = v.silenced === meId ? 'Bugün oy veremezsin ama konuşabilirsin.' : 'Kim tuhaf davranıyor? Sorular sor. Birazdan oylama açılacak.'; }
+  else if(ph === 'vote'){
+    const mine = (v.votes || {})[meId];
+    if(noVote){ t = '🤐 Bugün oy veremezsin'; p = (v.silenced === meId ? 'Huysuz Nine seni susturdu.' : 'Köy Aptalı olarak açığa çıktın.') + ' Oylamayı izle.'; }
+    else if(mine){ c = 'ok'; t = mine === 'pas' ? '✓ Pas geçtin' : '✓ Oyun: ' + pname(mine); p = 'Oylama kapanana kadar değiştirebilirsin.'; }
+    else { c = 'go'; t = '👇 Oyunu ver'; p = 'Asılmasını istediğin kişiye dokun.'; }
+  }
+  else { t = '🌆 Oylama bitti'; p = 'Sonuca bak. Birazdan gece başlayacak.'; }
+  const step = {night: 0, day: 1, vote: 2, dusk: 2}[ph];
+  return '<div class="now ' + c + '" style="margin:0 0 16px"><div class="rail">' + ['🌙 Gece', '☀️ Tartışma', '⚖️ Oylama'].map((x, i) => '<span class="' + (i === step ? 'on' : '') + '">' + x + '</span>').join('') + '</div><h2>' + t + '</h2><p>' + p + '</p>' + (S.timer ? '<div class="clk" id="now-t"></div>' : '') + '</div>';
+}
+// Açılır bölümler (ekran yenilense de açık kalır)
+const openFold = {};
+function fold(id, title, body){ return '<div class="fold"><button type="button" data-fold="' + id + '" aria-expanded="' + !!openFold[id] + '"><span>' + title + '</span><span>' + (openFold[id] ? '▲' : '▼') + '</span></button>' + (openFold[id] ? '<div>' + body + '</div>' : '') + '</div>'; }
+function villageFold(){ const L = S.players.filter(p => !p.spect); return fold('koy', '🏠 Köydekiler (' + L.filter(p => p.alive).length + ' kişi yaşıyor)', playersGrid()); }
+function rolesFold(){
+  const c = S.vk.counts, ks = ['koylu'].concat(CE.ROLE_ORDER).filter(k => !c || c[k]);
+  return fold('roller', c ? '📖 Oyundaki roller ne yapar?' : '📖 Hangi rol ne yapar?', '<div class="rlist">' + ks.map(k => '<div><b>' + ROLES[k].ico + ' ' + ROLES[k].n + (c && c[k] > 1 ? ' ×' + c[k] : '') + ' <span class="chip">' + TEAMS[ROLES[k].team] + '</span></b>' + esc(ROLES[k].d) + '</div>').join('') + '</div>');
+}
 function gunBox(v){
   if(!v.canGun) return '';
   return '<div class="sec gun-box"><h3>🔫 Silahın hazır (' + v.bullets + ' kurşun)</h3><p class="small muted" style="margin-bottom:10px">Bugün birini vurabilirsin. Ateş edersen herkes Silahşör olduğunu öğrenir!</p>' +
@@ -679,8 +737,9 @@ function board(b){
 /* ---------- Dokunmalar ---------- */
 $('#game').addEventListener('click', e => {
   const sc = e.target.closest('#secret');
-  if(sc){ revealOn = !sc.classList.contains('show'); sc.classList.toggle('show', revealOn); clearTimeout(revealTimer); if(revealOn) revealTimer = setTimeout(() => { revealOn = false; const s = $('#secret'); if(s) s.classList.remove('show'); }, 8000); return; }
+  if(sc){ revealOn = !sc.classList.contains('show'); sc.classList.toggle('show', revealOn); clearTimeout(revealTimer); if(revealOn) revealTimer = setTimeout(() => { revealOn = false; const s = $('#secret'); if(s) s.classList.remove('show'); }, 45000); return; }
   let b;
+  if((b = e.target.closest('[data-fold]'))){ openFold[b.dataset.fold] = !openFold[b.dataset.fold]; render(); return; }
   if((b = e.target.closest('[data-act]'))){ net.send({t: 'act', target: b.dataset.act}); buzz(30); }
   else if((b = e.target.closest('[data-mark]'))){ net.send({t: 'mark', target: b.dataset.mark}); buzz(30); }
   else if((b = e.target.closest('[data-gun]'))){ if(confirm(pname(b.dataset.gun) + ' vurulsun mu? Herkes Silahşör olduğunu öğrenecek.')){ net.send({t: 'gun', target: b.dataset.gun}); buzz([60, 40, 120]); } }
@@ -713,10 +772,11 @@ $('#game').addEventListener('submit', e => {
 /* ---------- Süre göstergesi ---------- */
 function tick(){
   if(!S || !net) return;
-  const t = S.timer, el = $('#ann-t'), bar = $('#tbar');
+  const t = S.timer, big = $('#now-t'), el = big ? null : $('#ann-t'), bar = $('#tbar');
   if(!t){ if(el) el.textContent = ''; bar.hidden = true; return; }
   const left = t.end ? t.end - net.now() : (t.left || 0);
   if(el) el.textContent = '⏱ ' + fmtTime(left);
+  if(big){ const x = left <= 0; big.textContent = x ? '⏰ Süre doldu' : '⏱ ' + fmtTime(left); big.className = 'clk' + (x ? ' end' : left <= 10000 ? ' low' : ''); }
   bar.hidden = false;
   bar.firstElementChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / (t.total * 1000))) + ')';
 }

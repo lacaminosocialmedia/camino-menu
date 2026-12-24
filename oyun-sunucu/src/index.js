@@ -12,7 +12,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import * as G from './game.js';
 
-const VERSION = '1.5';
+const VERSION = '1.6';
 const ROOM_TTL = 30 * 60e3;     // 30 dakika kimse bir şey yapmazsa oda kapanır (test oyuncuları ve TV ekranı sayılmaz)
 const WARN_AT = 25 * 60e3;      // kapanmadan 5 dakika önce odaya uyarı
 const MAX_PLAYERS = 100;        // bir odada en çok oyuncu (yük testi: KURULUM.md)

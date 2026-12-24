@@ -269,6 +269,10 @@ export function teamBoard(g, live){
 
 /* ---------- Zamanlayıcı ---------- */
 function setTimer(g, secs, kind){ g.timer = secs > 0 ? {end: now() + secs * 1000, left: null, total: secs, kind: kind || 'phase'} : null; }
+// Vampir Köylü aşama süreleri (sn, 0 = süre yok). Yalnızca göstergedir: bitince hiçbir şey kendiliğinden olmaz, oyunu moderatör ilerletir.
+const VK_TIMES = {night: 60, day: 180, vote: 60};
+const vkTimes = g => ({...VK_TIMES, ...(g.settings.vk.times || {})});
+function phaseTimer(g){ setTimer(g, vkTimes(g)[g.phase] || 0, 'phase'); }
 function pauseTimer(g){ if(g.timer && g.timer.end){ g.timer.left = Math.max(0, g.timer.end - now()); g.timer.end = null; } }
 function resumeTimer(g){ if(g.timer && g.timer.left != null){ g.timer.end = now() + g.timer.left; g.timer.left = null; } }
 export function nextDeadline(g){ return g.timer && g.timer.end && g.timer.kind === 'quiz' ? g.timer.end : null; }
@@ -303,7 +307,8 @@ function wpick(pool, skip){
   for(const k of ks){ t -= pool[k]; if(t <= 0) return k; }
   return ks[ks.length - 1];
 }
-export function drawRoles(n){
+// allSpecial: düz köylü olmaz, herkese özel bir rol düşer
+export function drawRoles(n, allSpecial){
   let best = null, bestD = 1e9;
   for(let tries = 0; tries < 400; tries++){
     const r = {}, add = (k, c) => r[k] = (r[k] || 0) + (c || 1);
@@ -321,7 +326,7 @@ export function drawRoles(n){
     for(let i = 0; i < ns; i++) add(wpick(SOLO_POOL, k => r[k]));
     // Köy
     let free = n - vt - ns;
-    let specials = Math.max(1, Math.round(free * (.5 + Math.random() * .2)));
+    let specials = allSpecial ? free : Math.max(1, Math.round(free * (.5 + Math.random() * .2)));
     while(specials > 0 && free > 0){
       const k = wpick(VILLAGE_POOL, k => r[k] || (k === 'cirak' && !r.kahin) || (k === 'kardes' && (specials < 2 || free < 2)));
       if(!k) break;
@@ -330,7 +335,7 @@ export function drawRoles(n){
     }
     if(free > 0) add('koylu', free);
     const score = Object.entries(r).reduce((a, [k, c]) => a + (ROLE_VALUE[k] || 0) * c, 0);
-    const d = Math.abs(score - 1);   // köy hafifçe önde olsun
+    const d = Math.abs(score - 1) + (allSpecial ? (r.koylu || 0) * 100 : 0);   // köy hafifçe önde olsun
     if(d < bestD){ best = r; bestD = d; if(d <= 1) break; }
   }
   return best;
@@ -349,8 +354,8 @@ function vkStart(g){
   const n = ps.length;
   if(n < 4) return 'Vampir Köylü için en az 4 oyuncu gerekir. Tek başına denemek için "🤖 Test oyuncusu ekle"yi kullan.';
   if(n > 30) return 'Vampir Köylü en çok 30 kişiyle oynanır (şu an ' + n + '). Fazlasını izleyici yapmak için odadan çıkarabilir ya da iki grup yapabilirsin.';
-  const random = !!g.settings.vk.random;
-  const cfg = random ? drawRoles(n) : (g.settings.vk.roles || {});
+  const random = !!g.settings.vk.random, allSpecial = g.settings.vk.random === 'ozel';
+  const cfg = random ? drawRoles(n, allSpecial) : (g.settings.vk.roles || {});
   const deck = [];
   for(const k of SPECIAL){ const c = Math.max(0, Math.min(roleCap(k), cfg[k] | 0)); for(let i = 0; i < c; i++) deck.push(k); }
   if(!deck.some(k => BITERS.includes(k))) return 'En az 1 vampir (Vampir, Alfa Vampir ya da Genç Vampir) seçmelisin.';
@@ -380,7 +385,7 @@ function vkStart(g){
     const t = pick(c); v.kelle[p.id] = t.id;
     v.info[p.id].push({night: 0, text: '🎯 Hedefin: ' + t.name + '. Onu gündüz oylamada astırırsan tek başına kazanırsın.'});
   });
-  logm(g, 'Vampir Köylü başladı' + (random ? ' (rastgele dengeli dağılım, güç: ' + roleBalance(cfg) + ')' : '') + ': ' + ps.map(p => p.name + '=' + ROLES[roles[p.id]].name).join(', '));
+  logm(g, 'Vampir Köylü başladı' + (random ? (allSpecial ? ' (rastgele, sadece özel roller, güç: ' : ' (rastgele dengeli dağılım, güç: ') + roleBalance(cfg) + ')' : '') + ': ' + ps.map(p => p.name + '=' + ROLES[roles[p.id]].name).join(', '));
   vkNight(g);
   return null;
 }
@@ -388,7 +393,7 @@ const roleCap = k => k === 'vampir' ? 8 : k === 'kardes' ? 2 : 1;
 function vkNight(g){
   const v = g.vk;
   v.night++; v.acts = {}; v.vampVotes = {}; v.votes = {}; v.witch = {}; v.silenced = null;
-  g.phase = 'night'; g.timer = null;
+  g.phase = 'night'; phaseTimer(g);
   announce(g, 'Gece ' + v.night + ' başladı. Köy uyuyor… Gece görevi olanlar telefonundan seçimini yapsın.', 'night');
 }
 export function vkActOptions(g, p){
@@ -610,7 +615,7 @@ function vkMorning(g){
   const deaths = vkResolve(g, false);
   v.day = v.night;
   v.result = {kind: 'night', night: v.night, deaths, silenced: v.silenced};
-  g.phase = 'day';
+  g.phase = 'day'; phaseTimer(g);
   if(!deaths.length) announce(g, 'Günaydın! Bu gece kimse ölmedi.', 'day');
   else announce(g, 'Günaydın! Bu gece ölenler: ' + deaths.map(d => nameOf(g, d.id) + ' (' + (d.role ? ROLES[d.role].name : 'rolü gizli') + ')').join(', ') + '.', 'day');
   if(v.silenced) sysChat(g, '👵 Huysuz Nine ' + nameOf(g, v.silenced) + ' kişisini susturdu: bugün oy veremez.', 'all');
@@ -660,7 +665,7 @@ function vkGun(g, p, target){
   return null;
 }
 function vkVoteStart(g){
-  g.vk.votes = {}; g.phase = 'vote';
+  g.vk.votes = {}; g.phase = 'vote'; phaseTimer(g);
   announce(g, 'Oylama başladı! Asılmasını istediğin kişiyi seç.', 'vote');
 }
 const canVote = (g, id) => g.vk.silenced !== id && !g.vk.noVote[id];
@@ -690,7 +695,7 @@ export function vkTally(g){
 }
 function vkEndVote(g){
   const v = g.vk, t = vkTally(g);
-  g.phase = 'dusk';
+  g.phase = 'dusk'; g.timer = null;
   if(!t.lynch){
     v.result = {kind: 'vote', lynch: null, tie: t.tie};
     announce(g, t.tie ? 'Oylar eşit çıktı, bugün kimse asılmadı.' : 'Kimse oy almadı, bugün kimse asılmadı.', 'dusk');
@@ -942,7 +947,8 @@ export function modCommand(g, m){
     case 'settings': {
       const s = g.settings;
       if(m.vk && m.vk.roles){ const r = {}; for(const k of SPECIAL){ const n = m.vk.roles[k] | 0; if(n > 0) r[k] = Math.min(roleCap(k), n); } s.vk.roles = r; }
-      if(m.vk && m.vk.random !== undefined) s.vk.random = !!m.vk.random;
+      if(m.vk && m.vk.random !== undefined) s.vk.random = m.vk.random === 'ozel' ? 'ozel' : !!m.vk.random;
+      if(m.vk && m.vk.times){ const t = {...vkTimes(g)}; for(const k of Object.keys(VK_TIMES)) if(m.vk.times[k] !== undefined) t[k] = Math.max(0, Math.min(1800, m.vk.times[k] | 0)); s.vk.times = t; }
       if(m.kos){ s.kos.moles = Math.max(1, Math.min(3, m.kos.moles | 0 || 1)); s.kos.mode = m.kos.mode === 'gizli' ? 'gizli' : 'bilmez'; s.kos.cat = kosCats().includes(m.kos.cat) ? m.kos.cat : ''; }
       if(m.quiz){ s.quiz.count = Math.max(3, Math.min(30, m.quiz.count | 0 || 10)); s.quiz.secs = Math.max(10, Math.min(60, m.quiz.secs | 0 || 20)); if(m.quiz.teamMode) s.quiz.teamMode = m.quiz.teamMode === 'top' ? 'top' : 'ort'; }
       return null;
@@ -1042,7 +1048,7 @@ export function modCommand(g, m){
     if(g.vk.hunt && ['night', 'discuss', 'vote', 'endVote'].includes(c)) return 'Önce Avcı atışını yapsın (ya da "Atışı atla").';
     if(c === 'morning'){ if(g.phase !== 'night') return 'Şu an gece değil.'; vkMorning(g); return null; }
     if(c === 'night'){ if(g.phase === 'night') return 'Zaten gece.'; vkNight(g); return null; }
-    if(c === 'discuss'){ if(g.phase === 'night') return 'Önce sabahı getir (gece sonucunu açıkla).'; g.phase = 'day'; g.vk.votes = {}; announce(g, 'Tartışma zamanı! Konuşun, şüphelerinizi söyleyin.', 'day'); return null; }
+    if(c === 'discuss'){ if(g.phase === 'night') return 'Önce sabahı getir (gece sonucunu açıkla).'; g.phase = 'day'; g.vk.votes = {}; phaseTimer(g); announce(g, 'Tartışma zamanı! Konuşun, şüphelerinizi söyleyin.', 'day'); return null; }
     if(c === 'vote'){ if(g.phase === 'night') return 'Önce sabahı getir.'; vkVoteStart(g); return null; }
     if(c === 'endVote'){ if(g.phase !== 'vote') return 'Oylama açık değil.'; vkEndVote(g); return null; }
   }
@@ -1199,7 +1205,7 @@ export function view(g, me, isMod, online){
   if(last && !isMod) s.board.last = {...last, items: last.items.filter(x => x.pts).slice(0, 16).concat(last.items.filter(x => me && x.id === me.id && !x.pts))};
   const acc = chatAccess(g, me || {}, isMod);
   s.chat = acc;
-  if(isMod){ s.settings = g.settings; s.log = g.log.slice(-60); s.kosCats = kosCats(); }
+  if(isMod){ s.settings = {...g.settings, vk: {...g.settings.vk, times: vkTimes(g)}}; s.log = g.log.slice(-60); s.kosCats = kosCats(); }
 
   if(g.game === 'vk' && vk){
     const v = {night: vk.night, day: vk.day, result: vk.result, winner: vk.winner, counts: {}, hunt: vk.hunt, shot: vk.shot || null,

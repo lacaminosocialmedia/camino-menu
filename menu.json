@@ -2141,7 +2141,8 @@
           "traceWarning": "",
           "id": "happy-hour--belfast-fici"
         }
-      ]
+      ],
+      "hidden": true
     }
   ],
   "campaigns": [

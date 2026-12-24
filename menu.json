@@ -12,6 +12,67 @@
   },
   "categories": [
     {
+      "id": "yilbasi-menuleri",
+      "title": "Yılbaşı Menüleri",
+      "subtitle": "31 Aralık Perşembe · Her menüye Karışık Pizza, Çıtır Tavuk ve Meyve Tabağı dahil. Gece boyunca ikram: Popcorn, Sıcak Şarap, Hot Dog. Rezervasyon: 0553 429 58 40",
+      "hideCollage": true,
+      "layout": "list",
+      "items": [
+        {
+          "name": "Menü 01 · Hanchalar Şarap",
+          "price": "3.750 TL",
+          "description": "70 cl Hanchalar Şarap + Karışık Pizza / Çıtır Tavuk / Meyve Tabağı",
+          "calories": "",
+          "calorieEstimated": false,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "traceWarning": "",
+          "id": "yilbasi-menuleri--menu-01"
+        },
+        {
+          "name": "Menü 02 · Bira Kovası",
+          "price": "4.000 TL",
+          "description": "8'li Bira Kovası + Karışık Pizza / Çıtır Tavuk / Meyve Tabağı",
+          "calories": "",
+          "calorieEstimated": false,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "traceWarning": "",
+          "id": "yilbasi-menuleri--menu-02"
+        },
+        {
+          "name": "Menü 03 · Gordon's Gin",
+          "price": "4.750 TL",
+          "description": "35 cl Gordon's Gin + Karışık Pizza / Çıtır Tavuk / Meyve Tabağı",
+          "calories": "",
+          "calorieEstimated": false,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "traceWarning": "",
+          "id": "yilbasi-menuleri--menu-03"
+        },
+        {
+          "name": "Menü 04 · Chivas / Jack",
+          "price": "5.500 TL",
+          "description": "35 cl Chivas Regal veya Jack Daniel's + Karışık Pizza / Çıtır Tavuk / Meyve Tabağı",
+          "calories": "",
+          "calorieEstimated": false,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "traceWarning": "",
+          "id": "yilbasi-menuleri--menu-04"
+        }
+      ]
+    },
+    {
       "id": "makarnalar",
       "title": "Makarnalar",
       "subtitle": "Kremalı, domatesli ve deniz mahsüllü seçenekler.",
@@ -2231,7 +2292,42 @@
       "published": true,
       "phone": "+90 553 429 58 40",
       "whatsapp": true
+    },
+    {
+      "id": "eyilbasi2027",
+      "type": "special",
+      "title": "Yılbaşı Gecesi",
+      "text": "2027'ye Camino'da giriyoruz! 21.30 – 00.30 Yakup Kubilay ile canlı müzik, 00.30 – 02.00 DJ performansı. Yılbaşı menüleri 3.750 TL'den başlıyor. Masalar hızla doluyor, yerinizi şimdiden ayırtın.",
+      "date": "2026-12-31",
+      "start": "21:30",
+      "end": "02:00",
+      "repeat": "none",
+      "until": "",
+      "image": "assets/duyuru/yilbasi-gecesi.jpg",
+      "popup": true,
+      "published": true,
+      "price": "Menüler 3.750 TL'den",
+      "phone": "+90 553 429 58 40",
+      "whatsapp": true
     }
   ],
-  "announcements": []
+  "announcements": [
+    {
+      "id": "dyilbasimenu",
+      "title": "Yılbaşı Menümüz Belli Oldu!",
+      "text": "31 Aralık Perşembe Camino'da: 21.30'da Yakup Kubilay ile canlı müzik, ardından DJ performansı. Hanchalar Şarap 70 cl 3.750 TL · Bira Kovası 8'li 4.000 TL · Gordon's Gin 35 cl 4.750 TL · Chivas / Jack 35 cl 5.500 TL. Her menüye Karışık Pizza, Çıtır Tavuk ve Meyve Tabağı dahil; gece boyunca Popcorn, Sıcak Şarap ve Hot Dog ikram.",
+      "image": "assets/duyuru/yilbasi-menu.jpg",
+      "video": "assets/duyuru/yilbasi-menu.mp4",
+      "link": "",
+      "button": "",
+      "from": "",
+      "to": "2027-01-01 02:00",
+      "published": true,
+      "popup": true,
+      "price": "3.750 TL'den başlayan menüler",
+      "when": "31 Aralık Perşembe · 21.30",
+      "phone": "+90 553 429 58 40",
+      "whatsapp": true
+    }
+  ]
 }
